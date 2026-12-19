@@ -4,6 +4,7 @@
 
 ## ファイル
 - `index.html` … 画面・ゲームの仕組み・読み上げ・保存のすべて
+- `bulan.js` … Bulan（司書の女の子）の絵。SVG を部品（髪の後ろ・服・顔・目・前髪・小物）に分けて重ね、`BulanArt.svg(見た目, 表情, {crop})` で組み立てる。表情は sleepy / happy / wow、crop は full / bust / face / torso
 - `data/lessons.js` … 教材データ。`window.LESSON_DATA` に入れている（ファイルを直接開いても動くように JSON ではなく JS）
 
 ## 教材データの形（data/lessons.js）
@@ -15,13 +16,13 @@
 ## 学習記録（localStorage `indonesia.v1`）
 `streak`（連続日数・最長・最終日）/ `tickets`（おやすみの栞。最大3）/ `drops`（月のしずく）/ `exp`（経験値）/
 `done`（レッスンID → 星・回数・日付）/ `learned`（覚えた単語）/ `weak`（まちがえた回数）/ `badges`（実績ID → 日付）/
-`owned`・`outfit`（きせかえ）/ `stats`（正解数など）/ `settings.rate`（読み上げの速さ）/ `updated_at`
+`owned`・`outfit`（きせかえ。outfit = { hair, hairColor, top, color, acc[] }。前の版の `outfit.hood` は `migrateOutfit()` で自動で直す）/ `stats`（正解数など）/ `settings.rate`（読み上げの速さ）/ `updated_at`
 
 ## ゲームの仕組み
 - ログインボーナス: その日はじめて開くと 10＋5×（7日周期の何日目か）しずく。7日目は +30 と栞1枚
 - 1日あいても栞があれば連続がつながる
 - レッスン: しずく 20＋2×正解（全問正解 +15）、経験値 20＋3×正解。レベル = floor(√(経験値/25))＋1
-- きせかえ: しずくで買う。レベル制限・実績でもらえるものあり
+- きせかえ: 髪型・髪色・服・服の色・小物の5種類（`ITEMS`）。持っていないものはタップで試着、しずくで買う。レベル制限・実績でもらえるものあり。頭につける小物（group: head）は1つだけ
 - 実績: `BADGES`（銅・銀・金）
 
 ## 読み上げ

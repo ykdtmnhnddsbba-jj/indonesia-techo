@@ -136,15 +136,6 @@ main{position:relative;z-index:1}
 .trophy.got.gold{border-color:#d9b866} .trophy.got.silver{border-color:#b8b8c8} .trophy.got.bronze{border-color:#b58560}
 .trophy:not(.got){opacity:.6}
 
-/* きせかえ */
-.dress{display:flex;justify-content:center}
-.dress .bulan{width:200px}
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
-.item{padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-size:13px}
-.item .sw{width:30px;height:30px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--line)}
-.item.on{border-color:var(--moon);box-shadow:0 0 0 1px var(--moon) inset}
-.item .cost{color:var(--moon);font-size:12px}
-.item.lock{opacity:.45}
 
 /* 下のナビ */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(14,11,22,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);
@@ -173,106 +164,53 @@ input[type=range]{width:50%;accent-color:var(--accent)}
 textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
 .hidden{display:none!important}
 
-/* Bulan の着せ替え（SVG の中の表示切替） */
-.bulan [data-acc]{display:none}
-.bulan.acc-glasses [data-acc=glasses],.bulan.acc-headphones [data-acc=headphones],.bulan.acc-catears [data-acc=catears],
-.bulan.acc-scarf [data-acc=scarf],.bulan.acc-book [data-acc=book],.bulan.acc-pin [data-acc=pin],.bulan.acc-star [data-acc=star]{display:inline}
-.bulan [data-mood]{display:none}
-.bulan.mood-sleepy [data-mood=sleepy],.bulan.mood-happy [data-mood=happy],.bulan.mood-wow [data-mood=wow]{display:inline}
-.bulan .blink{animation:blink 5s infinite}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.bulan .sway{animation:sway 6s ease-in-out infinite;transform-origin:100px 200px}
-@keyframes sway{50%{transform:rotate(1.2deg)}}
-@media (prefers-reduced-motion:reduce){.bulan .sway,.bulan .blink,.book.next{animation:none}}
+/* Bulan（絵は bulan.js）*/
+.bulan svg{display:block;width:100%;height:auto}
+.bulan-art .b-closed{opacity:0}
+.bulan-art .b-blink .b-open{animation:bOpen 6s infinite}
+.bulan-art .b-blink .b-closed{animation:bShut 6s infinite}
+@keyframes bOpen{0%,92%,96%,100%{opacity:1}93%,95%{opacity:0}}
+@keyframes bShut{0%,92%,96%,100%{opacity:0}93%,95%{opacity:1}}
+.bulan-art .b-breath{animation:bBreath 5s ease-in-out infinite;transform-origin:150px 400px}
+@keyframes bBreath{50%{transform:translateY(1.5px)}}
+.bulan-art .b-ahoge{animation:bAhoge 4.5s ease-in-out infinite;transform-origin:153px 47px}
+@keyframes bAhoge{50%{transform:rotate(-7deg)}}
+.thumb .bulan-art *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.bulan-art *,.book.next{animation:none!important}}
+
+/* きせかえ部屋 */
+.stage{position:relative;height:min(92vw,420px);border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:4px 0 10px;background:#120e1c}
+.stage .bg,.stage .bg svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .who{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(78%,300px)}
+.stage .lv{position:absolute;left:10px;top:10px;font-size:12px;color:var(--moon);background:rgba(14,11,22,.7);border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.stage .drops{position:absolute;right:10px;top:10px;font-size:13px;color:var(--moon);background:rgba(14,11,22,.7);border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.tryon{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--moon);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.tryon .t{flex:1;font-size:14px;line-height:1.4}
+.tryon .t small{display:block;color:var(--sub);font-size:12px}
+.tryon button{padding:9px 14px;border-radius:99px;font-weight:700;font-size:14px}
+.tryon .buy{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#140f1c}
+.tryon .buy[disabled]{opacity:.45}
+.tryon .no{border:1px solid var(--line);color:var(--sub)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--sub);background:var(--bg2)}
+.tabs button.on{color:#140f1c;background:var(--moon);border-color:var(--moon);font-weight:700}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.item{position:relative;padding:6px 6px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-size:12px;line-height:1.35}
+.item .thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2e2442,#17121f);margin-bottom:5px}
+.item .thumb .bulan-art{width:100%;height:100%;display:block}
+.item .sw{width:52px;height:52px;border-radius:50%;margin:12px auto 10px;border:2px solid rgba(255,255,255,.12);box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),inset 5px 6px 10px rgba(255,255,255,.12)}
+.item.on{border-color:var(--moon);box-shadow:0 0 0 1px var(--moon) inset,0 0 14px rgba(239,220,174,.18)}
+.item.on::after{content:"✓";position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--moon);color:#140f1c;font-weight:700;font-size:12px;line-height:20px}
+.item.try{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.item .cost{color:var(--moon);font-size:11px}
+.item.lock .thumb,.item.lock .sw{filter:grayscale(.7) brightness(.55)}
+.item.lock .cost{color:var(--dim)}
 </style>
 </head>
 <body>
 <svg class="stars" id="stars" aria-hidden="true"></svg>
 
-<!-- Bulan（オリジナルキャラ）。clone して使う -->
-<template id="bulan-tpl">
-<svg class="bulan" viewBox="0 0 200 250" role="img" aria-label="司書の Bulan">
-  <g class="sway">
-    <!-- 後ろ髪 -->
-    <path d="M42 92 C36 150 44 196 60 214 L140 214 C156 196 164 150 158 92 C150 40 50 40 42 92Z" fill="#1c1626"/>
-    <!-- パーカー（体） -->
-    <path class="hood" d="M38 250 C38 196 58 172 100 170 C142 172 162 196 162 250Z" fill="var(--hood,#5b4a7e)"/>
-    <path d="M70 176 C78 196 122 196 130 176" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
-    <path d="M86 186 L84 214 M114 186 L116 214" stroke="#e9e1f2" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="84" cy="216" r="3" fill="#e9e1f2"/><circle cx="116" cy="216" r="3" fill="#e9e1f2"/>
-    <path d="M62 250 C64 226 72 214 78 210 M138 250 C136 226 128 214 122 210" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
-    <!-- 首 -->
-    <rect x="90" y="150" width="20" height="24" rx="8" fill="#f1dfd6"/>
-    <!-- 顔 -->
-    <path d="M58 98 C58 62 142 62 142 98 C142 136 124 160 100 160 C76 160 58 136 58 98Z" fill="#f6e6dd"/>
-    <!-- ほっぺ -->
-    <ellipse cx="74" cy="128" rx="9" ry="5" fill="#e9a8b4" opacity=".45"/>
-    <ellipse cx="126" cy="128" rx="9" ry="5" fill="#e9a8b4" opacity=".45"/>
-    <!-- 目：ねむそう -->
-    <g data-mood="sleepy">
-      <g class="blink" style="transform-origin:100px 112px">
-        <path d="M68 113 C72 106 88 106 92 113 C88 120 72 120 68 113Z" fill="#2a2140"/>
-        <path d="M108 113 C112 106 128 106 132 113 C128 120 112 120 108 113Z" fill="#2a2140"/>
-        <circle cx="82" cy="114" r="4" fill="#9a84cf"/><circle cx="122" cy="114" r="4" fill="#9a84cf"/>
-        <circle cx="84" cy="112" r="1.4" fill="#fff"/><circle cx="124" cy="112" r="1.4" fill="#fff"/>
-      </g>
-      <path d="M66 110 C74 104 88 104 94 110" fill="#f6e6dd" stroke="#2a2140" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M106 110 C112 104 126 104 134 110" fill="#f6e6dd" stroke="#2a2140" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M95 136 Q100 138 105 136" fill="none" stroke="#a0606e" stroke-width="2" stroke-linecap="round"/>
-    </g>
-    <!-- 目：うれしい -->
-    <g data-mood="happy">
-      <path d="M68 114 Q80 104 92 114" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/>
-      <path d="M108 114 Q120 104 132 114" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/>
-      <path d="M93 134 Q100 141 107 134" fill="#a0606e" stroke="#a0606e" stroke-width="1.5" stroke-linecap="round"/>
-    </g>
-    <!-- 目：おどろき -->
-    <g data-mood="wow">
-      <ellipse cx="80" cy="113" rx="8" ry="9" fill="#2a2140"/><ellipse cx="120" cy="113" rx="8" ry="9" fill="#2a2140"/>
-      <circle cx="80" cy="114" r="4.5" fill="#9a84cf"/><circle cx="120" cy="114" r="4.5" fill="#9a84cf"/>
-      <circle cx="82" cy="110" r="2" fill="#fff"/><circle cx="122" cy="110" r="2" fill="#fff"/>
-      <ellipse cx="100" cy="138" rx="4" ry="5" fill="#a0606e"/>
-    </g>
-    <!-- 前髪 -->
-    <path d="M52 100 C48 56 80 40 104 42 C134 44 156 64 150 104 C144 92 138 84 132 80 C130 92 124 96 118 98 C120 88 118 80 114 76
-             C108 88 98 96 86 98 C90 90 90 82 88 78 C80 88 70 94 60 96 C58 98 54 100 52 100Z" fill="#241c31"/>
-    <path d="M52 100 C50 130 54 160 62 176 C58 150 58 124 62 102Z M150 104 C152 132 148 160 140 176 C144 150 144 124 140 102Z" fill="#241c31"/>
-    <path d="M78 54 C92 48 112 48 124 54" fill="none" stroke="#3d3152" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-    <!-- 三日月ヘアピン -->
-    <g data-acc="pin"><path d="M128 66 a10 10 0 1 0 8 14 a8 8 0 1 1 -8 -14Z" fill="var(--moon)"/></g>
-    <!-- 星ピン -->
-    <g data-acc="star"><path d="M70 64 l3 6 6 1 -4.5 4 1 6.5 -5.5 -3 -5.5 3 1 -6.5 -4.5 -4 6 -1Z" fill="#cfe3ff"/></g>
-    <!-- メガネ -->
-    <g data-acc="glasses" fill="none" stroke="#c9b27a" stroke-width="2.2">
-      <circle cx="80" cy="113" r="13"/><circle cx="120" cy="113" r="13"/><path d="M93 112 Q100 108 107 112"/>
-    </g>
-    <!-- ねこ耳 -->
-    <g data-acc="catears">
-      <path d="M58 70 L54 34 L84 54Z" fill="var(--hood,#5b4a7e)"/><path d="M142 70 L146 34 L116 54Z" fill="var(--hood,#5b4a7e)"/>
-      <path d="M62 62 L60 44 L76 54Z" fill="#e9a8b4" opacity=".6"/><path d="M138 62 L140 44 L124 54Z" fill="#e9a8b4" opacity=".6"/>
-    </g>
-    <!-- ヘッドホン -->
-    <g data-acc="headphones">
-      <path d="M50 108 C44 50 156 50 150 108" fill="none" stroke="#2f2840" stroke-width="7"/>
-      <rect x="40" y="98" width="18" height="30" rx="8" fill="#2f2840"/><rect x="142" y="98" width="18" height="30" rx="8" fill="#2f2840"/>
-      <rect x="44" y="104" width="10" height="18" rx="4" fill="var(--accent)"/><rect x="146" y="104" width="10" height="18" rx="4" fill="var(--accent)"/>
-    </g>
-    <!-- マフラー -->
-    <g data-acc="scarf">
-      <path d="M66 168 C80 180 120 180 134 168 L138 184 C120 196 80 196 62 184Z" fill="#3b4f7a"/>
-      <path d="M120 182 L128 230 L112 230 L108 186Z" fill="#344670"/>
-      <circle cx="80" cy="182" r="2" fill="#efdcae"/><circle cx="100" cy="186" r="2" fill="#efdcae"/><circle cx="118" cy="182" r="2" fill="#efdcae"/>
-    </g>
-    <!-- 本を持つ -->
-    <g data-acc="book">
-      <rect x="66" y="206" width="68" height="40" rx="4" fill="#6b3f3f"/>
-      <rect x="70" y="210" width="60" height="32" rx="2" fill="#f4ead8"/>
-      <path d="M100 210 L100 242" stroke="#c9b28a" stroke-width="2"/>
-      <path d="M92 220 a6 6 0 1 0 5 8 a5 5 0 1 1 -5 -8Z" fill="#c9a24a"/>
-    </g>
-  </g>
-</svg>
-</template>
 
 <main class="wrap" id="app"></main>
 
@@ -292,6 +230,7 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);borde
 <div class="toast" id="toast"></div>
 
 <script src="data/lessons.js"></script>
+<script src="bulan.js"></script>
 <script>
 "use strict";
 /* ========== 保存 ========== */
@@ -307,7 +246,7 @@ function freshState(){
     v: 1, updated_at: new Date().toISOString(),
     streak: { count: 0, best: 0, last: null }, tickets: 0, bonusDays: [],
     drops: 0, exp: 0, done: {}, learned: {}, weak: {}, badges: {},
-    owned: ["hood-purple", "pin"], outfit: { hood: "hood-purple", acc: ["pin"] },
+    owned: ["hair-long", "hc-night", "top-hoodie", "col-violet", "pin"], outfit: { hair: "hair-long", hairColor: "hc-night", top: "top-hoodie", color: "col-violet", acc: ["pin"] },
     stats: { answered: 0, correct: 0, perfect: 0, lessons: 0 },
     settings: { rate: 0.85 }
   };
@@ -321,20 +260,56 @@ const levelOf = exp => Math.floor(Math.sqrt(exp / 25)) + 1;
 const expFor = lv => 25 * (lv - 1) * (lv - 1);
 
 /* ========== きせかえアイテム ========== */
+// type: hair 髪型 / hairColor 髪色 / top 服 / color 服の色 / acc 小物（いくつでも。group が同じものは1つだけ）
 const ITEMS = [
-  { id: "hood-purple", type: "hood", name: "すみれパーカー", color: "#5b4a7e", cost: 0 },
-  { id: "hood-black",  type: "hood", name: "夜色パーカー",   color: "#2b2633", cost: 60 },
-  { id: "hood-navy",   type: "hood", name: "深海パーカー",   color: "#2f3f66", cost: 80 },
-  { id: "hood-wine",   type: "hood", name: "葡萄酒パーカー", color: "#5e2f45", cost: 100 },
-  { id: "hood-white",  type: "hood", name: "月光パーカー",   color: "#d9d2e6", cost: 150, lv: 4 },
-  { id: "pin",       type: "acc", name: "三日月ピン",  icon: "☾", cost: 0 },
-  { id: "glasses",   type: "acc", name: "まるメガネ",  icon: "◎", cost: 80 },
-  { id: "headphones",type: "acc", name: "ヘッドホン",  icon: "♫", cost: 120, lv: 2 },
-  { id: "star",      type: "acc", name: "星のピン",    icon: "✧", cost: 60 },
-  { id: "scarf",     type: "acc", name: "星空マフラー",icon: "≋", cost: 150, lv: 3 },
-  { id: "catears",   type: "acc", name: "ねこ耳フード",icon: "ᓚ", cost: 200, lv: 5 },
-  { id: "book",      type: "acc", name: "月の本",      icon: "▥", cost: 0, badge: "chapter1" }
+  { id: "hair-long",   type: "hair", key: "long", name: "ロングストレート", cost: 0 },
+  { id: "hair-bob",    type: "hair", key: "bob",  name: "ショートボブ",     cost: 120 },
+  { id: "hair-twin",   type: "hair", key: "twin", name: "ゆるおさげ",       cost: 150, lv: 2 },
+  { id: "hair-wolf",   type: "hair", key: "wolf", name: "ウルフカット",     cost: 180, lv: 3 },
+  { id: "hc-night",    type: "hairColor", key: "night",   name: "夜の黒紫",     cost: 0 },
+  { id: "hc-navy",     type: "hairColor", key: "navy",    name: "夜空の紺",     cost: 80 },
+  { id: "hc-wine",     type: "hairColor", key: "wine",    name: "ワインレッド", cost: 100 },
+  { id: "hc-milktea",  type: "hairColor", key: "milktea", name: "ミルクティー", cost: 120, lv: 2 },
+  { id: "hc-silver",   type: "hairColor", key: "silver",  name: "月白（げっぱく）", cost: 200, lv: 4 },
+  { id: "top-hoodie",  type: "top", key: "hoodie",   name: "オーバーサイズパーカー", cost: 0 },
+  { id: "top-turtle",  type: "top", key: "turtle",   name: "タートルネックニット",   cost: 100 },
+  { id: "top-zip",     type: "top", key: "zip",      name: "ジップパーカー",         cost: 120 },
+  { id: "top-cardigan",type: "top", key: "cardigan", name: "司書のカーディガン",     cost: 150, lv: 2 },
+  { id: "top-cape",    type: "top", key: "cape",     name: "月夜のケープ",           cost: 300, lv: 5 },
+  { id: "col-violet",  type: "color", key: "violet", name: "すみれ",   cost: 0 },
+  { id: "col-black",   type: "color", key: "black",  name: "夜色",     cost: 60 },
+  { id: "col-navy",    type: "color", key: "navy",   name: "深海",     cost: 80 },
+  { id: "col-sage",    type: "color", key: "sage",   name: "くすみ緑", cost: 90 },
+  { id: "col-wine",    type: "color", key: "wine",   name: "葡萄酒",   cost: 100 },
+  { id: "col-white",   type: "color", key: "white",  name: "月光",     cost: 150, lv: 4 },
+  { id: "pin",        type: "acc", key: "pin",        name: "三日月のヘアピン", cost: 0 },
+  { id: "star",       type: "acc", key: "star",       name: "星のピン",       cost: 60 },
+  { id: "ribbon",     type: "acc", key: "ribbon",     name: "夜色リボン",     cost: 70 },
+  { id: "glasses",    type: "acc", key: "glasses",    name: "まるメガネ",     cost: 80 },
+  { id: "headphones", type: "acc", key: "headphones", name: "ヘッドホン",     cost: 120, lv: 2, group: "head" },
+  { id: "scarf",      type: "acc", key: "scarf",      name: "星空マフラー",   cost: 150, lv: 3 },
+  { id: "beret",      type: "acc", key: "beret",      name: "ベレー帽",       cost: 160, lv: 3, group: "head" },
+  { id: "catears",    type: "acc", key: "catears",    name: "ねこ耳カチューシャ", cost: 200, lv: 5, group: "head" },
+  { id: "book",       type: "acc", key: "book",       name: "月の本",         cost: 0, badge: "chapter1" }
 ];
+const DEFAULT_OWNED = ["hair-long", "hc-night", "top-hoodie", "col-violet", "pin"];
+const DEFAULT_OUTFIT = { hair: "hair-long", hairColor: "hc-night", top: "top-hoodie", color: "col-violet", acc: [] };
+const DRESS_TABS = [["hair", "髪型"], ["hairColor", "髪色"], ["top", "服"], ["color", "服の色"], ["acc", "小物"]];
+// 前の版のデータ（パーカーの色だけだったころ）を新しい形に直す
+function migrateOutfit(st){
+  const oldHood = { "hood-purple": "col-violet", "hood-black": "col-black", "hood-navy": "col-navy", "hood-wine": "col-wine", "hood-white": "col-white" };
+  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || []).map(id => oldHood[id] || id)])).filter(id => ITEMS.some(i => i.id === id));
+  const o = st.outfit || {};
+  if (o.hood) { o.color = oldHood[o.hood] || "col-violet"; delete o.hood; }
+  for (const k of ["hair", "hairColor", "top", "color"]) if (!st.owned.includes(o[k])) o[k] = DEFAULT_OUTFIT[k];
+  o.acc = (o.acc || []).filter(a => st.owned.includes(a));
+  st.outfit = o;
+}
+// 着ているもの → 絵の部品
+function lookOf(outfit){
+  const key = id => (ITEMS.find(i => i.id === id) || {}).key;
+  return { hair: key(outfit.hair), hairColor: key(outfit.hairColor), top: key(outfit.top), color: key(outfit.color), acc: outfit.acc.map(key) };
+}
 
 /* ========== 実績・トロフィー ========== */
 const BADGES = [
@@ -350,7 +325,7 @@ const BADGES = [
   { id: "correct300",ic: "🪶", n: "三百のことば",   d: "300問正解",               t: "gold",   ok: s => s.stats.correct >= 300 },
   { id: "words20",   ic: "🔖", n: "しおり20枚",     d: "単語を20個おぼえる",      t: "silver", ok: s => Object.keys(s.learned).length >= 20 },
   { id: "owl",       ic: "🦉", n: "夜ふかし司書",   d: "夜9時すぎに勉強する",     t: "bronze", ok: s => s._owl },
-  { id: "dress",     ic: "🎀", n: "おめかし",       d: "きせかえアイテムを1つ買う", t: "bronze", ok: s => s.owned.length > 2 },
+  { id: "dress",     ic: "🎀", n: "おめかし",       d: "きせかえアイテムを1つ買う", t: "bronze", ok: s => s.owned.some(id => !DEFAULT_OWNED.includes(id) && id !== "book") },
   { id: "level5",    ic: "⭐", n: "Lv.5",           d: "レベル5になる",           t: "silver", ok: s => levelOf(s.exp) >= 5 }
 ];
 function checkBadges(){
@@ -385,16 +360,16 @@ function h(html){ const t = document.createElement("template"); t.innerHTML = ht
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400); }
-function bulan(mood, cls){
-  const svg = $("#bulan-tpl").content.firstElementChild.cloneNode(true);
-  svg.classList.add("mood-" + (mood || "sleepy"));
-  if (cls) svg.classList.add(cls);
-  const hood = ITEMS.find(i => i.id === S.outfit.hood);
-  svg.style.setProperty("--hood", hood ? hood.color : "#5b4a7e");
-  for (const a of S.outfit.acc) svg.classList.add("acc-" + a);
-  return svg;
+function bulan(mood, opts){
+  migrateOutfit(S);
+  return BulanArt.svg(lookOf(S.outfit), mood || "sleepy", opts);
 }
-function mountBulan(el, mood){ el.replaceWith(bulan(mood)); }
+// el の中に Bulan を描く。小さい場所は胸から上（bust）で大きく見せる
+function mountBulan(el, mood, crop){
+  if (!el) return;
+  el.classList.add("bulan");
+  el.innerHTML = bulan(mood, { crop: crop || "bust" });
+}
 function stars(){
   const s = $("#stars"); const w = innerWidth, hh = innerHeight; let out = "";
   for (let i = 0; i < 60; i++) { const r = Math.random() * 1.2 + .3; out += `<circle cx="${Math.random()*w}" cy="${Math.random()*hh}" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`; }
@@ -711,37 +686,70 @@ function renderTrophies(){
 }
 
 /* ========== 画面：きせかえ ========== */
+const DRESS = { tab: "hair", tryId: null };
+function wearing(o, i){ return i.type === "acc" ? o.acc.includes(i.id) : o[i.type] === i.id; }
+function putOn(o, i){
+  o = Object.assign({}, o, { acc: o.acc.slice() });
+  if (i.type !== "acc") o[i.type] = i.id;
+  else if (o.acc.includes(i.id)) o.acc = o.acc.filter(a => a !== i.id);
+  else o.acc = [...o.acc.filter(a => !(i.group && (ITEMS.find(x => x.id === a) || {}).group === i.group)), i.id];
+  return o;
+}
 function renderDress(){
+  migrateOutfit(S);
   const lv = levelOf(S.exp);
-  const itemHtml = type => ITEMS.filter(i => i.type === type).map(i => {
-    const own = S.owned.includes(i.id);
-    const on = type === "hood" ? S.outfit.hood === i.id : S.outfit.acc.includes(i.id);
-    const lockLv = i.lv && lv < i.lv;
-    const lockBadge = i.badge && !S.badges[i.badge];
+  const tryItem = DRESS.tryId && ITEMS.find(i => i.id === DRESS.tryId);
+  const shown = tryItem ? putOn(S.outfit, tryItem) : S.outfit;
+  const thumbCrop = { hair: "face", acc: "bust", top: "torso" };
+  const cards = ITEMS.filter(i => i.type === DRESS.tab).map(i => {
+    const own = S.owned.includes(i.id), on = wearing(S.outfit, i), lockLv = i.lv && lv < i.lv, lockBadge = i.badge && !S.badges[i.badge];
     const lock = !own && (lockLv || lockBadge);
-    const sw = type === "hood" ? `<div class="sw" style="background:${i.color}"></div>` : `<div class="sw" style="display:grid;place-items:center;font-size:16px">${i.icon}</div>`;
+    let pic;
+    if (i.type === "hairColor") { const c = BulanArt.HAIR_COLORS[i.key]; pic = `<div class="sw" style="background:linear-gradient(160deg,${c.hl},${c.base} 45%,${c.tip})"></div>`; }
+    else if (i.type === "color") pic = `<div class="sw" style="background:${BulanArt.CLOTH_COLORS[i.key].c}"></div>`;
+    else {
+      const o = i.type === "acc" ? Object.assign({}, S.outfit, { acc: [i.id] }) : putOn(S.outfit, i);
+      pic = `<div class="thumb">${BulanArt.svg(lookOf(o), "sleepy", { crop: i.key === "book" || i.key === "scarf" ? "full" : thumbCrop[i.type], anim: false })}</div>`;
+    }
     const status = own ? (on ? "着ている" : "持っている") : lockLv ? `Lv.${i.lv}から` : lockBadge ? "実績でもらえる" : `💧${i.cost}`;
-    return `<button class="item ${on ? "on" : ""} ${lock ? "lock" : ""}" data-item="${i.id}">${sw}${esc(i.name)}<div class="cost">${status}</div></button>`;
+    return `<button class="item ${on ? "on" : ""} ${lock ? "lock" : ""} ${DRESS.tryId === i.id ? "try" : ""}" data-item="${i.id}">${pic}${esc(i.name)}<div class="cost">${status}</div></button>`;
   }).join("");
+  let tryBar = "";
+  if (tryItem) {
+    const short = tryItem.cost - S.drops, lockLv = tryItem.lv && lv < tryItem.lv;
+    const why = tryItem.badge ? "実績「第1章 読了」でもらえるよ" : lockLv ? `Bulan が Lv.${tryItem.lv} になったら買えるよ` : short > 0 ? `月のしずくがあと ${short} 足りない` : `💧${tryItem.cost} で買えるよ`;
+    const can = !tryItem.badge && !lockLv && short <= 0;
+    tryBar = `<div class="tryon"><div class="t">試着中：${esc(tryItem.name)}<small>${why}</small></div>
+      ${can ? `<button class="buy" id="try-buy">買う</button>` : ""}<button class="no" id="try-no">もどす</button></div>`;
+  }
   app.innerHTML = logo() + `<div class="card"><div class="h2">きせかえ<small>Lemari</small></div>
-    <div class="dress"><div id="d-bulan"></div></div>
-    <div class="sub" style="text-align:center">月のしずく <b style="color:var(--moon)">${S.drops}</b>　・　Lv.${lv}</div></div>
-    <div class="card"><div class="h2">パーカー</div><div class="items">${itemHtml("hood")}</div></div>
-    <div class="card"><div class="h2">アクセサリー<small>いくつでも</small></div><div class="items">${itemHtml("acc")}</div></div>`;
-  mountBulan($("#d-bulan"), "happy");
+    <div class="stage"><div class="bg">${BulanArt.stage()}</div>
+      <div class="who bulan">${BulanArt.svg(lookOf(shown), tryItem ? "wow" : "sleepy", { crop: "full" })}</div>
+      <div class="lv">Bulan Lv.${lv}</div><div class="drops">💧 ${S.drops}</div></div>
+    ${tryBar}
+    <div class="tabs">${DRESS_TABS.map(([k, n]) => `<button data-tab="${k}" class="${DRESS.tab === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    <div class="items">${cards}</div>
+    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていないものをタップすると試着できるよ。小物はいくつでもつけられる（頭につけるものは1つだけ）。</p></div>`;
+  app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { DRESS.tab = b.dataset.tab; DRESS.tryId = null; renderDress(); }));
   app.querySelectorAll("[data-item]").forEach(b => b.addEventListener("click", () => tapItem(b.dataset.item)));
+  $("#try-buy") && $("#try-buy").addEventListener("click", () => buyItem(DRESS.tryId));
+  $("#try-no") && $("#try-no").addEventListener("click", () => { DRESS.tryId = null; renderDress(); });
 }
 function tapItem(id){
+  const i = ITEMS.find(x => x.id === id);
+  if (!S.owned.includes(id)) { DRESS.tryId = DRESS.tryId === id ? null : id; return renderDress(); }
+  DRESS.tryId = null;
+  if (i.type === "acc" || !wearing(S.outfit, i)) { S.outfit = putOn(S.outfit, i); save(); }
+  renderDress();
+}
+function buyItem(id){
   const i = ITEMS.find(x => x.id === id), lv = levelOf(S.exp);
-  if (!S.owned.includes(id)) {
-    if (i.lv && lv < i.lv) return toast(`Bulan が Lv.${i.lv} になったら買えるよ`);
-    if (i.badge) return toast("実績「第1章 読了」でもらえるよ");
-    if (S.drops < i.cost) return toast(`月のしずくがあと ${i.cost - S.drops} 足りない`);
-    S.drops -= i.cost; S.owned.push(id); toast(`${i.name} を手に入れた`);
-  }
-  if (i.type === "hood") S.outfit.hood = id;
-  else S.outfit.acc = S.outfit.acc.includes(id) ? S.outfit.acc.filter(a => a !== id) : [...S.outfit.acc, id];
+  if (!i || S.owned.includes(id) || i.badge || (i.lv && lv < i.lv) || S.drops < i.cost) return;
+  S.drops -= i.cost; S.owned.push(id);
+  S.outfit = putOn(S.outfit, i);
+  DRESS.tryId = null;
   save();
+  toast(`${i.name} を手に入れた`);
   const got = checkBadges();
   renderDress();
   showBadges(got);

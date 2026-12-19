@@ -342,7 +342,7 @@ function bulanImg(id, mood){
   const names = mood && mood !== "sleepy" ? [`${id}_${mood}`, id] : [id];
   return names.map(n => `img/bulan/${n}.webp?v=${IMG_VER}`);
 }
-const IMG_VER = "2";
+const IMG_VER = "3";
 function tryImages(urls, ok){
   const u = urls.find(x => IMG_OK[x] !== false);
   if (!u) return;

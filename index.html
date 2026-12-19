@@ -171,7 +171,7 @@ main{position:relative;z-index:1}
 
 
 /* 下のナビ */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(14,11,22,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom)}
 nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav button{padding:10px 0 8px;font-size:11px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -293,6 +293,65 @@ input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 .cloud-chip.ok{color:var(--good);border-color:rgba(143,211,182,.4)}
 .cloud-chip.bad{color:var(--bad);border-color:var(--bad)}
 body.in-lesson .cloud-chip{display:none}
+
+/* ショップのタブ・テーマ・ペット */
+.shop-tabs{display:flex;gap:6px;margin:0 0 10px}
+.shop-tabs button{flex:1;padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--sub);font-size:14px;line-height:1.2}
+.shop-tabs button.on{border-color:var(--accent);color:var(--text);background:var(--card2)}
+.shop-tabs small{display:block;font-size:10px;color:var(--dim)}
+.thumb.sw{position:relative;background:radial-gradient(circle at 70% 25%,color-mix(in srgb,var(--c) 45%,transparent),transparent 45%),linear-gradient(180deg,var(--b),var(--a))}
+.sw-moon{position:absolute;right:18%;top:14%;width:22%;aspect-ratio:1;border-radius:50%;box-shadow:-5px 3px 0 0 var(--c);transform:translate(4px,-2px)}
+.fx-ic{position:absolute;inset:0;opacity:.85}
+.fx-rain{background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(170,200,220,.35) 9px 10px)}
+.fx-stars{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 40% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 70%,#fff,transparent),radial-gradient(1px 1px at 55% 20%,#fff,transparent),radial-gradient(1px 1px at 15% 80%,#fff,transparent)}
+.fx-embers{background:radial-gradient(3px 3px at 25% 75%,#f6b26b,transparent),radial-gradient(2px 2px at 60% 55%,#f6b26b,transparent),radial-gradient(2px 2px at 40% 35%,#ffd59a,transparent),linear-gradient(0deg,rgba(224,169,106,.35),transparent 60%)}
+.fx-dust{background:radial-gradient(2px 2px at 30% 40%,#eef,transparent),radial-gradient(2px 2px at 65% 65%,#eef,transparent),radial-gradient(1.5px 1.5px at 50% 25%,#eef,transparent),linear-gradient(200deg,rgba(215,220,234,.25),transparent 60%)}
+.fx-petals{background:radial-gradient(4px 2.5px at 25% 40%,#f6b8cf,transparent),radial-gradient(4px 2.5px at 60% 70%,#f6b8cf,transparent),radial-gradient(3px 2px at 75% 30%,#f9cfe0,transparent),radial-gradient(3px 2px at 40% 85%,#f6b8cf,transparent)}
+.fx-dawn{background:linear-gradient(0deg,rgba(243,179,138,.55),transparent 55%)}
+.soon-box{background:var(--bg2);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.item.soon{cursor:default}
+.thumb.pet-soon{display:flex;align-items:center;justify-content:center}
+.thumb.pet-soon span{font-family:"Cormorant Garamond",serif;font-size:42px;color:var(--dim)}
+.thumb.pet-thumb img{width:100%;height:100%;object-fit:contain}
+.pet{position:absolute;bottom:0;width:38%;max-width:150px;opacity:0;transition:opacity .25s;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.pet.in{opacity:1}
+.hero .pet{left:-6%;width:46%}
+.stage .pet{left:6%;bottom:8%;z-index:1}
+/* 画面に舞うもの（テーマ） */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#fx i{position:absolute;display:block}
+#fx .drop{top:-12%;width:1px;height:70px;background:linear-gradient(180deg,transparent,rgba(170,205,230,.8));animation:fxRain linear infinite}
+@keyframes fxRain{to{transform:translate(-40px,125vh)}}
+#fx .petal{top:-5%;width:11px;height:8px;border-radius:80% 10% 80% 10%;background:linear-gradient(135deg,#fbd3e2,#ec9cbb);animation:fxFall linear infinite,fxSway ease-in-out infinite alternate}
+@keyframes fxFall{to{top:105%}}
+@keyframes fxSway{from{margin-left:-24px;rotate:-30deg}to{margin-left:24px;rotate:40deg}}
+#fx .ember{bottom:-3%;width:3px;height:3px;border-radius:50%;background:#ffc27a;box-shadow:0 0 6px 2px rgba(255,170,90,.6);animation:fxRise ease-in infinite}
+@keyframes fxRise{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(30px,-90vh)}}
+#fx .mote{width:3px;height:3px;border-radius:50%;background:#e8ecff;box-shadow:0 0 6px 1px rgba(220,228,255,.5);animation:fxFloat ease-in-out infinite alternate}
+@keyframes fxFloat{0%{opacity:.1;transform:translate(0,0)}50%{opacity:.8}100%{opacity:.2;transform:translate(26px,-40px)}}
+#fx .twinkle{width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px rgba(200,215,255,.8);animation:fxTw ease-in-out infinite alternate}
+@keyframes fxTw{from{opacity:.1}to{opacity:1}}
+#fx .shoot{width:110px;height:1.5px;background:linear-gradient(90deg,rgba(255,255,255,.9),transparent);transform:rotate(-25deg);opacity:0;animation:fxShoot 11s ease-out infinite}
+@keyframes fxShoot{0%,92%{opacity:0;translate:0 0}93%{opacity:1}100%{opacity:0;translate:-260px 120px}}
+#fx .horizon{left:0;right:0;bottom:0;height:45%;background:linear-gradient(0deg,rgba(243,165,120,.22),rgba(190,120,170,.1) 50%,transparent)}
+@media (prefers-reduced-motion:reduce){#fx i{animation:none!important}#fx .drop,#fx .petal,#fx .ember,#fx .shoot{display:none}}
+/* テーマごとの色 */
+[data-theme=stars]{--bg:#070b1e;--bg2:#0f1630;--card:#141d3d;--card2:#1d2850;--line:#2c3a6a;--sub:#9fb0d6;--dim:#5f6f99;--accent:#8fa8f0;--accent2:#5d72c4;--moon:#f2e6b8}
+[data-theme=stars] body{background:radial-gradient(ellipse 120% 60% at 70% -10%,rgba(120,150,255,.22),transparent 60%),radial-gradient(ellipse 90% 50% at 0% 100%,rgba(80,60,160,.18),transparent 60%),var(--bg);background-attachment:fixed}
+[data-theme=stars] .stars{opacity:1}
+[data-theme=rain]{--bg:#0b1118;--bg2:#111a23;--card:#16222d;--card2:#1d2d3a;--line:#2c3f4f;--text:#e3edf3;--sub:#93aabb;--dim:#5b7183;--accent:#86b2cc;--accent2:#567f99;--moon:#dfe6c8}
+[data-theme=rain] body{background:linear-gradient(180deg,rgba(60,90,120,.25),transparent 50%),var(--bg);background-attachment:fixed}
+[data-theme=rain] .stars{opacity:.15}
+[data-theme=candle]{--bg:#140d08;--bg2:#1d140d;--card:#271b12;--card2:#33241a;--line:#4a3424;--text:#f4e8da;--sub:#c4a888;--dim:#85694f;--accent:#e0a96a;--accent2:#b0743d;--moon:#ffd99a}
+[data-theme=candle] body{background:radial-gradient(ellipse 90% 50% at 50% 110%,rgba(240,150,70,.22),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(200,120,60,.12),transparent 60%),var(--bg);background-attachment:fixed}
+[data-theme=candle] .stars{opacity:.12}
+[data-theme=silver]{--bg:#0f1016;--bg2:#171922;--card:#1e212c;--card2:#282c39;--line:#3b4051;--text:#f0f2f8;--sub:#aab0c2;--dim:#6d7387;--accent:#c4cbe0;--accent2:#8a92ab;--moon:#f6f1e0}
+[data-theme=silver] body{background:radial-gradient(circle at 80% 8%,rgba(240,240,255,.22),transparent 30%),radial-gradient(ellipse 120% 60% at 80% -10%,rgba(200,205,230,.14),transparent 60%),var(--bg);background-attachment:fixed}
+[data-theme=sakura]{--bg:#120b14;--bg2:#1b111d;--card:#251726;--card2:#321f32;--line:#4a2f48;--text:#f6e9f0;--sub:#c9a3b9;--dim:#86627a;--accent:#eea3c0;--accent2:#b86a8c;--moon:#fbe3c0}
+[data-theme=sakura] body{background:radial-gradient(ellipse 120% 60% at 80% -10%,rgba(240,160,195,.2),transparent 60%),radial-gradient(ellipse 80% 40% at 0% 100%,rgba(160,80,130,.15),transparent 60%),var(--bg);background-attachment:fixed}
+[data-theme=dawn]{--bg:#151026;--bg2:#1d1530;--card:#271c3b;--card2:#33254a;--line:#4b3862;--text:#f6ecf2;--sub:#c8aec6;--dim:#86708f;--accent:#f0a985;--accent2:#b8708a;--moon:#ffd7a8}
+[data-theme=dawn] body{background:linear-gradient(0deg,rgba(243,170,130,.2),rgba(150,90,160,.12) 45%,transparent 75%),var(--bg);background-attachment:fixed}
+[data-theme=dawn] .stars{opacity:.35}
 </style>
 </head>
 <body>
@@ -319,13 +378,14 @@ body.in-lesson .cloud-chip{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="data/lessons.js?v=20261219i"></script>
-<script src="data/bulan-lines.js?v=20261219b"></script>
+<script src="data/bulan-lines.js?v=20261219c"></script>
 <script src="js/talk.js?v=20261219a"></script>
 <script src="js/learn.js?v=20261219k"></script>
 <script src="js/badges.js?v=20261219a"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219d"></script>
 <script src="bulan.js?v=20261219c"></script>
+<script src="js/shop.js?v=20261219a"></script>
 <script>
 "use strict";
 /* ========== 保存 ========== */
@@ -373,7 +433,7 @@ const ITEMS = [
 const DEFAULT_OWNED = ["coord-hoodie"];
 // 前の版のデータ（パーカーの色・パーツきせかえ）を新しい形に直す
 function migrateOutfit(st){
-  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id));
+  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id) || /^(theme|pet)-/.test(id));
   if (st.badges && st.badges.chapter1 && !st.owned.includes("coord-cape")) st.owned.push("coord-cape");
   const o = st.outfit || {};
   st.outfit = { coord: st.owned.includes(o.coord) ? o.coord : "coord-hoodie" };
@@ -473,6 +533,7 @@ function mountBulan(el, mood, crop){
   if (!el) return;
   migrateOutfit(S);
   drawBulan(el, S.outfit.coord, mood, crop || "bust");
+  if (el.id === "h-bulan" && S.pet && typeof drawPet === "function") { el.style.position = "relative"; drawPet(el, S.pet, mood); }
 }
 function stars(){
   const s = $("#stars"); const w = innerWidth, hh = innerHeight; let out = "";
@@ -583,15 +644,22 @@ function renderDress(){
     tryBar = `<div class="tryon"><div class="t">試着中：${esc(tryItem.name)}<small>${why}</small></div>
       ${can ? `<button class="buy" id="try-buy">買う</button>` : ""}<button class="no" id="try-no">もどす</button></div>`;
   }
+  const tab = DRESS.tab || "coord";
+  const tabs = `<div class="shop-tabs">${[["coord", "服"], ["theme", "テーマ"], ["pet", "ペット"]].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${n}${k === "pet" && !PETS.length ? "<small>準備中</small>" : ""}</button>`).join("")}</div>`;
+  const body = tab === "theme" ? shopThemeHtml() : tab === "pet" ? shopPetHtml()
+    : `${tryBar}<div class="items">${cards}</div>
+    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていない服をタップすると試着できるよ。</p>`;
   app.innerHTML = logo() + `<div class="card"><div class="h2">きせかえ<small>Lemari</small></div>
     <div class="stage"><div class="bg">${BulanArt.stage()}</div>
       <div class="who" id="d-bulan"></div>
       <div class="lv">Bulan Lv.${lv}</div><div class="drops">💧 ${S.drops}</div>
       <div class="say">${esc(DRESS.say || (DRESS.say = Talk.say("dress.enter")))}</div></div>
-    ${tryBar}
-    <div class="items">${cards}</div>
-    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていない服をタップすると試着できるよ。</p></div>`;
+    ${tabs}${body}</div>`;
   drawBulan($("#d-bulan"), shownId, tryItem ? "happy" : "sleepy", "full");
+  if (S.pet) drawPet($(".stage"), S.pet);
+  app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { DRESS.tab = b.dataset.tab; DRESS.tryId = null; endThemeTry(); renderDress(); }));
+  if (tab === "theme") bindShopTheme(renderDress);
+  if (tab === "pet") bindShopPet(renderDress);
   app.querySelectorAll("[data-thumb]").forEach(t => drawBulan(t, t.dataset.thumb, "sleepy", "thumb"));
   app.querySelectorAll("[data-item]").forEach(b => b.addEventListener("click", () => tapItem(b.dataset.item)));
   $("#try-buy") && $("#try-buy").addEventListener("click", () => buyItem(DRESS.tryId));
@@ -664,13 +732,15 @@ const VIEWS = { home: renderHome, lessons: renderLessons, notebook: renderNotebo
 let CUR_VIEW = "home";
 function go(v){
   CUR_VIEW = v;
-  if (v === "dress") { DRESS.say = ""; DRESS.tryId = null; }
+  if (v === "dress") { DRESS.say = ""; DRESS.tryId = null; DRESS.tab = "coord"; }
+  if (v !== "dress" && typeof endThemeTry === "function") endThemeTry();
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
   VIEWS[v](); scrollTo(0, 0);
 }
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 
 stars();
+applyTheme();
 go("home");
 const bonus = loginBonus();
 const first = checkBadges();

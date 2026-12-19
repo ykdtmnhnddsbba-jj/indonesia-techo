@@ -5,6 +5,7 @@
 ## ファイル
 - `index.html` … 画面・ゲームの仕組み・読み上げ・保存のすべて
 - `data/bulan-lines.js` … Bulan の台詞（約1000）。日常・時間帯・曜日・月・行事（日本とインドネシア）・月の満ち欠け・連続日数・進み具合・テスト・正解/不正解・きせかえなど。話し方の決まりは `docs/bulan-voice.md`
+- `js/shop.js` … ショップのテーマ（`THEMES`。色は index.html の `[data-theme=…]`、舞うものは `#fx`）とペット（`PETS`、絵は `img/pets/`。いまは準備中）。持っているものは `S.owned`、使っているのは `S.theme` / `S.pet`
 - `js/talk.js` … 台詞えらび（`Talk.home()` / `Talk.tap()` / `Talk.say(カテゴリ)` / `Talk.login()`）。一度出た台詞は30日出さない（`S.talk.seen`）
 - `bulan.js` … きせかえ部屋の背景（`BulanArt.stage()`）。Bulan 本人の絵は `img/bulan/` の画像だけを使う（読みこむまでは何も出さない）
 - `data/lessons.js` … 教材データ。`window.LESSON_DATA` に入れている（ファイルを直接開いても動くように JSON ではなく JS）

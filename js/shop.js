@@ -1,0 +1,137 @@
+/* =========================================================
+   ショップ：テーマ（サイトの雰囲気）とペット
+   - 持っているものは S.owned に入れる（"theme-…" / "pet-…"）。クラウド同期でも消えない
+   - いま使っているもの: S.theme（テーマID）/ S.pet（ペットID か null）
+   - テーマは CSS 変数（index.html の [data-theme=…]）＋ 画面に舞うもの（#fx）
+   - ペットは img/pets/<ID>.webp（表情 _happy があれば使う）。PETS に足すと売り場に並ぶ
+   値段は仮。しずくの見直しで変えてよい。
+   ========================================================= */
+const THEMES = [
+  { id: "theme-night",  name: "真夜中の図書室", cost: 0,    fx: "",       sw: ["#0e0b16", "#2a2136", "#a68bd6"], d: "いつもの夜。黒とくすんだ紫" },
+  { id: "theme-stars",  name: "満天の星",       cost: 800,  fx: "stars",  sw: ["#070b1e", "#1b2550", "#9fb6ff"], d: "星がまたたいて、ときどき流れ星" },
+  { id: "theme-rain",   name: "雨の夜",         cost: 1200, fx: "rain",   sw: ["#0b1118", "#1c2a36", "#8fb3c9"], d: "窓の外は静かな雨" },
+  { id: "theme-candle", name: "ろうそくの書斎", cost: 1600, fx: "embers", sw: ["#140d08", "#2e2016", "#e0a96a"], d: "あたたかい灯りと、舞う火の粉" },
+  { id: "theme-silver", name: "銀の月あかり",   cost: 2200, fx: "dust",   sw: ["#0f1016", "#262833", "#d7dcea"], d: "満月の光で、部屋が銀色に" },
+  { id: "theme-sakura", name: "夜桜",           cost: 3000, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
+  { id: "theme-dawn",   name: "夜明け前",       cost: 4000, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
+];
+// ペット（絵はたろうさんが用意。届いたらここに足す）
+// 例: { id: "pet-kucing", name: "黒猫のクチン", cost: 2000 }
+const PETS = [];
+const PET_SOON = ["？？？", "？？？", "？？？"];
+
+const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
+const petOf = id => PETS.find(p => p.id === id) || null;
+const SHOP = { tryTheme: null };
+
+/* ---------- テーマを画面に反映 ---------- */
+function applyTheme(id){
+  const t = themeOf(id || (S.theme && S.owned.includes(S.theme) ? S.theme : "theme-night"));
+  document.documentElement.dataset.theme = t.id.replace("theme-", "");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t.sw[0]);
+  drawFx(t.fx);
+}
+let FX_NOW = null;
+function drawFx(kind){
+  let fx = document.getElementById("fx");
+  if (!fx) { fx = document.createElement("div"); fx.id = "fx"; fx.setAttribute("aria-hidden", "true"); document.body.prepend(fx); }
+  if (FX_NOW === kind) return;
+  FX_NOW = kind;
+  const R = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+  let h = "";
+  if (kind === "rain") for (let i = 0; i < 70; i++) h += `<i class="drop" style="left:${R(0, 100)}%;animation-duration:${R(.55, 1.1)}s;animation-delay:-${R(0, 2)}s;opacity:${R(.25, .6)}"></i>`;
+  if (kind === "petals") for (let i = 0; i < 22; i++) h += `<i class="petal" style="left:${R(-5, 100)}%;animation-duration:${R(9, 16)}s,${R(2.5, 4.5)}s;animation-delay:-${R(0, 16)}s,-${R(0, 4)}s;transform:scale(${R(.6, 1.2)})"></i>`;
+  if (kind === "embers") for (let i = 0; i < 18; i++) h += `<i class="ember" style="left:${R(0, 100)}%;animation-duration:${R(7, 13)}s;animation-delay:-${R(0, 13)}s"></i>`;
+  if (kind === "dust") for (let i = 0; i < 26; i++) h += `<i class="mote" style="left:${R(0, 100)}%;top:${R(0, 100)}%;animation-duration:${R(8, 16)}s;animation-delay:-${R(0, 16)}s"></i>`;
+  if (kind === "stars") {
+    for (let i = 0; i < 40; i++) h += `<i class="twinkle" style="left:${R(0, 100)}%;top:${R(0, 75)}%;animation-duration:${R(2, 5)}s;animation-delay:-${R(0, 5)}s"></i>`;
+    for (let i = 0; i < 2; i++) h += `<i class="shoot" style="top:${R(5, 35)}%;left:${R(30, 90)}%;animation-delay:${R(1, 9)}s"></i>`;
+  }
+  if (kind === "dawn") h = `<i class="horizon"></i>`;
+  fx.innerHTML = h;
+}
+
+/* ---------- ペットを Bulan のとなりに ---------- */
+function petImg(id, mood){
+  return mood && mood !== "sleepy" ? [`img/pets/${id}_${mood}.webp`, `img/pets/${id}.webp`] : [`img/pets/${id}.webp`];
+}
+function drawPet(host, id, mood){
+  if (!host || !id || !petOf(id)) return;
+  const old = host.querySelector(".pet"); if (old) old.remove();
+  const urls = petImg(id, mood); let i = 0;
+  const im = document.createElement("img");
+  im.className = "pet"; im.alt = petOf(id).name;
+  im.onload = () => im.classList.add("in");
+  im.onerror = () => { if (++i < urls.length) im.src = urls[i]; else im.remove(); };
+  im.src = urls[0];
+  host.appendChild(im);
+}
+
+/* ---------- 売り場：テーマ ---------- */
+function shopThemeHtml(){
+  const cur = themeOf(S.theme).id, tr = SHOP.tryTheme && themeOf(SHOP.tryTheme);
+  const cards = THEMES.map(t => {
+    const own = S.owned.includes(t.id) || t.cost === 0, on = cur === t.id;
+    const st = own ? (on ? "使っている" : "持っている") : `💧${t.cost}`;
+    return `<button class="item theme-card ${on ? "on" : ""} ${SHOP.tryTheme === t.id ? "try" : ""}" data-theme-id="${t.id}">
+      <div class="thumb sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><span class="sw-moon"></span><span class="fx-ic fx-${t.fx || "night"}"></span></div>
+      ${esc(t.name)}<div class="cost">${st}</div></button>`;
+  }).join("");
+  let bar = "";
+  if (tr) {
+    const short = tr.cost - S.drops;
+    bar = `<div class="tryon"><div class="t">お試し中：${esc(tr.name)}<small>${esc(tr.d)}${short > 0 ? `。月のしずくがあと ${short} 足りない` : `。💧${tr.cost} で買えるよ`}</small></div>
+      ${short <= 0 ? `<button class="buy" id="th-buy">買う</button>` : ""}<button class="no" id="th-no">もどす</button></div>`;
+  }
+  return `${bar}<div class="items">${cards}</div>
+    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていないテーマをタップすると、サイト全体でお試しできるよ。</p>`;
+}
+function bindShopTheme(rerender){
+  app.querySelectorAll("[data-theme-id]").forEach(b => b.addEventListener("click", () => {
+    const t = themeOf(b.dataset.themeId), own = S.owned.includes(t.id) || t.cost === 0;
+    if (own) { SHOP.tryTheme = null; S.theme = t.id; save(); applyTheme(); DRESS.say = Talk.say("shop.theme", "……雰囲気、変わったね。"); }
+    else { SHOP.tryTheme = SHOP.tryTheme === t.id ? null : t.id; applyTheme(SHOP.tryTheme || undefined); if (SHOP.tryTheme) DRESS.say = Talk.say("shop.themetry", "……どう？ この雰囲気。"); }
+    rerender();
+  }));
+  const buy = $("#th-buy"), no = $("#th-no");
+  buy && buy.addEventListener("click", () => {
+    const t = themeOf(SHOP.tryTheme);
+    if (!t || S.owned.includes(t.id) || S.drops < t.cost) return;
+    S.drops -= t.cost; S.owned.push(t.id); S.theme = t.id; SHOP.tryTheme = null;
+    DRESS.say = Talk.say("shop.themebuy", "ありがとう。……この部屋、気に入った。");
+    save(); applyTheme(); toast(`テーマ「${t.name}」を手に入れた`);
+    const got = checkBadges(); rerender(); showBadges(got);
+  });
+  no && no.addEventListener("click", () => { SHOP.tryTheme = null; applyTheme(); rerender(); });
+}
+// 売り場を出るときはお試しをやめる
+function endThemeTry(){ if (SHOP.tryTheme) { SHOP.tryTheme = null; applyTheme(); } }
+
+/* ---------- 売り場：ペット ---------- */
+function shopPetHtml(){
+  if (!PETS.length) {
+    const soon = PET_SOON.map(n => `<div class="item lock soon"><div class="thumb pet-soon"><span>?</span></div>${n}<div class="cost">準備中</div></div>`).join("");
+    return `<div class="soon-box"><div class="h2" style="margin:0">ペット<small>Hewan peliharaan</small></div>
+      <p class="sub" style="margin:6px 0 0">Bulan のそばにいてくれる、小さな友だち。……いま、図書室に来る準備をしてるところ。もう少し待っててね。</p></div>
+      <div class="items">${soon}</div>`;
+  }
+  const cards = PETS.map(p => {
+    const own = S.owned.includes(p.id), on = S.pet === p.id;
+    const st = own ? (on ? "いっしょにいる" : "持っている") : S.drops >= p.cost ? `💧${p.cost}` : `💧${p.cost}`;
+    return `<button class="item ${on ? "on" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="img/pets/${p.id}.webp" alt=""></div>${esc(p.name)}<div class="cost">${st}</div></button>`;
+  }).join("");
+  return `<div class="items">${cards}</div>
+    <p class="sub" style="font-size:12px;margin:10px 0 0">持っているペットをもう一度タップすると、おうちに帰るよ。</p>`;
+}
+function bindShopPet(rerender){
+  app.querySelectorAll("[data-pet-id]").forEach(b => b.addEventListener("click", () => {
+    const p = petOf(b.dataset.petId); if (!p) return;
+    if (S.owned.includes(p.id)) { S.pet = S.pet === p.id ? null : p.id; DRESS.say = Talk.say("shop.pet", "……かわいいね。"); save(); return rerender(); }
+    if (S.drops < p.cost) { toast(`月のしずくがあと ${p.cost - S.drops} 足りない`); return; }
+    S.drops -= p.cost; S.owned.push(p.id); S.pet = p.id;
+    DRESS.say = Talk.say("shop.petbuy", "ようこそ、月下図書室へ。……新しい友だち。");
+    save(); toast(`${p.name} が来てくれた`);
+    const got = checkBadges(); rerender(); showBadges(got);
+  }));
+}

@@ -136,7 +136,7 @@ const PROP_SETS = [["candle", "moon", "stack"], ["glass", "plant"], ["plant", "c
 function spine(ch, ci, label, no, cls, attrs, i){
   const [c1, c2] = SPINES[ci % SPINES.length];
   const h = [124, 118, 126, 120, 125, 117, 122][i % 7], w = [31, 34, 32, 35, 31, 33, 36][i % 7];
-  return `<button class="book ${cls}" ${attrs} style="--c1:${c1};--c2:${c2};height:${h}px;width:${w}px">
+  return `<button class="book ${cls}" ${attrs} style="--c1:${c1};--c2:${c2};height:${h}px;--w:${w}px">
     <span class="band"></span><span class="emb">${cls.includes("test") ? "✦" : "☾"}</span>
     <span class="t" style="font-size:${label.length >= 5 ? 9.5 : 11}px">${esc(label)}</span><span class="no">${no}</span><span class="band b2"></span>
     ${cls.includes("next") ? `<span class="ribbon"></span>` : ""}</button>`;
@@ -147,7 +147,7 @@ function shelves(){
     let books = "", count;
     if (!ch.ready) {
       count = 6;
-      books = Array.from({ length: count }, (_, i) => `<span class="book locked" style="--c1:#2a2236;--c2:#1f1929;height:${[58, 54, 60, 55, 59, 52][i]}px;width:${[26, 29, 27, 30, 26, 28][i]}px"><span class="band"></span><span class="band b2"></span></span>`).join("");
+      books = Array.from({ length: count }, (_, i) => `<span class="book locked" style="--c1:#2a2236;--c2:#1f1929;height:${[58, 54, 60, 55, 59, 52][i]}px;--w:${[26, 29, 27, 30, 26, 28][i]}px"><span class="band"></span><span class="band b2"></span></span>`).join("");
     } else {
       books = ch.lessons.map((id, i) => {
         const l = LESSONS[id];

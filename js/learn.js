@@ -1,0 +1,549 @@
+/* 月下図書室：学習まわり（ホーム・本棚・レッスン・練習・クリア判定・章末テスト・苦手ノート）
+   index.html の共通部品（S, DATA, LESSONS, $, app, esc, shuffle, toast, speak, save, mountBulan,
+   logo, openModal, checkBadges, showBadges, levelOf, expFor, today, go）を使う。
+   ここは関数の定義だけ。読み込み時には何も実行しない。 */
+"use strict";
+
+const PASS_RATE = 0.8;      // レッスン・章末テストのクリアライン
+const CHOICES = 8;          // 選択肢の数
+const CH_TEST_N = 15;       // 章末テストの問題数
+
+/* ---------- 状態の追加項目 ---------- */
+function ensureLearnState(){
+  S.marks = S.marks || { w: {}, g: {} };   // 自分でつけた苦手の印（単語・文法）
+  S.weakG = S.weakG || {};                 // 文法のまちがい回数
+  S.tests = S.tests || {};                 // 章末テスト { 章ID: { passed, best, at, tries } }
+  S.redo = S.redo || {};                   // やり直しが必要なレッスン { レッスンID: true }
+  S.failed = S.failed || {};               // 一度クリアできなかったレッスン（実績用）
+}
+
+/* ---------- 教材の引き方 ---------- */
+const ALL_WORDS = () => DATA.lessons.flatMap(l => l.words.map(w => Object.assign({ lesson: l.id }, w)));
+const ALL_GRAMMAR = () => DATA.lessons.flatMap(l => (l.grammar || []).map(g => Object.assign({ lesson: l.id }, g)));
+const ALL_GQ = () => DATA.lessons.flatMap(l => (l.gq || []).map(q => Object.assign({ lesson: l.id }, q)));
+const GRAMMAR = id => ALL_GRAMMAR().find(g => g.id === id);
+const chapterOf = id => DATA.chapters.find(c => c.lessons.includes(id));
+function wordsUpTo(id){
+  const out = [];
+  for (const l of DATA.lessons) { out.push(...l.words.map(w => Object.assign({ lesson: l.id }, w))); if (l.id === id) break; }
+  return out;
+}
+
+/* ---------- クリア判定・進む順番 ---------- */
+const cleared = id => !!S.done[id] && S.done[id].pass !== false && !S.redo[id];
+function chapterOpen(ch){
+  const i = DATA.chapters.indexOf(ch);
+  if (!ch.ready) return false;
+  if (i === 0) return true;
+  const prev = DATA.chapters[i - 1];
+  return !!(S.tests[prev.id] && S.tests[prev.id].passed);
+}
+function lessonOpen(id){
+  const ch = chapterOf(id);
+  if (!ch || !chapterOpen(ch)) return false;
+  const i = ch.lessons.indexOf(id);
+  return i === 0 || cleared(ch.lessons[i - 1]) || !!S.done[id];
+}
+const testOpen = ch => chapterOpen(ch) && ch.lessons.length > 0 && ch.lessons.every(cleared);
+/* 次にやること：{ type: "lesson", id } / { type: "test", ch } / null */
+function nextTask(){
+  for (const ch of DATA.chapters) {
+    if (!chapterOpen(ch)) return null;
+    for (const id of ch.lessons) if (S.redo[id]) return { type: "lesson", id, redo: true };
+    for (const id of ch.lessons) if (!cleared(id)) return { type: "lesson", id };
+    if (!(S.tests[ch.id] && S.tests[ch.id].passed)) return { type: "test", ch };
+  }
+  return null;
+}
+const nextLesson = () => { const t = nextTask(); return t && t.type === "lesson" ? LESSONS[t.id] : null; };
+
+/* ---------- 苦手の印 ---------- */
+const isMarkedW = w => !!S.marks.w[w];
+const isMarkedG = g => !!S.marks.g[g];
+function toggleMark(kind, key){
+  if (S.marks[kind][key]) delete S.marks[kind][key]; else S.marks[kind][key] = today();
+  save();
+  toast(S.marks[kind][key] ? "苦手ノートに入れたよ" : "苦手ノートから外したよ");
+  return !!S.marks[kind][key];
+}
+function markBtn(kind, key){
+  const on = !!S.marks[kind][key];
+  return `<button class="mark ${on ? "on" : ""}" data-mark="${kind}" data-key="${esc(key)}" aria-label="苦手に入れる">${on ? "★ 苦手" : "☆ 苦手"}</button>`;
+}
+function bindMarks(root){
+  (root || app).querySelectorAll("[data-mark]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const on = toggleMark(b.dataset.mark, b.dataset.key);
+    b.classList.toggle("on", on); b.textContent = on ? "★ 苦手" : "☆ 苦手";
+  }));
+}
+
+/* ========== ホーム ========== */
+const LINES = [
+  "……今日も、ちょっとだけ読んでいく？",
+  "眠いけど……あなたが来るなら起きてる。",
+  "1日1冊。それで十分。",
+  "Selamat malam。……こんばんは、って意味。",
+  "まちがえても大丈夫。本は逃げないから。",
+  "苦手な言葉は、ノートに挟んでおくといいよ。"
+];
+function renderHome(){
+  ensureLearnState();
+  const lv = levelOf(S.exp), pct = Math.min(100, ((S.exp - expFor(lv)) / (expFor(lv + 1) - expFor(lv))) * 100);
+  const t = nextTask();
+  const noteN = notebookWords().length + notebookGrammar().length;
+  let main;
+  if (!t) main = `<div class="card sub">いま読める本は全部読んだよ。次の章は準備中……</div>`;
+  else if (t.type === "test") main = `<button class="btn test" id="go-next">章末テストに挑戦：第${t.ch.id}章 ${esc(t.ch.title)}</button>`;
+  else main = `<button class="btn" id="go-next">${t.redo ? "読み直し" : "つづきを読む"}：${esc(LESSONS[t.id].title)}</button>`;
+  app.innerHTML = logo() + `
+    <div class="hero"><div id="h-bulan" class="bulan"></div>
+      <div class="bubble grow">${esc(t && t.redo ? "テストでつまずいた本があるよ。読み直してから、もう一回挑戦しよう。" : LINES[new Date().getDate() % LINES.length])}</div></div>
+    <div class="card" style="margin-top:0">
+      <div class="stats">
+        <div class="stat"><b>${S.streak.count}</b><span>連続日数</span></div>
+        <div class="stat"><b>${S.drops}</b><span>月のしずく</span></div>
+        <div class="stat"><b>${Object.keys(S.learned).length}</b><span>覚えた単語</span></div>
+      </div>
+      <div class="row" style="margin-top:12px"><span class="sub">Bulan の Lv.<b style="color:var(--moon);font-size:18px">${lv}</b></span>
+        <div class="bar grow"><i style="width:${pct}%"></i></div></div>
+      <div class="sub" style="margin-top:6px;font-size:12px">おやすみの栞 ${"🔖".repeat(S.tickets) || "なし"}（1日休んでも連続がつながる）</div>
+    </div>
+    ${main}
+    ${noteN ? `<button class="btn ghost" id="go-note" style="margin-top:10px">苦手ノートで特訓（${noteN}）</button>` : ""}
+    <div class="card"><div class="h2">本棚<small>Rak Buku</small></div>${shelves()}</div>`;
+  mountBulan($("#h-bulan"), "sleepy");
+  if (t) $("#go-next").addEventListener("click", () => t.type === "test" ? startChapterTest(t.ch.id) : startLesson(t.id));
+  noteN && $("#go-note").addEventListener("click", startNotebookQuiz);
+  app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
+  app.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => openTest(+b.dataset.test)));
+}
+const SPINES = ["#c9a7e8", "#e8c7a7", "#a7c9e8", "#e8a7b8", "#b8e8a7", "#e8e0a7", "#a7e8d8"];
+function shelves(){
+  const t = nextTask();
+  return DATA.chapters.map((ch, ci) => {
+    let books;
+    if (!ch.ready) books = Array.from({ length: 5 }, (_, i) => `<span class="book locked" style="height:${60 + (i % 3) * 8}px"></span>`).join("");
+    else {
+      books = ch.lessons.map((id, i) => {
+        const l = LESSONS[id];
+        const cls = S.redo[id] ? "redo" : cleared(id) ? "done" : (t && t.id === id ? "next" : "todo");
+        return `<button class="book ${cls}" data-lesson="${id}" style="height:${Math.max(70, l.title.length * 13 + 18) + (i % 3) * 6}px;background:${SPINES[(ci + i) % SPINES.length]}">${esc(l.title)}</button>`;
+      }).join("");
+      const tr = S.tests[ch.id];
+      const tcls = tr && tr.passed ? "done" : testOpen(ch) ? "next" : "todo";
+      books += `<button class="book test ${tcls}" data-test="${ch.id}" style="height:96px">章末テスト</button>`;
+    }
+    const n = ch.lessons.filter(cleared).length;
+    const passed = S.tests[ch.id] && S.tests[ch.id].passed;
+    return `<div class="shelf"><div class="label"><b>第${ch.id}章 ${esc(ch.title)}${passed ? " 🏆" : ""}</b><i>${esc(ch.sub)} ${ch.ready ? n + "/" + ch.lessons.length : "準備中"}</i></div><div class="books">${books}</div></div>`;
+  }).join("");
+}
+function openLesson(id){
+  if (!lessonOpen(id)) return toast("前の本をクリアすると読めるよ");
+  startLesson(id);
+}
+function openTest(chId){
+  const ch = DATA.chapters.find(c => c.id === chId);
+  if (S.tests[chId] && S.tests[chId].passed) return startChapterTest(chId);
+  const redo = ch.lessons.filter(id => S.redo[id]);
+  if (redo.length) return toast("先に読み直す本：" + redo.map(id => LESSONS[id].title).join("、"));
+  if (!testOpen(ch)) return toast("この章の本を全部クリアすると挑戦できるよ");
+  startChapterTest(chId);
+}
+
+/* ========== 本棚（一覧） ========== */
+function renderLessons(){
+  ensureLearnState();
+  app.innerHTML = logo() + `<p class="sub" style="text-align:center;margin:0">クリアライン：正解率 ${PASS_RATE * 100}%。章末テストに合格すると次の章がひらく</p>` +
+    DATA.chapters.map(ch => {
+      if (!ch.ready) return `<div class="card"><div class="h2">第${ch.id}章 ${esc(ch.title)}<small>${esc(ch.sub)}</small></div><div class="sub">この棚の本はまだ書いているところ。</div></div>`;
+      const open = chapterOpen(ch);
+      const tr = S.tests[ch.id];
+      return `<div class="card"><div class="h2">第${ch.id}章 ${esc(ch.title)}<small>${esc(ch.sub)}</small></div>
+        ${open ? "" : `<div class="sub">前の章の章末テストに合格するとひらくよ</div>`}
+        ${ch.lessons.map((id, i) => {
+          const l = LESSONS[id], d = S.done[id], ok = lessonOpen(id);
+          const tag = S.redo[id] ? `<span class="tag redo">読み直し</span>` : cleared(id) ? "★".repeat(d.best) + "☆".repeat(3 - d.best) : d ? `<span class="tag">未クリア ${d.rate}%</span>` : "";
+          return `<button class="lesson ${cleared(id) ? "done" : ""}" data-lesson="${id}" ${ok ? "" : "disabled"}>
+            <span class="no">${i + 1}</span><span class="grow"><span class="t">${esc(l.title)}</span><br><span class="s">${esc(l.sub)}</span></span>
+            <span class="stars-got">${tag}</span></button>`;
+        }).join("")}
+        <button class="lesson test ${tr && tr.passed ? "done" : ""}" data-test="${ch.id}" ${testOpen(ch) || (tr && tr.passed) ? "" : "disabled"}>
+          <span class="no">✦</span><span class="grow"><span class="t">章末テスト</span><br><span class="s">${CH_TEST_N}問・8択と書き取り・${PASS_RATE * 100}%で合格</span></span>
+          <span class="stars-got">${tr ? (tr.passed ? `合格 ${tr.best}%` : `<span class="tag">最高 ${tr.best}%</span>`) : ""}</span></button>
+      </div>`;
+    }).join("");
+  app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
+  app.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => openTest(+b.dataset.test)));
+}
+
+/* ========== 問題づくり ========== */
+function wordQ(w, pool, types){
+  const t = shuffle(types.filter(x => x !== "listen" || hasTTS))[0];
+  const q = { type: t, w, lesson: w.lesson };
+  if (t !== "spell") q.opts = shuffle([w, ...shuffle(pool.filter(p => p.w !== w.w && p.ja !== w.ja)).slice(0, CHOICES - 1)]);
+  return q;
+}
+const gqQ = g => ({ type: "gq", gq: g, g: g.g, lesson: g.lesson, opts: shuffle([g.a, ...g.wrong.slice(0, CHOICES - 1)]) });
+function orderQ(s, pool, lesson){
+  const extra = shuffle(pool.map(p => p.w).filter(w => !w.includes(" ") && !s.tokens.some(t => t.toLowerCase().replace(/[.,!?]/g, "") === w.toLowerCase()))).slice(0, 2);
+  return { type: "order", s, g: s.g, lesson, extra };
+}
+const spellable = w => w.w.split(" ").length <= 2;
+/* レッスンの練習（＝そのレッスンのテスト） */
+function lessonQuestions(l){
+  const pool = wordsUpTo(l.id);
+  const words = shuffle(l.words.map(w => Object.assign({ lesson: l.id }, w)));
+  const spell = words.filter(spellable).slice(0, 2);
+  const rest = words.filter(w => !spell.includes(w)).slice(0, 6);
+  const qs = [
+    ...rest.map(w => wordQ(w, pool, ["id2ja", "ja2id", "listen"])),
+    ...spell.map(w => ({ type: "spell", w, lesson: l.id })),
+    ...(l.gq || []).map(g => gqQ(Object.assign({ lesson: l.id }, g))),
+    ...shuffle(l.sentences || []).slice(0, 2).map(s => orderQ(s, pool, l.id))
+  ];
+  return shuffle(qs);
+}
+/* 章末テスト */
+function chapterQuestions(ch){
+  const ids = ch.lessons;
+  const words = ALL_WORDS().filter(w => ids.includes(w.lesson));
+  const pool = words;
+  const ws = shuffle(words);
+  const spell = ws.filter(spellable).slice(0, 4);
+  const choice = ws.filter(w => !spell.includes(w)).slice(0, 6);
+  const gqs = shuffle(ALL_GQ().filter(g => ids.includes(g.lesson))).slice(0, 3);
+  const sents = shuffle(DATA.lessons.filter(l => ids.includes(l.id)).flatMap(l => (l.sentences || []).map(s => ({ s, lesson: l.id })))).slice(0, 2);
+  const qs = [
+    ...choice.map(w => wordQ(w, pool, ["id2ja", "ja2id", "listen"])),
+    ...spell.map(w => ({ type: "spell", w, lesson: w.lesson })),
+    ...gqs.map(gqQ),
+    ...sents.map(x => orderQ(x.s, pool, x.lesson))
+  ];
+  return shuffle(qs).slice(0, CH_TEST_N);
+}
+
+/* ========== レッスンの進行 ========== */
+let L = null;
+function startLesson(id, fromCards){
+  ensureLearnState();
+  const l = LESSONS[id];
+  L = { mode: "lesson", id, lesson: l, step: fromCards ? "cards" : "talk", talkI: 0, cardI: 0, gI: 0, qs: lessonQuestions(l), qI: 0, correct: 0, miss: [], missG: [] };
+  document.body.classList.add("in-lesson");
+  renderLesson();
+}
+function startChapterTest(chId){
+  ensureLearnState();
+  const ch = DATA.chapters.find(c => c.id === chId);
+  const l = { id: "test-" + chId, title: `第${chId}章 章末テスト`, sub: "Ujian", talk: [], words: [], grammar: [] };
+  L = { mode: "test", ch, id: l.id, lesson: l, step: "intro", talkI: 0, cardI: 0, gI: 0, qs: chapterQuestions(ch), qI: 0, correct: 0, miss: [], missG: [], missL: {} };
+  document.body.classList.add("in-lesson");
+  renderLesson();
+}
+function startNotebookQuiz(){
+  ensureLearnState();
+  const all = ALL_WORDS();
+  const ws = notebookWords().slice(0, 10);
+  const gs = notebookGrammar().map(g => g.id);
+  const qs = shuffle([
+    ...ws.map(w => spellable(w) && Math.random() < .35 ? { type: "spell", w, lesson: w.lesson } : wordQ(w, all, ["id2ja", "ja2id", "listen"])),
+    ...ALL_GQ().filter(g => gs.includes(g.g)).map(gqQ)
+  ]).slice(0, 12);
+  if (!qs.length) return toast("苦手ノートはからっぽ。えらい");
+  const l = { id: "note", title: "苦手ノートで特訓", sub: "Latihan", talk: [], words: [], grammar: [] };
+  L = { mode: "note", id: "note", lesson: l, step: "quiz", talkI: 0, cardI: 0, gI: 0, qs, qI: 0, correct: 0, miss: [], missG: [] };
+  document.body.classList.add("in-lesson");
+  renderLesson();
+}
+function exitLesson(){ L = null; document.body.classList.remove("in-lesson"); hideFeedback(); go("home"); }
+function progress(){
+  const g = (L.lesson.grammar || []).length;
+  const total = L.lesson.talk.length + L.lesson.words.length + g + L.qs.length;
+  const base = { talk: 0, cards: L.lesson.talk.length, grammar: L.lesson.talk.length + L.lesson.words.length, quiz: L.lesson.talk.length + L.lesson.words.length + g }[L.step] || 0;
+  const now = base + (L.step === "talk" ? L.talkI : L.step === "cards" ? L.cardI : L.step === "grammar" ? L.gI : L.qI);
+  return Math.round(now / Math.max(1, total) * 100);
+}
+function topbar(){
+  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">✕</button><div class="bar"><i style="width:${progress()}%"></i></div></div>`;
+}
+function renderLesson(){
+  scrollTo(0, 0);
+  ({ talk: renderTalk, intro: renderTestIntro, cards: renderCard, grammar: renderGrammar, quiz: renderQuiz, result: renderResult })[L.step]();
+}
+function bindX(){
+  $("#x").addEventListener("click", () => {
+    openModal(`<div class="h2">今日はここまでにする？</div><div class="sub">${L.mode === "test" ? "このテストは記録されないよ" : "このレッスンの記録は残らないよ"}</div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" data-close>つづける</button><button class="btn" id="quit">やめる</button></div>`);
+    $("#quit").addEventListener("click", () => { $("#modal").classList.remove("show"); exitLesson(); });
+  });
+}
+function afterCards(){ return (L.lesson.grammar || []).length ? "grammar" : "quiz"; }
+function renderTalk(){
+  const l = L.lesson;
+  app.innerHTML = topbar() + `
+    <div class="h2" style="text-align:center;margin-top:10px">${esc(l.title)}<small>${esc(l.sub)}</small></div>
+    <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">${esc(l.talk[L.talkI])}</div></div>
+    <button class="btn" id="nx">${L.talkI < l.talk.length - 1 ? "うん" : "単語を見る"}</button>`;
+  mountBulan($("#t-bulan"), L.talkI === 0 ? "sleepy" : "happy");
+  bindX();
+  $("#nx").addEventListener("click", () => {
+    if (L.talkI < l.talk.length - 1) L.talkI++;
+    else L.step = l.words.length ? "cards" : afterCards();
+    renderLesson();
+  });
+}
+function renderTestIntro(){
+  app.innerHTML = topbar() + `
+    <div class="h2" style="text-align:center;margin-top:10px">${esc(L.lesson.title)}<small>Ujian</small></div>
+    <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">……ここまでの本、ちゃんと読めたか確かめよう。<br>${L.qs.length}問、8択と書き取り。正解率 ${PASS_RATE * 100}% で合格。<br>合格しないと、次の棚には進めないよ。</div></div>
+    <button class="btn test" id="nx">はじめる</button>`;
+  mountBulan($("#t-bulan"), "wow");
+  bindX();
+  $("#nx").addEventListener("click", () => { L.step = "quiz"; renderLesson(); });
+}
+function renderCard(){
+  const w = L.lesson.words[L.cardI];
+  app.innerHTML = topbar() + `
+    <div class="row" style="justify-content:space-between"><span class="sub">単語カード ${L.cardI + 1} / ${L.lesson.words.length}</span>${markBtn("w", w.w)}</div>
+    <div class="flash" id="flash"><div class="inner">
+      <div class="face front"><div class="w">${esc(w.w)}</div><div class="y">${esc(w.yomi)}</div>
+        <button class="speak" data-say="${esc(w.w)}" aria-label="発音を聞く">🔊</button>
+        <div class="hint" style="margin-top:14px">カードをタップすると意味が出るよ</div></div>
+      <div class="face back"><div class="m">${esc(w.ja)}</div>
+        <div class="ex"><b>${esc(w.ex)}</b><br>${esc(w.exJa)}</div>
+        <button class="speak sm" data-say="${esc(w.ex)}" aria-label="例文を聞く" style="margin-top:10px">🔊</button>
+        ${w.note ? `<div class="note">${esc(w.note)}</div>` : ""}</div>
+    </div></div>
+    <div class="row"><button class="btn ghost" id="slow">🐢 ゆっくり</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : "練習問題へ"}</button></div>
+    <p class="hint">カタカナは目安。🔊 で本物の音を聞いてね。覚えにくい単語は「☆ 苦手」で印をつけておこう</p>`;
+  bindX(); bindMarks();
+  $("#flash").addEventListener("click", e => { if (!e.target.closest("[data-say]")) $("#flash").classList.toggle("flip"); });
+  app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); speak(b.dataset.say); }));
+  $("#slow").addEventListener("click", () => speak(w.w, true));
+  speak(w.w);
+  $("#nx").addEventListener("click", () => {
+    if (L.cardI < L.lesson.words.length - 1) L.cardI++; else L.step = afterCards();
+    renderLesson();
+  });
+}
+function grammarCard(g){
+  return `<div class="gcard"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="gt">${esc(g.title)}</div>${markBtn("g", g.id)}</div>
+    <p>${esc(g.body)}</p>
+    ${(g.ex || []).map(e => `<div class="gex"><button class="speak sm" data-say="${esc(e.id.replace(/（.*?）/g, ""))}">🔊</button><span><b>${esc(e.id)}</b><br>${esc(e.ja)}</span></div>`).join("")}</div>`;
+}
+function renderGrammar(){
+  const gs = L.lesson.grammar, g = gs[L.gI];
+  app.innerHTML = topbar() + `<div class="sub" style="text-align:center">文法メモ ${L.gI + 1} / ${gs.length}</div>${grammarCard(g)}
+    <button class="btn" id="nx" style="margin-top:14px">${L.gI < gs.length - 1 ? "つぎのメモ" : `練習問題へ（${L.qs.length}問・${PASS_RATE * 100}%でクリア）`}</button>`;
+  bindX(); bindMarks();
+  app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
+  $("#nx").addEventListener("click", () => { if (L.gI < gs.length - 1) L.gI++; else L.step = "quiz"; renderLesson(); });
+}
+
+/* ========== 問題の表示と答え合わせ ========== */
+const norm = s => String(s).toLowerCase().replace(/[.,!?¿¡"'’]/g, "").replace(/\s+/g, " ").trim();
+function renderQuiz(){
+  const q = L.qs[L.qI];
+  if (!q) { L.step = "result"; return renderLesson(); }
+  const label = L.mode === "test" ? "テスト" : L.mode === "note" ? "特訓" : "練習";
+  let body = "";
+  if (q.type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
+      <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">🔊</button></div>
+      <div class="choices eight">${q.opts.map(o => `<button class="choice" data-v="${esc(o.w)}">${esc(o.ja)}</button>`).join("")}</div>`;
+  if (q.type === "ja2id") body = `<div class="q-title">インドネシア語でいうと？</div><div class="q-main">${esc(q.w.ja)}</div>
+      <div class="choices eight">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
+  if (q.type === "listen") body = `<div class="q-title">聞こえた言葉はどれ？</div>
+      <div style="text-align:center;margin:12px 0"><button class="speak" id="play" style="width:76px;height:76px;font-size:30px">🔊</button>
+      <div class="hint">もう一度聞くならタップ</div></div>
+      <div class="choices eight">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
+  if (q.type === "gq") body = `<div class="q-title">文法の問題</div><div class="q-main" style="font-size:22px">${esc(q.gq.q)}</div>
+      <div class="choices eight">${q.opts.map(o => `<button class="choice ${/[ぁ-んァ-ン]/.test(o) ? "" : "id"}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  if (q.type === "spell") body = `<div class="q-title">インドネシア語で書いてみよう（書き取り）</div><div class="q-main">${esc(q.w.ja)}</div>
+      <input class="spell" id="spell" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに入力">
+      <button class="btn" id="check" style="margin-top:12px">こたえる</button>
+      <p class="hint">大文字・小文字と「.」「?」は気にしなくていいよ</p>`;
+  if (q.type === "order") {
+    const toks = shuffle([...q.s.tokens.map((t, i) => ({ t, i })), ...q.extra.map((t, j) => ({ t, i: 100 + j }))]);
+    body = `<div class="q-title">ならべかえて文にしよう（使わない語もまざってるよ）</div><div class="q-main" style="font-size:22px">${esc(q.s.ja)}</div>
+      <div class="tokens" id="ans"></div><div class="tokens" id="pool" style="border-style:solid">${toks.map(o => `<button class="tok" data-i="${o.i}" data-t="${esc(o.t)}">${esc(o.t)}</button>`).join("")}</div>
+      <div class="row"><button class="btn ghost" id="reset">やりなおす</button><button class="btn" id="check" disabled>こたえる</button></div>`;
+  }
+  app.innerHTML = topbar() + `<div class="sub" style="text-align:center">${label} ${L.qI + 1} / ${L.qs.length}　<span style="color:var(--good)">○${L.correct}</span></div>` + body;
+  bindX();
+  app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
+  if (q.type === "listen") { $("#play").addEventListener("click", () => speak(q.w.w)); setTimeout(() => speak(q.w.w), 300); }
+  app.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
+    if (app.querySelector(".choice.ok,.choice.ng")) return;
+    const right = q.type === "gq" ? q.gq.a : q.w.w;
+    const ok = b.dataset.v === right;
+    b.classList.add(ok ? "ok" : "ng");
+    if (!ok) app.querySelector(`.choice[data-v="${CSS.escape(right)}"]`).classList.add("ok");
+    if (q.type === "gq") answer(ok, q, `正解：${q.gq.a}`, /[ぁ-んァ-ン]/.test(q.gq.a) ? "" : q.gq.a);
+    else answer(ok, q, `${q.w.w}（${q.w.yomi}）＝ ${q.w.ja}`, q.w.w);
+  }));
+  if (q.type === "spell") {
+    const inp = $("#spell");
+    const go2 = () => {
+      if (!inp.value.trim() || $("#check").disabled) return;
+      $("#check").disabled = true; inp.disabled = true;
+      const ok = norm(inp.value) === norm(q.w.w);
+      inp.classList.add(ok ? "ok" : "ng");
+      answer(ok, q, `${q.w.w}（${q.w.yomi}）＝ ${q.w.ja}${ok ? "" : `　あなたの答え：${inp.value}`}`, q.w.w);
+    };
+    $("#check").addEventListener("click", go2);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") go2(); });
+  }
+  if (q.type === "order") {
+    const picked = [];
+    const upd = () => { $("#ans").innerHTML = picked.map(p => `<span class="tok">${esc(p.t)}</span>`).join(""); $("#check").disabled = picked.length === 0; };
+    $("#pool").querySelectorAll(".tok").forEach(t => t.addEventListener("click", () => { picked.push({ i: +t.dataset.i, t: t.dataset.t }); t.classList.add("used"); upd(); }));
+    $("#reset").addEventListener("click", () => { picked.length = 0; $("#pool").querySelectorAll(".tok").forEach(t => t.classList.remove("used")); upd(); });
+    $("#check").addEventListener("click", () => {
+      $("#check").disabled = true; $("#reset").disabled = true;
+      const ok = picked.map(p => p.t).join(" ") === q.s.tokens.join(" ");
+      answer(ok, q, q.s.tokens.join(" ") + "　＝ " + q.s.ja, q.s.tokens.join(" "));
+    });
+  }
+}
+function answer(ok, q, ansText, sayText){
+  S.stats.answered++;
+  const w = q.w;
+  if (ok) {
+    L.correct++; S.stats.correct++;
+    if (w && S.weak[w.w]) { S.weak[w.w]--; if (S.weak[w.w] <= 0) delete S.weak[w.w]; }
+    if (q.g && S.weakG[q.g]) { S.weakG[q.g]--; if (S.weakG[q.g] <= 0) delete S.weakG[q.g]; }
+  } else {
+    if (w) { L.miss.push(w.w); S.weak[w.w] = (S.weak[w.w] || 0) + 1; }
+    if (q.g) { L.missG.push(q.g); S.weakG[q.g] = (S.weakG[q.g] || 0) + 1; }
+    if (L.missL && q.lesson) L.missL[q.lesson] = (L.missL[q.lesson] || 0) + 1;
+  }
+  save();
+  if (sayText) speak(sayText);
+  const fb = $("#feedback");
+  fb.className = "feedback show " + (ok ? "ok" : "ng");
+  $("#fb-msg").textContent = ok ? ["Bagus!（いいね）", "Benar!（正解）", "Hebat!（すごい）"][Math.floor(Math.random() * 3)] : "おしい……";
+  $("#fb-ans").textContent = ansText;
+  let mk = $("#fb-mark");
+  if (!mk) { mk = document.createElement("div"); mk.id = "fb-mark"; mk.style.margin = "0 0 10px"; $("#fb-next").before(mk); }
+  mk.innerHTML = (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
+  bindMarks(mk);
+  $("#fb-next").onclick = () => { hideFeedback(); L.qI++; renderLesson(); };
+}
+function hideFeedback(){ $("#feedback").className = "feedback"; }
+
+/* ========== 結果 ========== */
+function renderResult(){
+  const total = L.qs.length, c = L.correct, rate = total ? c / total : 1, pct = Math.round(rate * 100);
+  const pass = rate >= PASS_RATE;
+  const lvBefore = levelOf(S.exp);
+  let drops, exp, head, line, buttons, mood;
+  const missW = [...new Set(L.miss)], missG = [...new Set(L.missG)];
+  if (L.mode === "lesson") {
+    drops = pass ? 20 + c * 2 + (rate === 1 ? 15 : 0) : 5;
+    exp = pass ? 20 + c * 3 : 5 + c;
+    const prev = S.done[L.id];
+    const starsN = rate === 1 ? 3 : rate >= .9 ? 2 : 1;
+    if (pass) {
+      if (prev && (prev.pass === false || S.redo[L.id])) S.failed[L.id] = S.failed[L.id] || today();
+      S.done[L.id] = { pass: true, best: Math.max(starsN, prev && prev.pass !== false ? prev.best : 0), rate: Math.max(pct, prev ? prev.rate || 0 : 0), times: (prev ? prev.times : 0) + 1, at: today() };
+      delete S.redo[L.id];
+      for (const w of L.lesson.words) if (!L.miss.includes(w.w)) S.learned[w.w] = today();
+      S.stats.lessons++;
+      head = "クリア！ 本を1冊、読みおえた";
+      line = rate === 1 ? "……全部正解。すごいね、ちょっと目が覚めた。" : "クリア。まちがえたところは、ノートで見返しておこう。";
+      buttons = `<button class="btn" id="done">本棚にもどる</button>`;
+    } else {
+      if (!prev || prev.pass === false) S.done[L.id] = { pass: false, best: 0, rate: Math.max(pct, prev ? prev.rate || 0 : 0), times: (prev ? prev.times : 0) + 1, at: today() };
+      S.failed[L.id] = S.failed[L.id] || false;
+      head = "クリアならず……";
+      const need = Math.ceil(total * PASS_RATE) - c;
+      line = `クリアまで、あと ${need} 問。単語カードと文法メモから、もう一度読み直そう。次の本は、これをクリアしたらひらくよ。`;
+      buttons = `<button class="btn" id="retry">もう一度レッスンを読む</button><button class="btn ghost" id="done" style="margin-top:10px">今日はここまで</button>`;
+    }
+    mood = pass ? "happy" : "wow";
+  } else if (L.mode === "test") {
+    const ch = L.ch, prev = S.tests[ch.id] || { tries: 0, best: 0 };
+    S.tests[ch.id] = { passed: prev.passed || pass, best: Math.max(prev.best || 0, pct), tries: (prev.tries || 0) + 1, at: today() };
+    drops = pass ? 100 + (rate === 1 ? 50 : 0) : 10;
+    exp = pass ? 80 : 10 + c;
+    const ranked = Object.entries(L.missL).sort((a, b) => b[1] - a[1]);
+    // 2問以上まちがえた本を読み直しに。なければ一番まちがえた本だけ
+    const redoIds = (ranked.filter(x => x[1] >= 2).length ? ranked.filter(x => x[1] >= 2) : ranked.slice(0, 1)).map(x => x[0]);
+    if (!pass && !prev.passed) for (const id of redoIds) S.redo[id] = true;
+    head = pass ? `合格！ 第${ch.id}章 読了` : "不合格……";
+    line = pass ? (DATA.chapters[DATA.chapters.indexOf(ch) + 1] && DATA.chapters[DATA.chapters.indexOf(ch) + 1].ready ? "次の棚がひらいたよ。" : "おめでとう。次の棚は、いま書いているところ。")
+      : prev.passed ? "合格ずみだから大丈夫。でも、まちがえたところは見返しておこう。"
+      : `まちがえた問題が多かった本を「読み直し」にしたよ：${redoIds.map(id => LESSONS[id].title).join("、")}。クリアし直したら、もう一度テストに挑戦できる。`;
+    buttons = `<button class="btn" id="done">本棚にもどる</button>`;
+    mood = pass ? "happy" : "wow";
+  } else {
+    drops = 5 + c; exp = 5 + c;
+    head = "特訓おわり";
+    line = rate === 1 ? "全部正解。もうノートから外してもいいかもね。" : "まちがえた言葉は、またノートに残しておくね。";
+    buttons = `<button class="btn" id="note">苦手ノートを見る</button><button class="btn ghost" id="done" style="margin-top:10px">ホームにもどる</button>`;
+    mood = rate >= .7 ? "happy" : "sleepy";
+  }
+  S.drops += drops; S.exp += exp;
+  if (L.mode !== "note" && rate === 1) S.stats.perfect++;
+  if (new Date().getHours() >= 21) S._owl = true;
+  save();
+  const lvUp = levelOf(S.exp) > lvBefore;
+  const got = checkBadges();
+  app.innerHTML = `
+    <div style="text-align:center;margin-top:20px">
+      <div class="sub">${esc(L.lesson.title)}</div>
+      <div class="h2 ${L.mode !== "note" && !pass ? "fail" : ""}" style="font-size:22px">${esc(head)}</div>
+      <div class="big-rate">${pct}<span>%</span></div>
+      ${L.mode !== "note" ? `<div class="pass-line"><div class="bar"><i style="width:${pct}%"></i></div><span style="left:${PASS_RATE * 100}%"></span></div><div class="hint">クリアライン ${PASS_RATE * 100}%</div>` : ""}
+      <div id="r-bulan" style="width:140px;margin:0 auto"></div>
+      <div class="card"><div class="stats">
+        <div class="stat"><b>${c}/${total}</b><span>正解</span></div>
+        <div class="stat"><b>+${drops}</b><span>月のしずく</span></div>
+        <div class="stat"><b>+${exp}</b><span>経験値</span></div></div>
+        ${lvUp ? `<p style="color:var(--moon);font-weight:700;margin:12px 0 0">Bulan のレベルが ${levelOf(S.exp)} に上がった！</p>` : ""}
+        ${missW.length || missG.length ? `<p class="sub" style="margin:10px 0 0;text-align:left">まちがえたところ（苦手ノートに自動で入るよ）：${[...missW, ...missG.map(g => "文法「" + (GRAMMAR(g) || {}).title + "」")].map(esc).join("、")}</p>` : ""}
+      </div>
+      <div class="bubble" style="margin:0 0 16px;text-align:left">${esc(line)}</div>
+      ${buttons}
+    </div>`;
+  mountBulan($("#r-bulan"), mood);
+  const id = L.id;
+  $("#done").addEventListener("click", exitLesson);
+  $("#retry") && $("#retry").addEventListener("click", () => { hideFeedback(); startLesson(id, true); });
+  $("#note") && $("#note").addEventListener("click", () => { exitLesson(); go("notebook"); });
+  showBadges(got);
+}
+
+/* ========== 苦手ノート ========== */
+function notebookWords(){
+  ensureLearnState();
+  return ALL_WORDS().filter(w => S.marks.w[w.w] || S.weak[w.w]);
+}
+function notebookGrammar(){
+  ensureLearnState();
+  return ALL_GRAMMAR().filter(g => S.marks.g[g.id] || S.weakG[g.id]);
+}
+let noteTab = "w";
+function renderNotebook(){
+  ensureLearnState();
+  const ws = notebookWords(), gs = notebookGrammar();
+  const wHtml = ws.length ? ws.map(w => `<div class="nrow">
+      <button class="speak sm" data-say="${esc(w.w)}">🔊</button>
+      <div class="grow"><b class="nw">${esc(w.w)}</b> <span class="sub">${esc(w.yomi)}</span><br>${esc(w.ja)}
+        <div class="sub" style="font-size:13px">${esc(w.ex)} ／ ${esc(w.exJa)}</div>
+        ${S.weak[w.w] ? `<span class="tag redo">まちがい ${S.weak[w.w]}回</span>` : ""}</div>
+      ${markBtn("w", w.w)}</div>`).join("")
+    : `<p class="sub">まだないよ。単語カードの「☆ 苦手」や、まちがえた単語がここに入る。</p>`;
+  const gHtml = gs.length ? gs.map(g => `${S.weakG[g.id] ? `<span class="tag redo">まちがい ${S.weakG[g.id]}回</span>` : ""}${grammarCard(g)}`).join("")
+    : `<p class="sub">まだないよ。文法メモの「☆ 苦手」や、まちがえた文法がここに入る。</p>`;
+  app.innerHTML = logo() + `<div class="card"><div class="h2">苦手ノート<small>Buku Catatan</small></div>
+      <p class="sub" style="margin-top:0">☆で自分で入れた言葉と、まちがえた言葉が入る。特訓で正解すると「まちがい」の回数が減って、0回になると自動で消えるよ（☆の印は自分で外す）。</p>
+      <button class="btn" id="drill" ${ws.length + gs.length ? "" : "disabled"}>苦手だけで特訓する</button></div>
+    <div class="tabs"><button data-tab="w" class="${noteTab === "w" ? "on" : ""}">単語 ${ws.length}</button><button data-tab="g" class="${noteTab === "g" ? "on" : ""}">文法 ${gs.length}</button></div>
+    <div class="card">${noteTab === "w" ? wHtml : gHtml}</div>`;
+  bindMarks();
+  app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
+  app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { noteTab = b.dataset.tab; renderNotebook(); }));
+  $("#drill").addEventListener("click", startNotebookQuiz);
+}

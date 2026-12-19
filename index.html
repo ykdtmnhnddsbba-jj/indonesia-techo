@@ -175,6 +175,14 @@ main{position:relative;z-index:1}
 .h-chip{position:absolute;top:8px;z-index:4;font-size:12px;color:var(--moon);background:rgba(14,11,22,.72);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
 .h-chip.lv{left:8px}.h-chip.drops{left:64px}.h-chip.edit-btn{right:8px;cursor:pointer}
 .home-room.editing .h-chip.edit-btn{background:var(--moon);color:#140f1c}
+.room-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 6px}
+.room-tabs button{font:inherit;font-size:11px;line-height:1.25;color:var(--sub,#b9aecb);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:5px 2px;cursor:pointer}
+.room-tabs button.on{color:#140f1c;background:var(--moon);border-color:var(--moon);font-weight:700}
+.room-tabs button.lock{opacity:.55}
+.room-tabs small{display:block;font-size:10px}
+.h-chip.layer-btn{right:8px;top:38px;cursor:pointer}
+.hslot img.hpet{filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.lthumb svg{width:100%;height:100%;display:block}
 .home-say{margin:10px 0 0}
 .dpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:52vh;overflow:auto;margin-top:10px}
 .dpick button{padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:11px;line-height:1.3}
@@ -410,11 +418,11 @@ body.in-lesson .cloud-chip{display:none}
 <script src="data/lessons.js?v=20261219i"></script>
 <script src="data/bulan-lines.js?v=20261219d"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261219l"></script>
+<script src="js/learn.js?v=20261219m"></script>
 <script src="js/badges.js?v=20261219b"></script>
 <script src="js/room-art.js?v=20261219b"></script>
 <script src="js/room.js?v=20261219c"></script>
-<script src="js/home.js?v=20261219a"></script>
+<script src="js/home.js?v=20261219b"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219d"></script>
 <script src="bulan.js?v=20261219c"></script>
@@ -464,7 +472,7 @@ const ITEMS = [
 const DEFAULT_OWNED = ["coord-hoodie"];
 // 前の版のデータ（パーカーの色・パーツきせかえ）を新しい形に直す
 function migrateOutfit(st){
-  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id) || /^(theme|pet|decor)-/.test(id));
+  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id) || /^(theme|pet|decor|hl)-/.test(id));
   if (st.badges && st.badges.chapter1 && !st.owned.includes("coord-cape")) st.owned.push("coord-cape");
   const o = st.outfit || {};
   st.outfit = { coord: st.owned.includes(o.coord) ? o.coord : "coord-hoodie" };
@@ -525,7 +533,7 @@ const BADGES = [
   { id: "level5",    ic: "⭐", n: "Lv.5",           d: "レベル5になる",           t: "silver", ok: s => levelOf(s.exp) >= 5 }
 ];
 BADGES.forEach(b => Object.assign(b, BASE_BADGE_EXTRA[b.id] || { cat: "misc" }));
-const BADGE_DROPS = { bronze: 30, silver: 80, gold: 150 };   // 実績を解除したときのしずく
+const BADGE_DROPS = { bronze: 50, silver: 120, gold: 250 };   // 実績を解除したときのしずく
 BADGES.push(...moreBadges());
 function checkBadges(){
   const got = [];

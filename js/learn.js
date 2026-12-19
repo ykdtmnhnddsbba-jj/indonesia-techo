@@ -101,13 +101,12 @@ function renderHome(){
         <div class="bar grow"><i style="width:${pct}%"></i></div></div>
     </div>
     <button class="btn" id="go-study">📚 本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>`;
-  mountBulan($("#h-bulan"), "sleepy", "full");
+  bindHomeRoom(renderHome);
   $("#h-bulan").addEventListener("click", () => {
     if (HOME_EDIT) return;
     $(".home-say").textContent = Talk.tap();
-    mountBulan($("#h-bulan"), Math.random() < .5 ? "happy" : "sleepy", "full");
+    drawHomeBulan(Math.random() < .5 ? "happy" : "sleepy");
   });
-  bindHomeRoom(renderHome);
   $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
   $("#go-study").addEventListener("click", () => go("lessons"));
 }

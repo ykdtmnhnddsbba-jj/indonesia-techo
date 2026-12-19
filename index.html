@@ -252,6 +252,13 @@ input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 .tabs button.on{border-color:var(--moon);color:var(--moon);background:rgba(239,220,174,.08)}
 .nrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .nrow .nw{font-family:"Cormorant Garamond",serif;font-size:20px;color:var(--moon)}
+
+/* ===== クラウド保存（js/cloud.js） ===== */
+.cloud-chip{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:15;font-size:12px;padding:4px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(14,11,22,.85);color:var(--sub)}
+.cloud-chip.ok{color:var(--good);border-color:rgba(143,211,182,.4)}
+.cloud-chip.bad{color:var(--bad);border-color:var(--bad)}
+body.in-lesson .cloud-chip{display:none}
 </style>
 </head>
 <body>
@@ -259,6 +266,7 @@ input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 
 
 <main class="wrap" id="app"></main>
+<button class="cloud-chip" id="cloudChip" hidden></button>
 
 <nav id="nav"><div class="in">
   <button data-go="home" class="on"><span class="g">☾</span>ホーム</button>
@@ -276,8 +284,10 @@ input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 <div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data/lessons.js?v=20261219b"></script>
-<script src="js/learn.js?v=20261219b"></script>
+<script src="data/lessons.js?v=20261219c"></script>
+<script src="js/learn.js?v=20261219c"></script>
+<script src="../portal/lib/techo-google.js"></script>
+<script src="js/cloud.js?v=20261219c"></script>
 <script src="bulan.js?v=20261219b"></script>
 <script>
 "use strict";
@@ -301,7 +311,7 @@ function freshState(){
 }
 let S;
 try { S = Object.assign(freshState(), JSON.parse(localStorage.getItem(KEY) || "null") || {}); } catch (e) { S = freshState(); }
-function save(){ S.updated_at = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(S)); }
+function save(){ S.updated_at = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(S)); if (typeof cloudOnSaved === "function") cloudOnSaved(); }
 ensureLearnState();
 
 /* ========== レベル ========== */
@@ -379,7 +389,7 @@ const BADGES = [
   { id: "owl",       ic: "🦉", n: "夜ふかし司書",   d: "夜9時すぎに勉強する",     t: "bronze", ok: s => s._owl },
   { id: "dress",     ic: "🎀", n: "おめかし",       d: "きせかえアイテムを1つ買う", t: "bronze", ok: s => s.owned.some(id => !DEFAULT_OWNED.includes(id) && !itemOf(id).badge) },
   { id: "comeback",  ic: "🔁", n: "読み直しの達人", d: "クリアできなかった本を、読み直してクリア", t: "silver", ok: s => !!s.failed && Object.values(s.failed).some(v => v) },
-  { id: "notebook",  ic: "📝", n: "苦手ノート",     d: "苦手ノートに印をつける",   t: "bronze", ok: s => !!s.marks && (Object.keys(s.marks.w).length + Object.keys(s.marks.g).length) > 0 },
+  { id: "notebook",  ic: "📝", n: "苦手ノート",     d: "苦手ノートに印をつける",   t: "bronze", ok: s => !!s.marks && [...Object.values(s.marks.w), ...Object.values(s.marks.g)].some(markOn) },
   { id: "level5",    ic: "⭐", n: "Lv.5",           d: "レベル5になる",           t: "silver", ok: s => levelOf(s.exp) >= 5 }
 ];
 function checkBadges(){
@@ -543,17 +553,18 @@ function renderSettings(){
     : ID_VOICE ? `インドネシア語の声：${esc(ID_VOICE.name)}`
     : "インドネシア語の声が見つかりません。Android なら「設定 → システム → 言語と入力 → 読み上げ（テキスト読み上げの出力）→ Google の音声サービス の歯車 → 音声データをインストール → インドネシア語」を入れてね（端末によってメニュー名が少しちがいます）。";
   app.innerHTML = logo() + `
+    ${cloudCardHtml()}
     <div class="card"><div class="h2">読み上げ<small>Suara</small></div>
       <p class="sub" style="margin-top:0">${voiceMsg}</p>
       <label class="set">読み上げの速さ <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
       <button class="btn ghost" id="test" style="margin-top:12px">🔊 ためしに聞く（Selamat malam）</button></div>
-    <div class="card"><div class="h2">クラウド保存<small>Google Drive</small></div>
-      <p class="sub" style="margin-top:0">スマホとタブレットで同じ記録を使えるようにする機能。いま準備中だよ。それまでは下の「書き出し・読み込み」で記録を移せる。</p></div>
     <div class="card"><div class="h2">記録の書き出し・読み込み</div>
+      <p class="sub" style="margin-top:0">クラウド保存が使えないときの予備。コピーした記録を、もう一方の端末に貼りつけて移せるよ。</p>
       <button class="btn ghost" id="exp">記録をコピーする</button>
       <textarea id="imp" placeholder="ほかの端末でコピーした記録をここに貼りつける" style="margin-top:12px"></textarea>
       <button class="btn ghost" id="impb" style="margin-top:8px">貼りつけた記録を読み込む</button>
       <p class="sub">最終更新：${new Date(S.updated_at).toLocaleString("ja-JP")}</p></div>`;
+  bindCloudCard();
   $("#rate").addEventListener("input", e => { S.settings.rate = +e.target.value; save(); });
   $("#test").addEventListener("click", () => speak("Selamat malam"));
   $("#exp").addEventListener("click", async () => {
@@ -573,7 +584,9 @@ function renderSettings(){
 
 /* ========== 画面切り替え ========== */
 const VIEWS = { home: renderHome, lessons: renderLessons, notebook: renderNotebook, trophies: renderTrophies, dress: renderDress, settings: renderSettings };
+let CUR_VIEW = "home";
 function go(v){
+  CUR_VIEW = v;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
   VIEWS[v](); scrollTo(0, 0);
 }
@@ -585,6 +598,7 @@ const bonus = loginBonus();
 const first = checkBadges();
 if (bonus) { renderHome(); showBonus(bonus, () => showBadges(first)); }
 else showBadges(first);
+cloudStartup();
 </script>
 </body>
 </html>

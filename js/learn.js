@@ -58,16 +58,19 @@ function nextTask(){
 const nextLesson = () => { const t = nextTask(); return t && t.type === "lesson" ? LESSONS[t.id] : null; };
 
 /* ---------- 苦手の印 ---------- */
-const isMarkedW = w => !!S.marks.w[w];
-const isMarkedG = g => !!S.marks.g[g];
+/* 印は つけた時刻、外したら "-時刻"（クラウド同期で新しい操作を勝たせるため） */
+const markOn = v => !!v && String(v)[0] !== "-";
+const isMarkedW = w => markOn(S.marks.w[w]);
+const isMarkedG = g => markOn(S.marks.g[g]);
 function toggleMark(kind, key){
-  if (S.marks[kind][key]) delete S.marks[kind][key]; else S.marks[kind][key] = today();
+  const on = !markOn(S.marks[kind][key]);
+  S.marks[kind][key] = (on ? "" : "-") + new Date().toISOString();
   save();
-  toast(S.marks[kind][key] ? "苦手ノートに入れたよ" : "苦手ノートから外したよ");
-  return !!S.marks[kind][key];
+  toast(on ? "苦手ノートに入れたよ" : "苦手ノートから外したよ");
+  return on;
 }
 function markBtn(kind, key){
-  const on = !!S.marks[kind][key];
+  const on = markOn(S.marks[kind][key]);
   return `<button class="mark ${on ? "on" : ""}" data-mark="${kind}" data-key="${esc(key)}" aria-label="苦手に入れる">${on ? "★ 苦手" : "☆ 苦手"}</button>`;
 }
 function bindMarks(root){
@@ -518,11 +521,11 @@ function renderResult(){
 /* ========== 苦手ノート ========== */
 function notebookWords(){
   ensureLearnState();
-  return ALL_WORDS().filter(w => S.marks.w[w.w] || S.weak[w.w]);
+  return ALL_WORDS().filter(w => markOn(S.marks.w[w.w]) || S.weak[w.w]);
 }
 function notebookGrammar(){
   ensureLearnState();
-  return ALL_GRAMMAR().filter(g => S.marks.g[g.id] || S.weakG[g.id]);
+  return ALL_GRAMMAR().filter(g => markOn(S.marks.g[g.id]) || S.weakG[g.id]);
 }
 let noteTab = "w";
 function renderNotebook(){

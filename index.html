@@ -164,6 +164,23 @@ main{position:relative;z-index:1}
 .trophy.got .ic{filter:none}
 .trophy.got.gold{border-color:#d9b866} .trophy.got.silver{border-color:#b8b8c8} .trophy.got.bronze{border-color:#b58560}
 .trophy:not(.got){opacity:.6}
+.home-room{position:relative;width:100%;aspect-ratio:100/120;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:4px 0 0}
+.home-room .home-bg{position:absolute;inset:0;width:100%;height:100%}
+.home-room .who{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:80%;aspect-ratio:2/3;z-index:2;cursor:pointer}
+.home-room .who .bimg{height:100%}.home-room .who img{height:100%;width:auto;object-fit:contain}
+.hslot{position:absolute;padding:0;border:0;background:transparent;z-index:1}
+.hslot svg,.hslot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.hslot.edit{border:1.5px dashed var(--moon);border-radius:10px;background:rgba(255,255,255,.04);z-index:3}
+.hslot.edit span{color:var(--moon);font-size:20px}
+.h-chip{position:absolute;top:8px;z-index:4;font-size:12px;color:var(--moon);background:rgba(14,11,22,.72);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+.h-chip.lv{left:8px}.h-chip.drops{left:64px}.h-chip.edit-btn{right:8px;cursor:pointer}
+.home-room.editing .h-chip.edit-btn{background:var(--moon);color:#140f1c}
+.home-say{margin:10px 0 0}
+.dpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:52vh;overflow:auto;margin-top:10px}
+.dpick button{padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:11px;line-height:1.3}
+.dpick button span{display:block;aspect-ratio:1}.dpick button svg,.dpick button img{width:100%;height:100%}
+.dpick button.on{border-color:var(--moon)}.dpick button:disabled{opacity:.4}.dpick small{display:block;color:var(--dim)}
+.item .decor-thumb svg{width:100%;height:100%}
 .room{position:relative;width:100%;aspect-ratio:100/214;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .room .room-bg{position:absolute;inset:0;width:100%;height:100%}
 .rslot{position:absolute;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
@@ -393,10 +410,11 @@ body.in-lesson .cloud-chip{display:none}
 <script src="data/lessons.js?v=20261219i"></script>
 <script src="data/bulan-lines.js?v=20261219d"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261219k"></script>
+<script src="js/learn.js?v=20261219l"></script>
 <script src="js/badges.js?v=20261219b"></script>
-<script src="js/room-art.js?v=20261219a"></script>
+<script src="js/room-art.js?v=20261219b"></script>
 <script src="js/room.js?v=20261219c"></script>
+<script src="js/home.js?v=20261219a"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219d"></script>
 <script src="bulan.js?v=20261219c"></script>
@@ -446,7 +464,7 @@ const ITEMS = [
 const DEFAULT_OWNED = ["coord-hoodie"];
 // 前の版のデータ（パーカーの色・パーツきせかえ）を新しい形に直す
 function migrateOutfit(st){
-  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id) || /^(theme|pet)-/.test(id));
+  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id) || /^(theme|pet|decor)-/.test(id));
   if (st.badges && st.badges.chapter1 && !st.owned.includes("coord-cape")) st.owned.push("coord-cape");
   const o = st.outfit || {};
   st.outfit = { coord: st.owned.includes(o.coord) ? o.coord : "coord-hoodie" };
@@ -669,8 +687,8 @@ function renderDress(){
       ${can ? `<button class="buy" id="try-buy">買う</button>` : ""}<button class="no" id="try-no">もどす</button></div>`;
   }
   const tab = DRESS.tab || "coord";
-  const tabs = `<div class="shop-tabs">${[["coord", "服"], ["theme", "テーマ"], ["pet", "ペット"]].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${n}${k === "pet" && !PETS.length ? "<small>準備中</small>" : ""}</button>`).join("")}</div>`;
-  const body = tab === "theme" ? shopThemeHtml() : tab === "pet" ? shopPetHtml()
+  const tabs = `<div class="shop-tabs">${[["coord", "服"], ["theme", "テーマ"], ["decor", "インテリア"], ["pet", "ペット"]].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${n}${k === "pet" && !PETS.length ? "<small>準備中</small>" : ""}</button>`).join("")}</div>`;
+  const body = tab === "theme" ? shopThemeHtml() : tab === "decor" ? shopDecorHtml() : tab === "pet" ? shopPetHtml()
     : `${tryBar}<div class="items">${cards}</div>
     <p class="sub" style="font-size:12px;margin:10px 0 0">持っていない服をタップすると試着できるよ。</p>`;
   app.innerHTML = logo() + `<div class="card"><div class="h2">きせかえ<small>Lemari</small></div>
@@ -684,6 +702,7 @@ function renderDress(){
   app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { DRESS.tab = b.dataset.tab; DRESS.tryId = null; endThemeTry(); renderDress(); }));
   if (tab === "theme") bindShopTheme(renderDress);
   if (tab === "pet") bindShopPet(renderDress);
+  if (tab === "decor") bindShopDecor(renderDress);
   app.querySelectorAll("[data-thumb]").forEach(t => drawBulan(t, t.dataset.thumb, "sleepy", "thumb"));
   app.querySelectorAll("[data-item]").forEach(b => b.addEventListener("click", () => tapItem(b.dataset.item)));
   $("#try-buy") && $("#try-buy").addEventListener("click", () => buyItem(DRESS.tryId));

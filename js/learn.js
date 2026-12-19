@@ -83,9 +83,36 @@ function bindMarks(root){
 
 /* ========== ホーム ========== */
 // Bulan の台詞は data/bulan-lines.js と js/talk.js（Talk.home など）
+/* ホーム: Bulan の部屋（js/home.js）。勉強の入口は本棚（renderLessons）へ */
 function renderHome(){
   ensureLearnState();
   const lv = levelOf(S.exp), pct = Math.min(100, ((S.exp - expFor(lv)) / (expFor(lv + 1) - expFor(lv))) * 100);
+  const t = nextTask();
+  const next = !t ? "全部読みおえた" : t.type === "test" ? `第${t.ch.id}章の章末テスト` : (t.redo ? "読み直し：" : "") + LESSONS[t.id].title;
+  app.innerHTML = logo() + renderHomeRoom() + `
+    <div class="bubble home-say">${esc(Talk.home())}</div>
+    <div class="card" style="margin-top:10px">
+      <div class="stats">
+        <div class="stat"><b>${S.streak.count}</b><span>連続日数</span></div>
+        <div class="stat" id="h-learned" role="button" style="cursor:pointer"><b>${Object.keys(S.learned).length}</b><span>覚えた単語 ›</span></div>
+        <div class="stat"><b>${S.tickets}</b><span>おやすみの栞</span></div>
+      </div>
+      <div class="row" style="margin-top:12px"><span class="sub">Bulan の Lv.<b style="color:var(--moon);font-size:18px">${lv}</b></span>
+        <div class="bar grow"><i style="width:${pct}%"></i></div></div>
+    </div>
+    <button class="btn" id="go-study">📚 本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>`;
+  mountBulan($("#h-bulan"), "sleepy", "full");
+  $("#h-bulan").addEventListener("click", () => {
+    if (HOME_EDIT) return;
+    $(".home-say").textContent = Talk.tap();
+    mountBulan($("#h-bulan"), Math.random() < .5 ? "happy" : "sleepy", "full");
+  });
+  bindHomeRoom(renderHome);
+  $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
+  $("#go-study").addEventListener("click", () => go("lessons"));
+}
+/* 本棚の上の部分（つづきボタン・特訓・本棚） */
+function studyHead(){
   const t = nextTask();
   const noteN = notebookWords().length + notebookGrammar().length;
   let main;
@@ -94,32 +121,13 @@ function renderHome(){
     : `<div class="card sub">いま読める本は全部読んだよ。次の章は準備中……</div>`;
   else if (t.type === "test") main = `<button class="btn test" id="go-next">章末テストに挑戦：第${t.ch.id}章 ${esc(t.ch.title)}</button>`;
   else main = `<button class="btn" id="go-next">${t.redo ? "読み直し" : "つづきを読む"}：${esc(LESSONS[t.id].title)}</button>`;
-  app.innerHTML = logo() + `
-    <div class="hero"><div id="h-bulan" class="bulan"></div>
-      <div class="bubble grow">${esc(Talk.home())}</div></div>
-    <div class="card" style="margin-top:0">
-      <div class="stats">
-        <div class="stat"><b>${S.streak.count}</b><span>連続日数</span></div>
-        <div class="stat"><b>${S.drops}</b><span>月のしずく</span></div>
-        <div class="stat" id="h-learned" role="button" style="cursor:pointer"><b>${Object.keys(S.learned).length}</b><span>覚えた単語 ›</span></div>
-      </div>
-      <div class="row" style="margin-top:12px"><span class="sub">Bulan の Lv.<b style="color:var(--moon);font-size:18px">${lv}</b></span>
-        <div class="bar grow"><i style="width:${pct}%"></i></div></div>
-      <div class="sub" style="margin-top:6px;font-size:12px">おやすみの栞 ${"🔖".repeat(S.tickets) || "なし"}（1日休んでも連続がつながる）</div>
-    </div>
-    ${main}
+  main = `${main}
     ${noteN ? `<button class="btn ghost" id="go-note" style="margin-top:10px">苦手ノートで特訓（${noteN}）</button>` : ""}
     <div class="card"><div class="h2">本棚<small>Rak Buku</small></div>${shelves()}</div>`;
-  mountBulan($("#h-bulan"), "sleepy");
-  $("#h-bulan").addEventListener("click", () => {
-    $(".hero .bubble").textContent = Talk.tap();
-    mountBulan($("#h-bulan"), Math.random() < .5 ? "happy" : "sleepy");
-  });
-  $("#h-learned") && $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
-  if (t) $("#go-next").addEventListener("click", () => t.type === "test" ? startChapterTest(t.ch.id) : startLesson(t.id));
-  noteN && $("#go-note").addEventListener("click", startNotebookQuiz);
-  app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
-  app.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => openTest(+b.dataset.test)));
+  return { html: main, bind(){
+    if (t) $("#go-next").addEventListener("click", () => t.type === "test" ? startChapterTest(t.ch.id) : startLesson(t.id));
+    noteN && $("#go-note").addEventListener("click", startNotebookQuiz);
+  } };
 }
 // 章ごとの背表紙の色 [地の色, 濃い色]
 const SPINES = [["#5b4a82", "#3a2f58"], ["#2f4a6e", "#1e3048"], ["#3f5a4c", "#283a31"], ["#6a3048", "#46202f"], ["#2f5f63", "#1e3d40"], ["#7a5a36", "#4f3a22"]];
@@ -183,7 +191,8 @@ function openTest(chId){
 /* ========== 本棚（一覧） ========== */
 function renderLessons(){
   ensureLearnState();
-  app.innerHTML = logo() + `<p class="sub" style="text-align:center;margin:0">クリアライン：正解率 ${PASS_RATE * 100}%。章末テストに合格すると次の章がひらく</p>` +
+  const head = studyHead();
+  app.innerHTML = logo() + head.html + `<p class="sub" style="text-align:center;margin:14px 0 0">クリアライン：正解率 ${PASS_RATE * 100}%。章末テストに合格すると次の章がひらく</p>` +
     DATA.chapters.map(ch => {
       if (!ch.ready) return `<div class="card"><div class="h2">第${ch.id}章 ${esc(ch.title)}<small>${esc(ch.sub)}</small></div><div class="sub">この棚の本はまだ書いているところ。</div></div>`;
       const open = chapterOpen(ch);
@@ -204,6 +213,7 @@ function renderLessons(){
     }).join("");
   app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
   app.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => openTest(+b.dataset.test)));
+  head.bind();
 }
 
 /* ========== 問題づくり ========== */

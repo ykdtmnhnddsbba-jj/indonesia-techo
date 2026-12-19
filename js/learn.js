@@ -82,14 +82,7 @@ function bindMarks(root){
 }
 
 /* ========== ホーム ========== */
-const LINES = [
-  "……今日も、ちょっとだけ読んでいく？",
-  "眠いけど……あなたが来るなら起きてる。",
-  "1日1冊。それで十分。",
-  "Selamat malam。……こんばんは、って意味。",
-  "まちがえても大丈夫。本は逃げないから。",
-  "苦手な言葉は、ノートに挟んでおくといいよ。"
-];
+// Bulan の台詞は data/bulan-lines.js と js/talk.js（Talk.home など）
 function renderHome(){
   ensureLearnState();
   const lv = levelOf(S.exp), pct = Math.min(100, ((S.exp - expFor(lv)) / (expFor(lv + 1) - expFor(lv))) * 100);
@@ -103,7 +96,7 @@ function renderHome(){
   else main = `<button class="btn" id="go-next">${t.redo ? "読み直し" : "つづきを読む"}：${esc(LESSONS[t.id].title)}</button>`;
   app.innerHTML = logo() + `
     <div class="hero"><div id="h-bulan" class="bulan"></div>
-      <div class="bubble grow">${esc(t && t.redo ? "テストでつまずいた本があるよ。読み直してから、もう一回挑戦しよう。" : LINES[new Date().getDate() % LINES.length])}</div></div>
+      <div class="bubble grow">${esc(Talk.home())}</div></div>
     <div class="card" style="margin-top:0">
       <div class="stats">
         <div class="stat"><b>${S.streak.count}</b><span>連続日数</span></div>
@@ -118,6 +111,10 @@ function renderHome(){
     ${noteN ? `<button class="btn ghost" id="go-note" style="margin-top:10px">苦手ノートで特訓（${noteN}）</button>` : ""}
     <div class="card"><div class="h2">本棚<small>Rak Buku</small></div>${shelves()}</div>`;
   mountBulan($("#h-bulan"), "sleepy");
+  $("#h-bulan").addEventListener("click", () => {
+    $(".hero .bubble").textContent = Talk.tap();
+    mountBulan($("#h-bulan"), Math.random() < .5 ? "happy" : "sleepy");
+  });
   if (t) $("#go-next").addEventListener("click", () => t.type === "test" ? startChapterTest(t.ch.id) : startLesson(t.id));
   noteN && $("#go-note").addEventListener("click", startNotebookQuiz);
   app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
@@ -335,7 +332,7 @@ function renderTalk(){
 function renderTestIntro(){
   app.innerHTML = topbar() + `
     <div class="h2" style="text-align:center;margin-top:10px">${esc(L.lesson.title)}<small>Ujian</small></div>
-    <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">……ここまでの本、ちゃんと読めたか確かめよう。<br>${L.qs.length}問、8択と書き取り。正解率 ${PASS_RATE * 100}% で合格。<br>合格しないと、次の棚には進めないよ。</div></div>
+    <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">${esc(Talk.say("test.intro"))}<br>${L.qs.length}問、8択と書き取り。正解率 ${PASS_RATE * 100}% で合格。<br>合格しないと、次の棚には進めないよ。</div></div>
     <button class="btn test" id="nx">はじめる</button>`;
   mountBulan($("#t-bulan"), "wow");
   bindX();
@@ -461,7 +458,7 @@ function answer(ok, q, ansText, sayText){
   if (sayText) speak(sayText);
   const fb = $("#feedback");
   fb.className = "feedback show " + (ok ? "ok" : "ng");
-  $("#fb-msg").textContent = ok ? ["Bagus!（いいね）", "Benar!（正解）", "Hebat!（すごい）"][Math.floor(Math.random() * 3)] : "おしい……";
+  $("#fb-msg").textContent = Talk.say(ok ? "correct" : "wrong", ok ? "Bagus!（いいね）" : "おしい……");
   $("#fb-ans").textContent = ansText;
   let mk = $("#fb-mark");
   if (!mk) { mk = document.createElement("div"); mk.id = "fb-mark"; mk.style.margin = "0 0 10px"; $("#fb-next").before(mk); }
@@ -490,14 +487,14 @@ function renderResult(){
       for (const w of L.lesson.words) if (!L.miss.includes(w.w)) S.learned[w.w] = today();
       S.stats.lessons++;
       head = "クリア！ 本を1冊、読みおえた";
-      line = rate === 1 ? "……全部正解。すごいね、ちょっと目が覚めた。" : "クリア。まちがえたところは、ノートで見返しておこう。";
+      line = Talk.say(rate === 1 ? "result.perfect" : "result.pass");
       buttons = `<button class="btn" id="done">本棚にもどる</button>`;
     } else {
       if (!prev || prev.pass === false) S.done[L.id] = { pass: false, best: 0, rate: Math.max(pct, prev ? prev.rate || 0 : 0), times: (prev ? prev.times : 0) + 1, at: today() };
       S.failed[L.id] = S.failed[L.id] || false;
       head = "クリアならず……";
       const need = Math.ceil(total * PASS_RATE) - c;
-      line = `クリアまで、あと ${need} 問。単語カードと文法メモから、もう一度読み直そう。次の本は、これをクリアしたらひらくよ。`;
+      line = `${Talk.say("result.fail")} クリアまで、あと ${need} 問。単語カードと文法メモから、もう一度読み直そう。次の本は、これをクリアしたらひらくよ。`;
       buttons = `<button class="btn" id="retry">もう一度レッスンを読む</button><button class="btn ghost" id="done" style="margin-top:10px">今日はここまで</button>`;
     }
     mood = pass ? "happy" : "wow";
@@ -511,15 +508,15 @@ function renderResult(){
     const redoIds = (ranked.filter(x => x[1] >= 2).length ? ranked.filter(x => x[1] >= 2) : ranked.slice(0, 1)).map(x => x[0]);
     if (!pass && !prev.passed) for (const id of redoIds) S.redo[id] = true;
     head = pass ? `合格！ 第${ch.id}章 読了` : "不合格……";
-    line = pass ? (DATA.chapters[DATA.chapters.indexOf(ch) + 1] && DATA.chapters[DATA.chapters.indexOf(ch) + 1].ready ? "次の棚がひらいたよ。" : "おめでとう。次の棚は、いま書いているところ。")
-      : prev.passed ? "合格ずみだから大丈夫。でも、まちがえたところは見返しておこう。"
-      : `まちがえた問題が多かった本を「読み直し」にしたよ：${redoIds.map(id => LESSONS[id].title).join("、")}。クリアし直したら、もう一度テストに挑戦できる。`;
+    line = pass ? Talk.say(prev.passed ? "test.again" : "test.pass") + (DATA.chapters[DATA.chapters.indexOf(ch) + 1] && DATA.chapters[DATA.chapters.indexOf(ch) + 1].ready ? " 次の棚がひらいたよ。" : " 次の棚は、いま書いているところ。")
+      : prev.passed ? Talk.say("test.again")
+      : `${Talk.say("test.fail")} まちがえた問題が多かった本を「読み直し」にしたよ：${redoIds.map(id => LESSONS[id].title).join("、")}。クリアし直したら、もう一度テストに挑戦できる。`;
     buttons = `<button class="btn" id="done">本棚にもどる</button>`;
     mood = pass ? "happy" : "wow";
   } else {
     drops = 5 + c; exp = 5 + c;
     head = "特訓おわり";
-    line = rate === 1 ? "全部正解。もうノートから外してもいいかもね。" : "まちがえた言葉は、またノートに残しておくね。";
+    line = Talk.say(rate === 1 ? "note.perfect" : "note.ok");
     buttons = `<button class="btn" id="note">苦手ノートを見る</button><button class="btn ghost" id="done" style="margin-top:10px">ホームにもどる</button>`;
     mood = rate >= .7 ? "happy" : "sleepy";
   }
@@ -540,7 +537,7 @@ function renderResult(){
         <div class="stat"><b>${c}/${total}</b><span>正解</span></div>
         <div class="stat"><b>+${drops}</b><span>月のしずく</span></div>
         <div class="stat"><b>+${exp}</b><span>経験値</span></div></div>
-        ${lvUp ? `<p style="color:var(--moon);font-weight:700;margin:12px 0 0">Bulan のレベルが ${levelOf(S.exp)} に上がった！</p>` : ""}
+        ${lvUp ? `<p style="color:var(--moon);font-weight:700;margin:12px 0 0">Bulan のレベルが ${levelOf(S.exp)} に上がった！</p><p class="sub" style="margin:4px 0 0">${esc(Talk.say("level"))}</p>` : ""}
         ${missW.length || missG.length ? `<p class="sub" style="margin:10px 0 0;text-align:left">まちがえたところ（苦手ノートに自動で入るよ）：${[...missW, ...missG.map(g => "文法「" + (GRAMMAR(g) || {}).title + "」")].map(esc).join("、")}</p>` : ""}
       </div>
       <div class="bubble" style="margin:0 0 16px;text-align:left">${esc(line)}</div>

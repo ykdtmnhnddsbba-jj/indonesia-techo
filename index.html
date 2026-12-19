@@ -184,7 +184,7 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);borde
 .bimg.full{aspect-ratio:2/3}.bimg.full img{inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
 .bimg.bust{aspect-ratio:220/240}.bimg.bust img{width:170%;left:-35%;top:-4%}
 .bimg.face,.bimg.thumb{aspect-ratio:1}.bimg.face img{width:250%;left:-75%;top:-6%}
-.bimg.thumb img{width:150%;left:-25%;top:-3%}
+.bimg.thumb img{width:200%;left:-50%;top:-4%}
 .bimg.bust{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 @media (prefers-reduced-motion:reduce){.bulan-art *,.book.next{animation:none!important}}
 
@@ -340,9 +340,9 @@ const itemOf = id => ITEMS.find(i => i.id === id) || ITEMS[0];
 const IMG_OK = {};
 function bulanImg(id, mood){
   const names = mood && mood !== "sleepy" ? [`${id}_${mood}`, id] : [id];
-  return names.map(n => `img/bulan/${n}.png?v=${IMG_VER}`);
+  return names.map(n => `img/bulan/${n}.webp?v=${IMG_VER}`);
 }
-const IMG_VER = "1";
+const IMG_VER = "2";
 function tryImages(urls, ok){
   const u = urls.find(x => IMG_OK[x] !== false);
   if (!u) return;

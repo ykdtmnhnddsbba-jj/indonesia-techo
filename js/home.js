@@ -308,7 +308,7 @@ function shopDecorHtml(){
   let cards;
   if (cat.startsWith("o-")) {
     const k = cat.slice(2);
-    cards = HOME_DECOR.filter(d => decorKind(d) === k).map(d => `<button class="item" data-decor="${d.id}"><div class="thumb decor-thumb">${decorArt(d)}</div>${esc(d.name)}<div class="cost">${S.owned.includes(d.id) ? "持っている" : `💧${d.cost}`}</div></button>`).join("");
+    cards = HOME_DECOR.filter(d => decorKind(d) === k && (!d.ev || S.owned.includes(d.id))).map(d => `<button class="item" data-decor="${d.id}"><div class="thumb decor-thumb">${decorArt(d)}</div>${esc(d.name)}<div class="cost">${S.owned.includes(d.id) ? "持っている" : `💧${d.cost}`}</div></button>`).join("");
   } else {
     const rid = homeState().cur;
     cards = HOME_LAYERS.filter(l => l.cat === cat && l.cost > 0).map(l => `<button class="item" data-hlayer="${l.id}"><div class="thumb decor-thumb lthumb">${layerThumb(rid, cat, l.id)}</div>${esc(l.name)}<div class="cost">${S.owned.includes(l.id) ? "持っている" : `💧${l.cost}`}</div></button>`).join("");

@@ -68,6 +68,12 @@ function mergeState(L, R, B){
     if (cur == null || markTime(v) > markTime(cur)) out.marks[kind][key] = v;
   }
   // きろく: 日ごとに大きい方／点数は両方（同じ時刻は1つ）／日記は両方
+  // キャンペーンの受けとり: どちらかで受けとった分を残す
+  out.camp = {};
+  for (const src of [L.camp || {}, R.camp || {}]) for (const [id, v] of Object.entries(src)) {
+    const cur = out.camp[id] || { got: [] };
+    out.camp[id] = { got: [...new Set([...(cur.got || []), ...((v && v.got) || [])])].sort((a, b) => a - b), shown: (v && v.shown) > (cur.shown || "") ? v.shown : cur.shown };
+  }
   out.hist = {};
   for (const src of [L.hist || {}, R.hist || {}]) for (const [d, h] of Object.entries(src)) {
     const cur = out.hist[d] || {};

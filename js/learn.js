@@ -485,6 +485,7 @@ function answer(ok, q, ansText, sayText){
   const w = q.w;
   if (ok) {
     L.correct++; S.stats.correct++;
+    if (w && typeof collectCorrect === "function") collectCorrect(w.w);
     if (w && S.weak[w.w]) { S.weak[w.w]--; S.stats.conquer = (S.stats.conquer || 0) + 1; if (S.weak[w.w] <= 0) { delete S.weak[w.w]; L.bonusDrops = (L.bonusDrops || 0) + 5; } }
     /* 章末テスト・特訓で正解した単語も「覚えた単語」に入れる（レッスンは結果のときにまとめて入れる） */
     if (w && L.mode !== "lesson" && !S.learned[w.w]) S.learned[w.w] = today();
@@ -592,7 +593,7 @@ function renderResult(){
   $("#done").addEventListener("click", exitLesson);
   $("#retry") && $("#retry").addEventListener("click", () => { hideFeedback(); startLesson(id, true); });
   $("#note") && $("#note").addEventListener("click", () => { exitLesson(); go("notebook"); });
-  showBadges(got);
+  if (typeof collectAfterResult === "function") { collectAfterResult(L, rate, pass); showBadges(got, () => collectShowNew()); } else showBadges(got);
 }
 
 /* ========== 苦手ノート ========== */

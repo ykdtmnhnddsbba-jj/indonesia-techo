@@ -192,21 +192,9 @@ input[type=range]{width:50%;accent-color:var(--accent)}
 textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
 .hidden{display:none!important}
 
-/* Bulan（絵は bulan.js）*/
-.bulan svg{display:block;width:100%;height:auto}
-.bulan-art .b-closed{opacity:0}
-.bulan-art .b-blink .b-open{animation:bOpen 6s infinite}
-.bulan-art .b-blink .b-closed{animation:bShut 6s infinite}
-@keyframes bOpen{0%,92%,96%,100%{opacity:1}93%,95%{opacity:0}}
-@keyframes bShut{0%,92%,96%,100%{opacity:0}93%,95%{opacity:1}}
-.bulan-art .b-breath{animation:bBreath 5s ease-in-out infinite;transform-origin:150px 400px}
-@keyframes bBreath{50%{transform:translateY(1.5px)}}
-.bulan-art .b-ahoge{animation:bAhoge 4.5s ease-in-out infinite;transform-origin:153px 47px}
-@keyframes bAhoge{50%{transform:rotate(-7deg)}}
-.thumb .bulan-art *{animation:none!important}
 /* 画像の Bulan（1024×1536 の全身。頭のてっぺんが上から約5%） */
 .bimg{position:relative;overflow:hidden;width:100%}
-.bimg img{position:absolute;display:block}
+.bimg img{position:absolute;display:block;opacity:0;transition:opacity .25s}.bimg img.in{opacity:1}
 .stage .who:has(.bimg){width:auto;height:97%;aspect-ratio:2/3}
 .stage .who .bimg.full{height:100%}
 .bimg.full{aspect-ratio:2/3}.bimg.full img{inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
@@ -214,8 +202,7 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);borde
 .bimg.face,.bimg.thumb{aspect-ratio:1}.bimg.face img{width:250%;left:-75%;top:-6%}
 .bimg.thumb img{width:200%;left:-50%;top:-4%}
 .bimg.bust{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
-@media (prefers-reduced-motion:reduce){.bulan-art *,.book.next{animation:none!important}}
-
+@media (prefers-reduced-motion:reduce){.book.next{animation:none!important}}
 /* きせかえ部屋 */
 .stage{position:relative;height:min(92vw,420px);border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:4px 0 10px;background:#120e1c}
 .stage .bg,.stage .bg svg{position:absolute;inset:0;width:100%;height:100%}
@@ -236,7 +223,6 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);borde
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
 .item{position:relative;padding:6px 6px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-size:12px;line-height:1.35}
 .item .thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2e2442,#17121f);margin-bottom:5px}
-.item .thumb .bulan-art{width:100%;height:100%;display:block}
 .item .thumb.bulan{display:block}
 .item .sw{width:52px;height:52px;border-radius:50%;margin:12px auto 10px;border:2px solid rgba(255,255,255,.12);box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),inset 5px 6px 10px rgba(255,255,255,.12)}
 .item.on{border-color:var(--moon);box-shadow:0 0 0 1px var(--moon) inset,0 0 14px rgba(239,220,174,.18)}
@@ -317,7 +303,7 @@ body.in-lesson .cloud-chip{display:none}
 <script src="js/learn.js?v=20261219e"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219c"></script>
-<script src="bulan.js?v=20261219b"></script>
+<script src="bulan.js?v=20261219c"></script>
 <script>
 "use strict";
 /* ========== 保存 ========== */
@@ -348,23 +334,16 @@ const levelOf = exp => Math.floor(Math.sqrt(exp / 25)) + 1;
 const expFor = lv => 25 * (lv - 1) * (lv - 1);
 
 /* ========== きせかえ（コーデ） ========== */
-// 1コーデ＝全身の絵1枚。img/bulan/<id>.png があればその絵、なければ bulan.js の SVG（look）で描く
-// 表情の絵は <id>_happy.png / <id>_wow.png（なければ <id>.png）
+// 1コーデ＝全身の絵1枚（img/bulan/<id>.webp）
+// 表情の絵は <id>_happy.webp / <id>_wow.webp（なければ <id>.webp）
 const ITEMS = [
-  { id: "coord-hoodie",   name: "いつもの黒パーカー",     cost: 0,
-    look: { hair: "long", hairColor: "night", top: "hoodie", color: "black", acc: ["pin"] } },
-  { id: "coord-turtle",   name: "月白ニットとベレー帽",   cost: 100,
-    look: { hair: "long", hairColor: "night", top: "turtle", color: "white", acc: ["beret", "pin"] } },
-  { id: "coord-cardigan", name: "司書のカーディガン",     cost: 120,
-    look: { hair: "long", hairColor: "night", top: "cardigan", color: "violet", acc: ["glasses", "pin"] } },
-  { id: "coord-zip",      name: "夜ふかしジップパーカー", cost: 150, lv: 2,
-    look: { hair: "long", hairColor: "night", top: "zip", color: "navy", acc: ["headphones"] } },
-  { id: "coord-winter",   name: "星空マフラーの冬",       cost: 180, lv: 3,
-    look: { hair: "long", hairColor: "night", top: "hoodie", color: "navy", acc: ["scarf", "star"] } },
-  { id: "coord-cat",      name: "黒猫カチューシャ",       cost: 220, lv: 4,
-    look: { hair: "long", hairColor: "night", top: "hoodie", color: "black", acc: ["catears", "ribbon"] } },
-  { id: "coord-cape",     name: "月夜のケープ",           cost: 0, badge: "chapter1",
-    look: { hair: "long", hairColor: "night", top: "cape", color: "violet", acc: ["book", "pin"] } }
+  { id: "coord-hoodie",   name: "いつもの黒パーカー",     cost: 0 },
+  { id: "coord-turtle",   name: "月白ニットとベレー帽",   cost: 100 },
+  { id: "coord-cardigan", name: "司書のカーディガン",     cost: 120 },
+  { id: "coord-zip",      name: "夜ふかしジップパーカー", cost: 150, lv: 2 },
+  { id: "coord-winter",   name: "星空マフラーの冬",       cost: 180, lv: 3 },
+  { id: "coord-cat",      name: "黒猫カチューシャ",       cost: 220, lv: 4 },
+  { id: "coord-cape",     name: "月夜のケープ",           cost: 0, badge: "chapter1" }
 ];
 const DEFAULT_OWNED = ["coord-hoodie"];
 // 前の版のデータ（パーカーの色・パーツきせかえ）を新しい形に直す
@@ -382,25 +361,33 @@ function bulanImg(id, mood){
   return names.map(n => `img/bulan/${n}.webp?v=${IMG_VER}`);
 }
 const IMG_VER = "4";
-function tryImages(urls, ok){
-  const u = urls.find(x => IMG_OK[x] !== false);
-  if (!u) return;
-  if (IMG_OK[u]) return ok(u);
-  const im = new Image();
-  im.onload = () => { IMG_OK[u] = true; ok(u); };
-  im.onerror = () => { IMG_OK[u] = false; tryImages(urls, ok); };
-  im.src = u;
+// 先に読みこんでおく（表示のときに待たないように）
+function preloadBulan(id){
+  for (const m of ["sleepy", "happy", "wow"]) for (const u of bulanImg(id, m)) {
+    if (IMG_OK[u] !== undefined) continue;
+    IMG_OK[u] = null;
+    const im = new Image();
+    im.onload = () => { IMG_OK[u] = true; };
+    im.onerror = () => { IMG_OK[u] = false; };
+    im.src = u;
+  }
 }
-// el の中に Bulan を描く。crop: full（全身）/ bust（胸から上）/ face（顔）
+// el の中に Bulan を描く。crop: full（全身）/ bust（胸から上）/ face（顔）/ thumb
+// 絵が読みこめるまでは何も出さない（枠だけ）。読みこめたらふわっと出す
 function drawBulan(el, coordId, mood, crop){
   const it = itemOf(coordId);
+  const urls = bulanImg(it.id, mood).filter(u => IMG_OK[u] !== false);
   el.classList.add("bulan");
-  el.innerHTML = BulanArt.svg(it.look, mood || "sleepy", { crop: crop === "thumb" ? "face" : crop, anim: crop !== "thumb" && crop !== "face" });
-  tryImages(bulanImg(it.id, mood), url => {
-    if (!el.isConnected && el.parentNode === null) return;
-    el.innerHTML = `<div class="bimg ${crop}"><img src="${url}" alt="司書の Bulan"></div>`;
-  });
+  el.innerHTML = `<div class="bimg ${crop}"><img alt="司書の Bulan"></div>`;
+  const img = el.querySelector("img");
+  let i = 0;
+  img.onload = () => { IMG_OK[img.src.slice(img.src.indexOf("img/bulan/"))] = true; img.classList.add("in"); };
+  img.onerror = () => { IMG_OK[urls[i]] = false; if (++i < urls.length) img.src = urls[i]; };
+  if (urls.length) img.src = urls[0];
+  if (img.complete && img.naturalWidth) img.classList.add("in");
 }
+
+migrateOutfit(S); preloadBulan(S.outfit.coord);
 
 /* ========== 実績・トロフィー ========== */
 const BADGES = [
@@ -453,10 +440,6 @@ function h(html){ const t = document.createElement("template"); t.innerHTML = ht
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400); }
-function bulan(mood, opts){
-  migrateOutfit(S);
-  return BulanArt.svg(itemOf(S.outfit.coord).look, mood || "sleepy", opts);
-}
 // 小さい場所は胸から上（bust）で大きく見せる
 function mountBulan(el, mood, crop){
   if (!el) return;
@@ -551,7 +534,7 @@ function renderDress(){
     ${tryBar}
     <div class="items">${cards}</div>
     <p class="sub" style="font-size:12px;margin:10px 0 0">持っていない服をタップすると試着できるよ。</p></div>`;
-  drawBulan($("#d-bulan"), shownId, tryItem ? "wow" : "sleepy", "full");
+  drawBulan($("#d-bulan"), shownId, tryItem ? "happy" : "sleepy", "full");
   app.querySelectorAll("[data-thumb]").forEach(t => drawBulan(t, t.dataset.thumb, "sleepy", "thumb"));
   app.querySelectorAll("[data-item]").forEach(b => b.addEventListener("click", () => tapItem(b.dataset.item)));
   $("#try-buy") && $("#try-buy").addEventListener("click", () => buyItem(DRESS.tryId));

@@ -101,11 +101,11 @@ let ROOM_ZOOM = null;
 function renderRoom(){
   const n = ROOM_ITEMS.filter(i => S.badges[i.badge]).length;
   return `<div class="card room-card"><div class="row" style="justify-content:space-between"><b>飾り部屋</b><span class="sub">${n} / ${ROOM_ITEMS.length}</span></div>
-    <p class="sub" style="margin:4px 0 10px;font-size:13px">実績をとると飾りが届くよ。点線のところをタップすると、手に入れ方がわかる。</p>
+    <p class="sub" style="margin:4px 0 10px;font-size:13px">実績をとると飾りが届くよ。点線の飾りをタップすると、手に入れ方がわかる。</p>
     <div class="room">${ROOM_BG}${ROOM_ITEMS.map(it => {
       const [x, y, w, h] = ROOM_SPOTS[it.spot] || [0, 0, 10, 10];
       const got = S.badges[it.badge];
-      return `<button class="rslot ${got ? "got" : ""}" data-ritem="${it.id}" style="left:${x}%;top:${y / ROOM_H * 100}%;width:${w}%;height:${h / ROOM_H * 100}%" aria-label="${esc(it.name)}">${got ? roomArt(it) : `<span class="q">?</span>`}</button>`;
+      return `<button class="rslot ${got ? "got" : ""}" data-ritem="${it.id}" style="left:${x}%;top:${y / ROOM_H * 100}%;width:${w}%;height:${h / ROOM_H * 100}%" aria-label="${esc(it.name)}"><span class="${got ? "" : "ghost"}">${roomArt(it)}</span></button>`;
     }).join("")}</div></div>`;
 }
 function bindRoom(){
@@ -117,7 +117,7 @@ function openRoomItem(id){
   const pr = b && b.p ? b.p(S) : [got ? 1 : 0, 1];
   const pct = Math.min(100, Math.round(pr[0] / pr[1] * 100));
   openModal(`<div class="sub">${got ? "飾り部屋" : "まだ届いていない飾り"}</div>
-    <div class="ritem-big ${got ? "" : "locked"}">${roomArt(it)}</div>
+    <div class="ritem-big ${got ? "" : "ghost"}">${roomArt(it)}</div>
     <div class="h2">${got ? esc(it.name) : "？？？"}</div>
     <div class="sub">${got ? `${esc(got)} に届いた` : "手に入れ方"}：実績「${esc(b ? b.n : it.badge)}」 ${b ? esc(b.d) : ""}</div>
     ${got ? "" : `<div class="tbar" style="height:8px;margin:12px 8px 4px"><i style="width:${pct}%"></i></div><div class="sub">${Math.min(pr[0], pr[1])} / ${pr[1]}（${pct}%）</div>`}

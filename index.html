@@ -168,10 +168,14 @@ main{position:relative;z-index:1}
 .room .room-bg{position:absolute;inset:0;width:100%;height:100%}
 .rslot{position:absolute;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
 .rslot svg,.rslot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-.rslot:not(.got){border:1.5px dashed rgba(239,220,174,.35);border-radius:8px;align-items:center;background:rgba(255,255,255,.02)}
-.rslot .q{color:rgba(239,220,174,.45);font-size:13px}
+.rslot>span{display:block;width:100%;height:100%}
+/* まだの飾り: その飾りの形を点線で */
+.ghost svg *{fill:none!important;stroke:rgba(239,220,174,.6)!important;stroke-width:1.3px!important;stroke-dasharray:2.4 2;filter:none!important}
+.ghost svg [fill$="g)"],.ghost svg [fill="#000"],.ghost svg defs{display:none}
+.ghost svg,.ghost img{filter:none}.ghost img{filter:brightness(0) opacity(.35)}
+.rslot .ghost{opacity:.85}
 .ritem-big{width:150px;height:150px;margin:6px auto}.ritem-big svg,.ritem-big img{width:100%;height:100%;object-fit:contain}
-.ritem-big.locked{filter:brightness(0) opacity(.45);outline:2px dashed rgba(239,220,174,.4);outline-offset:6px;border-radius:12px}
+.ritem-big.ghost svg *{stroke-width:.9px!important}
 .ritem-mini{width:70px;height:70px;margin:8px auto 2px}.ritem-mini svg,.ritem-mini img{width:100%;height:100%}
 .tbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin:6px 4px 2px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--accent)}
 .tcat{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.tcat span{color:var(--sub);font-size:13px}
@@ -392,7 +396,7 @@ body.in-lesson .cloud-chip{display:none}
 <script src="js/learn.js?v=20261219k"></script>
 <script src="js/badges.js?v=20261219b"></script>
 <script src="js/room-art.js?v=20261219a"></script>
-<script src="js/room.js?v=20261219b"></script>
+<script src="js/room.js?v=20261219c"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219d"></script>
 <script src="bulan.js?v=20261219c"></script>

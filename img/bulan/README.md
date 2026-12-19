@@ -5,4 +5,4 @@
 
 - 全身・たて長 2:3（1024×1536）・背景は透明・全部同じポーズ
 - コーデID は index.html の ITEMS（coord-hoodie / coord-turtle / coord-cardigan / coord-zip / coord-winter / coord-cat / coord-cape）
-- 作り方: たろうが作った PNG（images/）→ 背景を透明にして 1024×1536 → WebP（画質86）。服ごとの表情は、黒パーカーの happy / wow から目・口・ほおだけを重ねて作る（カーディガンはメガネがあるので、たろうが表情の絵を別に作った）
+- 作り方: たろうが作った PNG（images/）→ 背景を透明にして（rembg の isnet-anime）1024×1536 → WebP（画質86）。服ごとの表情は、黒パーカーの happy / wow から目・口・ほおだけを重ねて作る（カーディガンはメガネがあるので、たろうが表情の絵を別に作った）

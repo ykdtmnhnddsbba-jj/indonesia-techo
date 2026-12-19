@@ -176,6 +176,16 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);borde
 .bulan-art .b-ahoge{animation:bAhoge 4.5s ease-in-out infinite;transform-origin:153px 47px}
 @keyframes bAhoge{50%{transform:rotate(-7deg)}}
 .thumb .bulan-art *{animation:none!important}
+/* 画像の Bulan（1024×1536 の全身。頭のてっぺんが上から約5%） */
+.bimg{position:relative;overflow:hidden;width:100%}
+.bimg img{position:absolute;display:block}
+.stage .who:has(.bimg){width:auto;height:97%;aspect-ratio:2/3}
+.stage .who .bimg.full{height:100%}
+.bimg.full{aspect-ratio:2/3}.bimg.full img{inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.bimg.bust{aspect-ratio:220/240}.bimg.bust img{width:170%;left:-35%;top:-4%}
+.bimg.face,.bimg.thumb{aspect-ratio:1}.bimg.face img{width:250%;left:-75%;top:-6%}
+.bimg.thumb img{width:150%;left:-25%;top:-3%}
+.bimg.bust{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 @media (prefers-reduced-motion:reduce){.bulan-art *,.book.next{animation:none!important}}
 
 /* きせかえ部屋 */
@@ -199,6 +209,7 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);borde
 .item{position:relative;padding:6px 6px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-size:12px;line-height:1.35}
 .item .thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2e2442,#17121f);margin-bottom:5px}
 .item .thumb .bulan-art{width:100%;height:100%;display:block}
+.item .thumb.bulan{display:block}
 .item .sw{width:52px;height:52px;border-radius:50%;margin:12px auto 10px;border:2px solid rgba(255,255,255,.12);box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),inset 5px 6px 10px rgba(255,255,255,.12)}
 .item.on{border-color:var(--moon);box-shadow:0 0 0 1px var(--moon) inset,0 0 14px rgba(239,220,174,.18)}
 .item.on::after{content:"✓";position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--moon);color:#140f1c;font-weight:700;font-size:12px;line-height:20px}
@@ -267,7 +278,7 @@ input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 
 <script src="data/lessons.js?v=20261219b"></script>
 <script src="js/learn.js?v=20261219b"></script>
-<script src="bulan.js?v=20261219"></script>
+<script src="bulan.js?v=20261219b"></script>
 <script>
 "use strict";
 /* ========== 保存 ========== */
@@ -283,7 +294,7 @@ function freshState(){
     v: 1, updated_at: new Date().toISOString(),
     streak: { count: 0, best: 0, last: null }, tickets: 0, bonusDays: [],
     drops: 0, exp: 0, done: {}, learned: {}, weak: {}, badges: {},
-    owned: ["hair-long", "hc-night", "top-hoodie", "col-violet", "pin"], outfit: { hair: "hair-long", hairColor: "hc-night", top: "top-hoodie", color: "col-violet", acc: ["pin"] },
+    owned: ["coord-hoodie"], outfit: { coord: "coord-hoodie" },
     stats: { answered: 0, correct: 0, perfect: 0, lessons: 0 },
     settings: { rate: 0.85 }
   };
@@ -297,56 +308,59 @@ ensureLearnState();
 const levelOf = exp => Math.floor(Math.sqrt(exp / 25)) + 1;
 const expFor = lv => 25 * (lv - 1) * (lv - 1);
 
-/* ========== きせかえアイテム ========== */
-// type: hair 髪型 / hairColor 髪色 / top 服 / color 服の色 / acc 小物（いくつでも。group が同じものは1つだけ）
+/* ========== きせかえ（コーデ） ========== */
+// 1コーデ＝全身の絵1枚。img/bulan/<id>.png があればその絵、なければ bulan.js の SVG（look）で描く
+// 表情の絵は <id>_happy.png / <id>_wow.png（なければ <id>.png）
 const ITEMS = [
-  { id: "hair-long",   type: "hair", key: "long", name: "ロングストレート", cost: 0 },
-  { id: "hair-bob",    type: "hair", key: "bob",  name: "ショートボブ",     cost: 120 },
-  { id: "hair-twin",   type: "hair", key: "twin", name: "ゆるおさげ",       cost: 150, lv: 2 },
-  { id: "hair-wolf",   type: "hair", key: "wolf", name: "ウルフカット",     cost: 180, lv: 3 },
-  { id: "hc-night",    type: "hairColor", key: "night",   name: "夜の黒紫",     cost: 0 },
-  { id: "hc-navy",     type: "hairColor", key: "navy",    name: "夜空の紺",     cost: 80 },
-  { id: "hc-wine",     type: "hairColor", key: "wine",    name: "ワインレッド", cost: 100 },
-  { id: "hc-milktea",  type: "hairColor", key: "milktea", name: "ミルクティー", cost: 120, lv: 2 },
-  { id: "hc-silver",   type: "hairColor", key: "silver",  name: "月白（げっぱく）", cost: 200, lv: 4 },
-  { id: "top-hoodie",  type: "top", key: "hoodie",   name: "オーバーサイズパーカー", cost: 0 },
-  { id: "top-turtle",  type: "top", key: "turtle",   name: "タートルネックニット",   cost: 100 },
-  { id: "top-zip",     type: "top", key: "zip",      name: "ジップパーカー",         cost: 120 },
-  { id: "top-cardigan",type: "top", key: "cardigan", name: "司書のカーディガン",     cost: 150, lv: 2 },
-  { id: "top-cape",    type: "top", key: "cape",     name: "月夜のケープ",           cost: 300, lv: 5 },
-  { id: "col-violet",  type: "color", key: "violet", name: "すみれ",   cost: 0 },
-  { id: "col-black",   type: "color", key: "black",  name: "夜色",     cost: 60 },
-  { id: "col-navy",    type: "color", key: "navy",   name: "深海",     cost: 80 },
-  { id: "col-sage",    type: "color", key: "sage",   name: "くすみ緑", cost: 90 },
-  { id: "col-wine",    type: "color", key: "wine",   name: "葡萄酒",   cost: 100 },
-  { id: "col-white",   type: "color", key: "white",  name: "月光",     cost: 150, lv: 4 },
-  { id: "pin",        type: "acc", key: "pin",        name: "三日月のヘアピン", cost: 0 },
-  { id: "star",       type: "acc", key: "star",       name: "星のピン",       cost: 60 },
-  { id: "ribbon",     type: "acc", key: "ribbon",     name: "夜色リボン",     cost: 70 },
-  { id: "glasses",    type: "acc", key: "glasses",    name: "まるメガネ",     cost: 80 },
-  { id: "headphones", type: "acc", key: "headphones", name: "ヘッドホン",     cost: 120, lv: 2, group: "head" },
-  { id: "scarf",      type: "acc", key: "scarf",      name: "星空マフラー",   cost: 150, lv: 3 },
-  { id: "beret",      type: "acc", key: "beret",      name: "ベレー帽",       cost: 160, lv: 3, group: "head" },
-  { id: "catears",    type: "acc", key: "catears",    name: "ねこ耳カチューシャ", cost: 200, lv: 5, group: "head" },
-  { id: "book",       type: "acc", key: "book",       name: "月の本",         cost: 0, badge: "chapter1" }
+  { id: "coord-hoodie",   name: "いつもの黒パーカー",     cost: 0,
+    look: { hair: "long", hairColor: "night", top: "hoodie", color: "black", acc: ["pin"] } },
+  { id: "coord-turtle",   name: "月白ニットとベレー帽",   cost: 100,
+    look: { hair: "long", hairColor: "night", top: "turtle", color: "white", acc: ["beret", "pin"] } },
+  { id: "coord-cardigan", name: "司書のカーディガン",     cost: 120,
+    look: { hair: "long", hairColor: "night", top: "cardigan", color: "violet", acc: ["glasses", "pin"] } },
+  { id: "coord-zip",      name: "夜ふかしジップパーカー", cost: 150, lv: 2,
+    look: { hair: "long", hairColor: "night", top: "zip", color: "navy", acc: ["headphones"] } },
+  { id: "coord-winter",   name: "星空マフラーの冬",       cost: 180, lv: 3,
+    look: { hair: "long", hairColor: "night", top: "hoodie", color: "navy", acc: ["scarf", "star"] } },
+  { id: "coord-cat",      name: "黒猫カチューシャ",       cost: 220, lv: 4,
+    look: { hair: "long", hairColor: "night", top: "hoodie", color: "black", acc: ["catears", "ribbon"] } },
+  { id: "coord-cape",     name: "月夜のケープ",           cost: 0, badge: "chapter1",
+    look: { hair: "long", hairColor: "night", top: "cape", color: "violet", acc: ["book", "pin"] } }
 ];
-const DEFAULT_OWNED = ["hair-long", "hc-night", "top-hoodie", "col-violet", "pin"];
-const DEFAULT_OUTFIT = { hair: "hair-long", hairColor: "hc-night", top: "top-hoodie", color: "col-violet", acc: [] };
-const DRESS_TABS = [["hair", "髪型"], ["hairColor", "髪色"], ["top", "服"], ["color", "服の色"], ["acc", "小物"]];
-// 前の版のデータ（パーカーの色だけだったころ）を新しい形に直す
+const DEFAULT_OWNED = ["coord-hoodie"];
+// 前の版のデータ（パーカーの色・パーツきせかえ）を新しい形に直す
 function migrateOutfit(st){
-  const oldHood = { "hood-purple": "col-violet", "hood-black": "col-black", "hood-navy": "col-navy", "hood-wine": "col-wine", "hood-white": "col-white" };
-  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || []).map(id => oldHood[id] || id)])).filter(id => ITEMS.some(i => i.id === id));
+  st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id));
+  if (st.badges && st.badges.chapter1 && !st.owned.includes("coord-cape")) st.owned.push("coord-cape");
   const o = st.outfit || {};
-  if (o.hood) { o.color = oldHood[o.hood] || "col-violet"; delete o.hood; }
-  for (const k of ["hair", "hairColor", "top", "color"]) if (!st.owned.includes(o[k])) o[k] = DEFAULT_OUTFIT[k];
-  o.acc = (o.acc || []).filter(a => st.owned.includes(a));
-  st.outfit = o;
+  st.outfit = { coord: st.owned.includes(o.coord) ? o.coord : "coord-hoodie" };
 }
-// 着ているもの → 絵の部品
-function lookOf(outfit){
-  const key = id => (ITEMS.find(i => i.id === id) || {}).key;
-  return { hair: key(outfit.hair), hairColor: key(outfit.hairColor), top: key(outfit.top), color: key(outfit.color), acc: outfit.acc.map(key) };
+const itemOf = id => ITEMS.find(i => i.id === id) || ITEMS[0];
+// 画像があるかどうか（読みこめたら覚えておく）
+const IMG_OK = {};
+function bulanImg(id, mood){
+  const names = mood && mood !== "sleepy" ? [`${id}_${mood}`, id] : [id];
+  return names.map(n => `img/bulan/${n}.png?v=${IMG_VER}`);
+}
+const IMG_VER = "1";
+function tryImages(urls, ok){
+  const u = urls.find(x => IMG_OK[x] !== false);
+  if (!u) return;
+  if (IMG_OK[u]) return ok(u);
+  const im = new Image();
+  im.onload = () => { IMG_OK[u] = true; ok(u); };
+  im.onerror = () => { IMG_OK[u] = false; tryImages(urls, ok); };
+  im.src = u;
+}
+// el の中に Bulan を描く。crop: full（全身）/ bust（胸から上）/ face（顔）
+function drawBulan(el, coordId, mood, crop){
+  const it = itemOf(coordId);
+  el.classList.add("bulan");
+  el.innerHTML = BulanArt.svg(it.look, mood || "sleepy", { crop: crop === "thumb" ? "face" : crop, anim: crop !== "thumb" && crop !== "face" });
+  tryImages(bulanImg(it.id, mood), url => {
+    if (!el.isConnected && el.parentNode === null) return;
+    el.innerHTML = `<div class="bimg ${crop}"><img src="${url}" alt="司書の Bulan"></div>`;
+  });
 }
 
 /* ========== 実績・トロフィー ========== */
@@ -363,7 +377,7 @@ const BADGES = [
   { id: "correct300",ic: "🪶", n: "三百のことば",   d: "300問正解",               t: "gold",   ok: s => s.stats.correct >= 300 },
   { id: "words20",   ic: "🔖", n: "しおり20枚",     d: "単語を20個おぼえる",      t: "silver", ok: s => Object.keys(s.learned).length >= 20 },
   { id: "owl",       ic: "🦉", n: "夜ふかし司書",   d: "夜9時すぎに勉強する",     t: "bronze", ok: s => s._owl },
-  { id: "dress",     ic: "🎀", n: "おめかし",       d: "きせかえアイテムを1つ買う", t: "bronze", ok: s => s.owned.some(id => !DEFAULT_OWNED.includes(id) && id !== "book") },
+  { id: "dress",     ic: "🎀", n: "おめかし",       d: "きせかえアイテムを1つ買う", t: "bronze", ok: s => s.owned.some(id => !DEFAULT_OWNED.includes(id) && !itemOf(id).badge) },
   { id: "comeback",  ic: "🔁", n: "読み直しの達人", d: "クリアできなかった本を、読み直してクリア", t: "silver", ok: s => !!s.failed && Object.values(s.failed).some(v => v) },
   { id: "notebook",  ic: "📝", n: "苦手ノート",     d: "苦手ノートに印をつける",   t: "bronze", ok: s => !!s.marks && (Object.keys(s.marks.w).length + Object.keys(s.marks.g).length) > 0 },
   { id: "level5",    ic: "⭐", n: "Lv.5",           d: "レベル5になる",           t: "silver", ok: s => levelOf(s.exp) >= 5 }
@@ -371,7 +385,7 @@ const BADGES = [
 function checkBadges(){
   const got = [];
   for (const b of BADGES) if (!S.badges[b.id] && b.ok(S)) { S.badges[b.id] = today(); got.push(b); }
-  if (S.badges.chapter1 && !S.owned.includes("book")) S.owned.push("book");
+  if (S.badges.chapter1 && !S.owned.includes("coord-cape")) S.owned.push("coord-cape");
   if (got.length) save();
   return got;
 }
@@ -402,13 +416,13 @@ function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { con
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400); }
 function bulan(mood, opts){
   migrateOutfit(S);
-  return BulanArt.svg(lookOf(S.outfit), mood || "sleepy", opts);
+  return BulanArt.svg(itemOf(S.outfit.coord).look, mood || "sleepy", opts);
 }
-// el の中に Bulan を描く。小さい場所は胸から上（bust）で大きく見せる
+// 小さい場所は胸から上（bust）で大きく見せる
 function mountBulan(el, mood, crop){
   if (!el) return;
-  el.classList.add("bulan");
-  el.innerHTML = bulan(mood, { crop: crop || "bust" });
+  migrateOutfit(S);
+  drawBulan(el, S.outfit.coord, mood, crop || "bust");
 }
 function stars(){
   const s = $("#stars"); const w = innerWidth, hh = innerHeight; let out = "";
@@ -471,33 +485,17 @@ function renderTrophies(){
 }
 
 /* ========== 画面：きせかえ ========== */
-const DRESS = { tab: "hair", tryId: null };
-function wearing(o, i){ return i.type === "acc" ? o.acc.includes(i.id) : o[i.type] === i.id; }
-function putOn(o, i){
-  o = Object.assign({}, o, { acc: o.acc.slice() });
-  if (i.type !== "acc") o[i.type] = i.id;
-  else if (o.acc.includes(i.id)) o.acc = o.acc.filter(a => a !== i.id);
-  else o.acc = [...o.acc.filter(a => !(i.group && (ITEMS.find(x => x.id === a) || {}).group === i.group)), i.id];
-  return o;
-}
+const DRESS = { tryId: null };
 function renderDress(){
   migrateOutfit(S);
   const lv = levelOf(S.exp);
   const tryItem = DRESS.tryId && ITEMS.find(i => i.id === DRESS.tryId);
-  const shown = tryItem ? putOn(S.outfit, tryItem) : S.outfit;
-  const thumbCrop = { hair: "face", acc: "bust", top: "torso" };
-  const cards = ITEMS.filter(i => i.type === DRESS.tab).map(i => {
-    const own = S.owned.includes(i.id), on = wearing(S.outfit, i), lockLv = i.lv && lv < i.lv, lockBadge = i.badge && !S.badges[i.badge];
+  const shownId = tryItem ? tryItem.id : S.outfit.coord;
+  const cards = ITEMS.map(i => {
+    const own = S.owned.includes(i.id), on = S.outfit.coord === i.id, lockLv = i.lv && lv < i.lv, lockBadge = i.badge && !S.badges[i.badge];
     const lock = !own && (lockLv || lockBadge);
-    let pic;
-    if (i.type === "hairColor") { const c = BulanArt.HAIR_COLORS[i.key]; pic = `<div class="sw" style="background:linear-gradient(160deg,${c.hl},${c.base} 45%,${c.tip})"></div>`; }
-    else if (i.type === "color") pic = `<div class="sw" style="background:${BulanArt.CLOTH_COLORS[i.key].c}"></div>`;
-    else {
-      const o = i.type === "acc" ? Object.assign({}, S.outfit, { acc: [i.id] }) : putOn(S.outfit, i);
-      pic = `<div class="thumb">${BulanArt.svg(lookOf(o), "sleepy", { crop: i.key === "book" || i.key === "scarf" ? "full" : thumbCrop[i.type], anim: false })}</div>`;
-    }
     const status = own ? (on ? "着ている" : "持っている") : lockLv ? `Lv.${i.lv}から` : lockBadge ? "実績でもらえる" : `💧${i.cost}`;
-    return `<button class="item ${on ? "on" : ""} ${lock ? "lock" : ""} ${DRESS.tryId === i.id ? "try" : ""}" data-item="${i.id}">${pic}${esc(i.name)}<div class="cost">${status}</div></button>`;
+    return `<button class="item ${on ? "on" : ""} ${lock ? "lock" : ""} ${DRESS.tryId === i.id ? "try" : ""}" data-item="${i.id}"><div class="thumb" data-thumb="${i.id}"></div>${esc(i.name)}<div class="cost">${status}</div></button>`;
   }).join("");
   let tryBar = "";
   if (tryItem) {
@@ -509,29 +507,28 @@ function renderDress(){
   }
   app.innerHTML = logo() + `<div class="card"><div class="h2">きせかえ<small>Lemari</small></div>
     <div class="stage"><div class="bg">${BulanArt.stage()}</div>
-      <div class="who bulan">${BulanArt.svg(lookOf(shown), tryItem ? "wow" : "sleepy", { crop: "full" })}</div>
+      <div class="who" id="d-bulan"></div>
       <div class="lv">Bulan Lv.${lv}</div><div class="drops">💧 ${S.drops}</div></div>
     ${tryBar}
-    <div class="tabs">${DRESS_TABS.map(([k, n]) => `<button data-tab="${k}" class="${DRESS.tab === k ? "on" : ""}">${n}</button>`).join("")}</div>
     <div class="items">${cards}</div>
-    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていないものをタップすると試着できるよ。小物はいくつでもつけられる（頭につけるものは1つだけ）。</p></div>`;
-  app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { DRESS.tab = b.dataset.tab; DRESS.tryId = null; renderDress(); }));
+    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていない服をタップすると試着できるよ。</p></div>`;
+  drawBulan($("#d-bulan"), shownId, tryItem ? "wow" : "sleepy", "full");
+  app.querySelectorAll("[data-thumb]").forEach(t => drawBulan(t, t.dataset.thumb, "sleepy", "thumb"));
   app.querySelectorAll("[data-item]").forEach(b => b.addEventListener("click", () => tapItem(b.dataset.item)));
   $("#try-buy") && $("#try-buy").addEventListener("click", () => buyItem(DRESS.tryId));
   $("#try-no") && $("#try-no").addEventListener("click", () => { DRESS.tryId = null; renderDress(); });
 }
 function tapItem(id){
-  const i = ITEMS.find(x => x.id === id);
   if (!S.owned.includes(id)) { DRESS.tryId = DRESS.tryId === id ? null : id; return renderDress(); }
   DRESS.tryId = null;
-  if (i.type === "acc" || !wearing(S.outfit, i)) { S.outfit = putOn(S.outfit, i); save(); }
+  if (S.outfit.coord !== id) { S.outfit = { coord: id }; save(); }
   renderDress();
 }
 function buyItem(id){
   const i = ITEMS.find(x => x.id === id), lv = levelOf(S.exp);
   if (!i || S.owned.includes(id) || i.badge || (i.lv && lv < i.lv) || S.drops < i.cost) return;
   S.drops -= i.cost; S.owned.push(id);
-  S.outfit = putOn(S.outfit, i);
+  S.outfit = { coord: id };
   DRESS.tryId = null;
   save();
   toast(`${i.name} を手に入れた`);

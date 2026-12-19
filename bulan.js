@@ -56,11 +56,13 @@
   /* ---------- 前髪（毛束を重ねて作る） ---------- */
   // [根元x, 根元y, 毛先x, 毛先y, 半分の幅, 流れ]
   const CLUMPS = [
-    [88, 84, 83, 166, 15, -5], [212, 84, 218, 164, 15, 6],
-    [106, 74, 103, 150, 14, -2], [194, 74, 199, 152, 14, 4],
-    [124, 68, 121, 140, 13, 1], [176, 68, 181, 144, 13, 4],
-    [134, 70, 135, 126, 6, 0], [188, 72, 190, 128, 6, 2],
-    [158, 66, 162, 136, 12, 3], [142, 64, 147, 154, 10, 4]
+    [86, 86, 82, 168, 13, -5], [214, 86, 219, 166, 13, 6],
+    [100, 78, 97, 152, 11, -3], [200, 78, 204, 150, 11, 4],
+    [113, 72, 110, 144, 10, -2], [187, 72, 191, 146, 10, 3],
+    [125, 68, 123, 140, 9, -1], [175, 68, 178, 141, 9, 2],
+    [136, 66, 135, 146, 8, 0], [164, 66, 166, 139, 8, 2],
+    [146, 64, 147, 142, 8, 1], [155, 64, 157, 148, 7, 2],
+    [131, 70, 129, 128, 4, 0], [181, 70, 184, 130, 4, 2]
   ];
   function clump([rx, ry, tx, ty, w, b]) {
     const h = ty - ry;
@@ -219,38 +221,35 @@
 
   /* ---------- 目 ---------- */
   // 左目をローカル座標（中心 0,0）で描き、右目は左右反転して置く
-  const EYE_L = "translate(121 156)", EYE_R = "translate(179 156) scale(-1 1)";
+  const EYE_L = "translate(121 157)", EYE_R = "translate(179 157) scale(-1 1)";
+  const LASH = "#2e2233";
   function eyes(mood, id, iris) {
     if (mood === "happy") {
-      const e = `<path d="M-18 3 C-12 -8 8 -10 18 -1" fill="none" stroke="#24162c" stroke-width="3.4" stroke-linecap="round"/>
-        <path d="M-18 3 L-23 6" stroke="#24162c" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M-13 -11 C-6 -16 6 -16 13 -12" fill="none" stroke="${SKIN.line}" stroke-width="1" opacity=".45"/>`;
+      const e = `<path d="M-15 2 C-9 -5 8 -6 15 0" fill="none" stroke="${LASH}" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M-15 2 L-18 3.5" stroke="${LASH}" stroke-width="1.4" stroke-linecap="round"/>`;
       return `<g transform="${EYE_L}">${e}</g><g transform="${EYE_R}">${e}</g>`;
     }
-    const T = mood === "wow" ? -13 : -6;        // 上まぶたの高さ（ねむい＝重い）
-    const white = `M-19 3 C-16 ${T + 1} -6 ${T - 2} 5 ${T - 1} C11 ${T - .5} 16 ${T + 3} 19 -1 C17 9 9 13 0 13 C-10 13 -16 9 -19 3Z`;
-    const ry = mood === "wow" ? 15 : 14.5;
+    const T = mood === "wow" ? -13 : -9.5;        // 上まぶたの高さ（ねむい＝少し重い）
+    const white = `M-15.5 2 C-13 ${T + 2} -5 ${T - .5} 4 ${T} C10 ${T + .5} 14 ${T + 3} 15.5 -1 C14 8 8 11 0 11 C-8 11 -13 8 -15.5 2Z`;
     const one = (k) => `
       <clipPath id="${id}-eye${k}"><path d="${white}"/></clipPath>
-      <path d="${white}" fill="#fbf7fd"/>
+      <path d="${white}" fill="#f6f1f7"/>
       <g clip-path="url(#${id}-eye${k})">
-        <ellipse cx="1" cy="2" rx="13" ry="${ry}" fill="url(#${id}-iris)"/>
-        <ellipse cx="1" cy="2" rx="13" ry="${ry}" fill="none" stroke="${iris[0]}" stroke-width="1.5"/>
-        <ellipse cx="1" cy="3" rx="5.2" ry="7" fill="#150c22"/>
-        <path d="M-9 8 C-5 14 7 14 11 8" fill="none" stroke="${iris[2]}" stroke-width="2.2" opacity=".75"/>
-        <path d="M-22 ${T - 6} L22 ${T - 6} L22 ${T + 6} C10 ${T + 2} -8 ${T + 3} -22 ${T + 8}Z" fill="#4a3658" opacity=".33"/>
+        <ellipse cx="1" cy="1" rx="10.8" ry="12.5" fill="url(#${id}-iris)"/>
+        <ellipse cx="1" cy="1" rx="10.8" ry="12.5" fill="none" stroke="#2a2138" stroke-width="1" opacity=".6"/>
+        <ellipse cx="1" cy="2.5" rx="4" ry="5.4" fill="#261d33" opacity=".8"/>
+        <path d="M-6 6 C-3 10 5 10 8 6" fill="none" stroke="${iris[2]}" stroke-width="1.8" opacity=".55"/>
+        <path d="M-20 ${T - 4} L20 ${T - 4} L20 ${T + 5} C8 ${T + 2} -8 ${T + 2.5} -20 ${T + 6}Z" fill="#3a2c48" opacity=".45"/>
       </g>
-      <path d="M-21 4 C-17 ${T} -6 ${T - 3} 5 ${T - 2} C11 ${T - 1.5} 16 ${T + 2} 19.5 -1" fill="none" stroke="#24162c" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M-19 1 C-22 3 -25 6 -27 6 C-24 4 -22 1 -20 -2Z" fill="#24162c"/>
-      <path d="M-17 ${T + 4} L-21 ${T + 1} M-13 ${T + 1} L-16 ${T - 3}" stroke="#24162c" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M-11 13.5 C-5 15.5 5 15.5 10 13" fill="none" stroke="${SKIN.line}" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>
-      <path d="M-14 ${T - 6} C-6 ${T - 11} 6 ${T - 11} 14 ${T - 6}" fill="none" stroke="${SKIN.line}" stroke-width="1" opacity=".45"/>`;
-    // ハイライトは左右とも同じ向き（左上）
-    const hl = (cx) => `<ellipse cx="${cx - 4}" cy="${150 + (mood === "wow" ? -3 : 0)}" rx="3.6" ry="3" fill="#fff"/>
-      <circle cx="${cx + 6}" cy="163" r="1.6" fill="#fff" opacity=".85"/>`;
+      <path d="M-17 3 C-13 ${T + 1.5} -5 ${T - 1} 4 ${T - .5} C10 ${T} 14 ${T + 2.5} 16.5 -.5" fill="none" stroke="${LASH}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-17 3 L-20 4.5" stroke="${LASH}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M-9 10.6 C-4 11.6 4 11.6 8 10.4" fill="none" stroke="${SKIN.line}" stroke-width=".9" stroke-linecap="round" opacity=".35"/>
+      <path d="M-11 ${T - 4.5} C-4 ${T - 8} 6 ${T - 8} 12 ${T - 4}" fill="none" stroke="${SKIN.line}" stroke-width=".8" opacity=".3"/>`;
+    // ハイライトは左右とも同じ向き（左上）。小さめでやわらかく
+    const hl = (cx) => `<ellipse cx="${cx - 3.5}" cy="${152 + (mood === "wow" ? -2 : 0)}" rx="2.4" ry="2" fill="#fff" opacity=".95"/>
+      <circle cx="${cx + 4.5}" cy="162" r="1" fill="#fff" opacity=".6"/>`;
     const open = `<g transform="${EYE_L}">${one("a")}</g><g transform="${EYE_R}">${one("b")}</g>` + hl(122) + hl(180);
-    const shut = `<path d="M-19 4 C-10 11 8 11 19 2" fill="none" stroke="#24162c" stroke-width="3" stroke-linecap="round"/>
-      <path d="M-19 4 L-24 4" stroke="#24162c" stroke-width="2.2" stroke-linecap="round"/>`;
+    const shut = `<path d="M-16 3 C-8 8 8 8 16 1" fill="none" stroke="${LASH}" stroke-width="2.2" stroke-linecap="round"/>`;
     const closed = `<g transform="${EYE_L}">${shut}</g><g transform="${EYE_R}">${shut}</g>`;
     return `<g class="b-open">${open}</g><g class="b-closed">${closed}</g>`;
   }
@@ -350,7 +349,7 @@
     const T = drawTop(look.top in TOPS ? look.top : "hoodie", cc, id);
     const acc = (look.acc || []).filter(a => ACC[a]);
     const layer = n => acc.filter(a => ACC[a].layer === n && ACC[a].draw).map(a => ACC[a].draw()).join("");
-    const IRIS = ["#2e2148", "#6e57ab", "#c4b0ee"];
+    const IRIS = ["#3a3050", "#6d6188", "#b4a8c8"];
 
     const defs = `<defs>
       <linearGradient id="${id}-hair" x1="0" y1="40" x2="0" y2="390" gradientUnits="userSpaceOnUse">

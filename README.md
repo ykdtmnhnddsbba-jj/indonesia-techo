@@ -16,13 +16,13 @@
 ## 学習記録（localStorage `indonesia.v1`）
 `streak`（連続日数・最長・最終日）/ `tickets`（おやすみの栞。最大3）/ `drops`（月のしずく）/ `exp`（経験値）/
 `done`（レッスンID → 星・回数・日付）/ `learned`（覚えた単語）/ `weak`（まちがえた回数）/ `badges`（実績ID → 日付）/
-`owned`・`outfit`（きせかえ。outfit = { hair, hairColor, top, color, acc[] }。前の版の `outfit.hood` は `migrateOutfit()` で自動で直す）/ `stats`（正解数など）/ `settings.rate`（読み上げの速さ）/ `updated_at`
+`owned`・`outfit`（きせかえ。outfit = { coord }。前の版のデータは `migrateOutfit()` で自動で直す）/ `stats`（正解数など）/ `settings.rate`（読み上げの速さ）/ `updated_at`
 
 ## ゲームの仕組み
 - ログインボーナス: その日はじめて開くと 10＋5×（7日周期の何日目か）しずく。7日目は +30 と栞1枚
 - 1日あいても栞があれば連続がつながる
 - レッスン: しずく 20＋2×正解（全問正解 +15）、経験値 20＋3×正解。レベル = floor(√(経験値/25))＋1
-- きせかえ: 髪型・髪色・服・服の色・小物の5種類（`ITEMS`）。持っていないものはタップで試着、しずくで買う。レベル制限・実績でもらえるものあり。頭につける小物（group: head）は1つだけ
+- きせかえ: コーデ単位（`ITEMS`。1コーデ＝全身の絵1枚）。持っていないものはタップで試着、しずくで買う。レベル制限・実績でもらえるものあり。絵は `img/bulan/<コーデID>.png`（表情は `_happy` / `_wow`）。画像がなければ `bulan.js` の SVG（各コーデの `look`）で描く
 - 実績: `BADGES`（銅・銀・金）
 
 ## 読み上げ

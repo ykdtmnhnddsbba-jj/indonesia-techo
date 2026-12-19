@@ -281,10 +281,11 @@ function startChapterTest(chId){
 function startBookQuiz(){
   ensureLearnState();
   const all = ALL_WORDS();
-  const ws = shuffle(learnedWords()).slice(0, 10);
+  const ws = shuffle(bookFiltered()).slice(0, 10);
   if (ws.length < 4) return toast("覚えた単語が4つ以上になったら挑戦できるよ");
   const qs = ws.map(w => spellable(w) && Math.random() < .3 ? { type: "spell", w, lesson: w.lesson } : wordQ(w, all, ["id2ja", "ja2id", "listen"]));
-  const l = { id: "note", title: "単語帳テスト", sub: "Ulangan Kosakata", talk: [], words: [], grammar: [] };
+  const gen = bookGen && (DATA.genres || []).find(g => g.id === bookGen);
+  const l = { id: "note", title: "単語帳テスト", sub: [bookCh ? `第${bookCh}章` : "", gen ? gen.name : ""].filter(Boolean).join("・") || "Ulangan Kosakata", talk: [], words: [], grammar: [] };
   L = { mode: "note", id: "note", lesson: l, step: "quiz", talkI: 0, cardI: 0, gI: 0, qs, qI: 0, correct: 0, miss: [], missG: [] };
   document.body.classList.add("in-lesson");
   renderLesson();
@@ -592,12 +593,18 @@ function notebookGrammar(){
 }
 /* ---------- 単語帳（覚えた単語） ---------- */
 function learnedWords(){ ensureLearnState(); return ALL_WORDS().filter(w => S.learned[w.w]); }
-let noteTab = "book", bookCh = 0, bookHide = false;
+let noteTab = "book", bookCh = 0, bookGen = "", bookHide = false;
+function bookFiltered(){
+  return learnedWords().filter(w => (!bookCh || chapterOf(w.lesson).id === bookCh) && (!bookGen || w.gen === bookGen));
+}
 function renderBook(){
   const all = learnedWords(), total = ALL_WORDS().length;
   const chs = DATA.chapters.filter(c => all.some(w => c.lessons.includes(w.lesson)));
   if (bookCh && !chs.some(c => c.id === bookCh)) bookCh = 0;
-  const ws = bookCh ? all.filter(w => chapterOf(w.lesson).id === bookCh) : all;
+  const inCh = all.filter(w => !bookCh || chapterOf(w.lesson).id === bookCh);
+  const gens = (DATA.genres || []).map(g => Object.assign({ n: inCh.filter(w => w.gen === g.id).length }, g)).filter(g => g.n);
+  if (bookGen && !gens.some(g => g.id === bookGen)) bookGen = "";
+  const ws = bookFiltered();
   let rows = "", cur = null;
   for (const w of ws) {
     if (w.lesson !== cur) { cur = w.lesson; rows += `<div class="bk-h">${esc(cur)}　${esc(LESSONS[cur].title)}</div>`; }
@@ -610,8 +617,9 @@ function renderBook(){
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>覚えた単語 ${all.length} / ${total}</b>
       <button class="btn ghost bk-hide" id="bk-hide">${bookHide ? "意味を見せる" : "意味をかくす"}</button></div>
     <p class="sub" style="margin:6px 0 0;font-size:13px">レッスンをクリアしたとき、その練習でまちがえなかった単語が入るよ。章末テストや特訓で正解した単語も入る。</p>
-    ${all.length ? `<div class="chips" style="margin-top:10px"><button data-bch="0" class="${bookCh ? "" : "on"}">すべて</button>${chs.map(c => `<button data-bch="${c.id}" class="${bookCh === c.id ? "on" : ""}">${c.id}章</button>`).join("")}</div>
-    <button class="btn" id="bk-quiz" style="margin-top:10px">単語帳から10問テスト</button>` : ""}</div>
+    ${all.length ? `<div class="bk-lbl">章</div><div class="chips"><button data-bch="0" class="${bookCh ? "" : "on"}">すべて</button>${chs.map(c => `<button data-bch="${c.id}" class="${bookCh === c.id ? "on" : ""}">${c.id}章</button>`).join("")}</div>
+    <div class="bk-lbl">ジャンル</div><div class="chips"><button data-bgen="" class="${bookGen ? "" : "on"}">すべて</button>${gens.map(g => `<button data-bgen="${g.id}" class="${bookGen === g.id ? "on" : ""}">${g.ic} ${esc(g.name)} ${g.n}</button>`).join("")}</div>
+    <button class="btn" id="bk-quiz" style="margin-top:12px" ${ws.length >= 4 ? "" : "disabled"}>${bookCh || bookGen ? `この${ws.length}語から` : ""}10問テスト${ws.length >= 4 ? "" : "（4語から）"}</button>` : ""}</div>
     <div class="card">${rows || `<p class="sub">まだないよ。レッスンをクリアすると、ここに単語がたまっていく。</p>`}</div>`;
 }
 function renderNotebook(){
@@ -636,6 +644,7 @@ function renderNotebook(){
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
   app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { noteTab = b.dataset.tab; renderNotebook(); }));
   app.querySelectorAll("[data-bch]").forEach(b => b.addEventListener("click", () => { bookCh = +b.dataset.bch; renderNotebook(); }));
+  app.querySelectorAll("[data-bgen]").forEach(b => b.addEventListener("click", () => { bookGen = b.dataset.bgen; renderNotebook(); }));
   app.querySelectorAll(".bk-m.hid").forEach(m => m.closest(".bk-row").addEventListener("click", e => { if (!e.target.closest("button")) m.classList.toggle("show"); }));
   $("#bk-hide") && $("#bk-hide").addEventListener("click", () => { bookHide = !bookHide; renderNotebook(); });
   $("#bk-quiz") && $("#bk-quiz").addEventListener("click", startBookQuiz);

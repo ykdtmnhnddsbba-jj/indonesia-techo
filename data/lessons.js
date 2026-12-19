@@ -10,7 +10,8 @@ window.LESSON_DATA = {
     "lessons.grammar": "文法メモ。id=苦手チェック用ID / title / body=説明 / ex=[{id:例文, ja:訳}]",
     "lessons.gq": "文法の問題（選択式）。g=文法メモのID / q=問題文 / a=正解 / wrong=まちがいの選択肢（7つで8択）",
     "sentences.g": "並べかえ問題がどの文法メモに関係するか（任意）",
-    "version": 2
+    "version": 2,
+    "genres": "単語のジャンル。words[].gen がこの id を指す（単語帳の絞りこみ用）"
   },
   "chapters": [
     {
@@ -127,14 +128,16 @@ window.LESSON_DATA = {
           "ja": "何",
           "ex": "Apa ini?",
           "exJa": "これは何？",
-          "note": "ローマ字どおり"
+          "note": "ローマ字どおり",
+          "gen": "question"
         },
         {
           "w": "kopi",
           "yomi": "コピ",
           "ja": "コーヒー",
           "ex": "Saya suka kopi.",
-          "exJa": "わたしはコーヒーが好き。"
+          "exJa": "わたしはコーヒーが好き。",
+          "gen": "food"
         },
         {
           "w": "cari",
@@ -142,7 +145,8 @@ window.LESSON_DATA = {
           "ja": "探す",
           "ex": "Saya cari buku.",
           "exJa": "わたしは本を探している。",
-          "note": "c は「チャ行」"
+          "note": "c は「チャ行」",
+          "gen": "verb"
         },
         {
           "w": "jalan",
@@ -150,7 +154,8 @@ window.LESSON_DATA = {
           "ja": "道／歩く",
           "ex": "Jalan ini panjang.",
           "exJa": "この道は長い。",
-          "note": "j は「ジャ行」"
+          "note": "j は「ジャ行」",
+          "gen": "road"
         },
         {
           "w": "nyanyi",
@@ -158,7 +163,8 @@ window.LESSON_DATA = {
           "ja": "歌う",
           "ex": "Dia suka nyanyi.",
           "exJa": "あの子は歌うのが好き。",
-          "note": "ny は「ニャ行」"
+          "note": "ny は「ニャ行」",
+          "gen": "verb"
         },
         {
           "w": "bunga",
@@ -166,7 +172,8 @@ window.LESSON_DATA = {
           "ja": "花",
           "ex": "Bunga ini cantik.",
           "exJa": "この花はきれい。",
-          "note": "ng は鼻にぬける音"
+          "note": "ng は鼻にぬける音",
+          "gen": "nature"
         },
         {
           "w": "rumah",
@@ -174,7 +181,8 @@ window.LESSON_DATA = {
           "ja": "家",
           "ex": "Rumah saya kecil.",
           "exJa": "わたしの家は小さい。",
-          "note": "r は巻き舌。最後の h は息だけ"
+          "note": "r は巻き舌。最後の h は息だけ",
+          "gen": "place"
         },
         {
           "w": "enam",
@@ -182,7 +190,8 @@ window.LESSON_DATA = {
           "ja": "6",
           "ex": "Enam buku.",
           "exJa": "6冊の本。",
-          "note": "この e は弱い「ウ」に近い音"
+          "note": "この e は弱い「ウ」に近い音",
+          "gen": "num"
         }
       ],
       "grammar": [
@@ -284,14 +293,16 @@ window.LESSON_DATA = {
           "ja": "おはよう",
           "ex": "Selamat pagi, Bu.",
           "exJa": "おはようございます、先生（女性）。",
-          "note": "Bu は年上の女性へのていねいな呼びかけ"
+          "note": "Bu は年上の女性へのていねいな呼びかけ",
+          "gen": "greet"
         },
         {
           "w": "Selamat siang",
           "yomi": "スラマッ シアン",
           "ja": "こんにちは（昼）",
           "ex": "Selamat siang, semua.",
-          "exJa": "みなさん、こんにちは。"
+          "exJa": "みなさん、こんにちは。",
+          "gen": "greet"
         },
         {
           "w": "Selamat sore",
@@ -299,14 +310,16 @@ window.LESSON_DATA = {
           "ja": "こんにちは（夕方）",
           "ex": "Selamat sore, Pak.",
           "exJa": "こんにちは（男性へ、ていねいに）。",
-          "note": "Pak は年上の男性へのていねいな呼びかけ"
+          "note": "Pak は年上の男性へのていねいな呼びかけ",
+          "gen": "greet"
         },
         {
           "w": "Selamat malam",
           "yomi": "スラマッ マラム",
           "ja": "こんばんは",
           "ex": "Selamat malam, Bulan.",
-          "exJa": "こんばんは、Bulan。"
+          "exJa": "こんばんは、Bulan。",
+          "gen": "greet"
         },
         {
           "w": "Halo",
@@ -314,14 +327,16 @@ window.LESSON_DATA = {
           "ja": "やあ／こんにちは",
           "ex": "Halo, apa kabar?",
           "exJa": "やあ、元気？",
-          "note": "時間に関係なく使える"
+          "note": "時間に関係なく使える",
+          "gen": "greet"
         },
         {
           "w": "Apa kabar?",
           "yomi": "アパ カバル",
           "ja": "元気？／お元気ですか",
           "ex": "Apa kabar hari ini?",
-          "exJa": "今日は元気？"
+          "exJa": "今日は元気？",
+          "gen": "greet"
         },
         {
           "w": "Baik",
@@ -329,14 +344,16 @@ window.LESSON_DATA = {
           "ja": "元気です／よい",
           "ex": "Baik, terima kasih.",
           "exJa": "元気だよ、ありがとう。",
-          "note": "最後の k はほとんど聞こえない"
+          "note": "最後の k はほとんど聞こえない",
+          "gen": "greet"
         },
         {
           "w": "Sampai jumpa",
           "yomi": "サンパイ ジュンパ",
           "ja": "またね",
           "ex": "Sampai jumpa besok!",
-          "exJa": "また明日ね！"
+          "exJa": "また明日ね！",
+          "gen": "greet"
         }
       ],
       "sentences": [
@@ -457,7 +474,8 @@ window.LESSON_DATA = {
           "yomi": "サヤ",
           "ja": "わたし",
           "ex": "Saya Bulan.",
-          "exJa": "わたしは Bulan。"
+          "exJa": "わたしは Bulan。",
+          "gen": "people"
         },
         {
           "w": "nama",
@@ -465,14 +483,16 @@ window.LESSON_DATA = {
           "ja": "名前",
           "ex": "Nama saya Bulan.",
           "exJa": "わたしの名前は Bulan。",
-          "note": "「名前＋わたし」で「わたしの名前」"
+          "note": "「名前＋わたし」で「わたしの名前」",
+          "gen": "people"
         },
         {
           "w": "Anda",
           "yomi": "アンダ",
           "ja": "あなた（ていねい）",
           "ex": "Siapa nama Anda?",
-          "exJa": "あなたのお名前は？"
+          "exJa": "あなたのお名前は？",
+          "gen": "people"
         },
         {
           "w": "kamu",
@@ -480,14 +500,16 @@ window.LESSON_DATA = {
           "ja": "きみ（くだけた）",
           "ex": "Siapa nama kamu?",
           "exJa": "きみの名前は？",
-          "note": "くだけた言い方。友だちに使う"
+          "note": "くだけた言い方。友だちに使う",
+          "gen": "people"
         },
         {
           "w": "siapa",
           "yomi": "シアパ",
           "ja": "だれ",
           "ex": "Siapa dia?",
-          "exJa": "あの人はだれ？"
+          "exJa": "あの人はだれ？",
+          "gen": "question"
         },
         {
           "w": "orang Jepang",
@@ -495,7 +517,8 @@ window.LESSON_DATA = {
           "ja": "日本人",
           "ex": "Saya orang Jepang.",
           "exJa": "わたしは日本人です。",
-          "note": "orang＝人、Jepang＝日本"
+          "note": "orang＝人、Jepang＝日本",
+          "gen": "people"
         },
         {
           "w": "pelajar",
@@ -503,7 +526,8 @@ window.LESSON_DATA = {
           "ja": "生徒・学生",
           "ex": "Saya pelajar SMP.",
           "exJa": "わたしは中学生です。",
-          "note": "SMP（エスエムペー）＝中学校"
+          "note": "SMP（エスエムペー）＝中学校",
+          "gen": "people"
         },
         {
           "w": "Senang bertemu dengan Anda",
@@ -511,7 +535,8 @@ window.LESSON_DATA = {
           "ja": "お会いできてうれしいです",
           "ex": "Senang bertemu dengan Anda.",
           "exJa": "お会いできてうれしいです。",
-          "note": "友だちには Senang bertemu denganmu でも"
+          "note": "友だちには Senang bertemu denganmu でも",
+          "gen": "greet"
         }
       ],
       "sentences": [
@@ -645,21 +670,24 @@ window.LESSON_DATA = {
           "ja": "ありがとう",
           "ex": "Terima kasih, Bu.",
           "exJa": "ありがとうございます（女性に）。",
-          "note": "kasih の h は息だけ"
+          "note": "kasih の h は息だけ",
+          "gen": "greet"
         },
         {
           "w": "Sama-sama",
           "yomi": "サマサマ",
           "ja": "どういたしまして",
           "ex": "Sama-sama, Bulan.",
-          "exJa": "どういたしまして、Bulan。"
+          "exJa": "どういたしまして、Bulan。",
+          "gen": "greet"
         },
         {
           "w": "Maaf",
           "yomi": "マアフ",
           "ja": "ごめんなさい",
           "ex": "Maaf, saya terlambat.",
-          "exJa": "ごめんなさい、遅れました。"
+          "exJa": "ごめんなさい、遅れました。",
+          "gen": "greet"
         },
         {
           "w": "Permisi",
@@ -667,7 +695,8 @@ window.LESSON_DATA = {
           "ja": "すみません・失礼します",
           "ex": "Permisi, Pak.",
           "exJa": "すみません（男性に）。",
-          "note": "前を通るとき・声をかけるとき"
+          "note": "前を通るとき・声をかけるとき",
+          "gen": "greet"
         },
         {
           "w": "Tidak apa-apa",
@@ -675,28 +704,32 @@ window.LESSON_DATA = {
           "ja": "大丈夫・気にしないで",
           "ex": "Tidak apa-apa, kok.",
           "exJa": "大丈夫だよ。",
-          "note": "kok は「～だよ」くらいの軽い言葉"
+          "note": "kok は「～だよ」くらいの軽い言葉",
+          "gen": "greet"
         },
         {
           "w": "Tolong",
           "yomi": "トロン",
           "ja": "お願い（～してください）",
           "ex": "Tolong bantu saya.",
-          "exJa": "手伝ってください。"
+          "exJa": "手伝ってください。",
+          "gen": "greet"
         },
         {
           "w": "Silakan",
           "yomi": "シラカン",
           "ja": "どうぞ",
           "ex": "Silakan masuk.",
-          "exJa": "どうぞ入ってください。"
+          "exJa": "どうぞ入ってください。",
+          "gen": "greet"
         },
         {
           "w": "duduk",
           "yomi": "ドゥドゥッ",
           "ja": "すわる",
           "ex": "Silakan duduk.",
-          "exJa": "どうぞすわってください。"
+          "exJa": "どうぞすわってください。",
+          "gen": "verb"
         }
       ],
       "grammar": [
@@ -817,7 +850,8 @@ window.LESSON_DATA = {
           "ja": "わたし・ぼく（くだけた）",
           "ex": "Aku suka kopi.",
           "exJa": "わたしはコーヒーが好き。",
-          "note": "友だちや家族に使う"
+          "note": "友だちや家族に使う",
+          "gen": "people"
         },
         {
           "w": "dia",
@@ -825,42 +859,48 @@ window.LESSON_DATA = {
           "ja": "彼・彼女",
           "ex": "Dia teman saya.",
           "exJa": "あの人はわたしの友だち。",
-          "note": "男女どちらにも使う"
+          "note": "男女どちらにも使う",
+          "gen": "people"
         },
         {
           "w": "kami",
           "yomi": "カミ",
           "ja": "わたしたち（相手をふくまない）",
           "ex": "Kami orang Jepang.",
-          "exJa": "わたしたちは日本人です。"
+          "exJa": "わたしたちは日本人です。",
+          "gen": "people"
         },
         {
           "w": "kita",
           "yomi": "キタ",
           "ja": "わたしたち（相手もふくむ）",
           "ex": "Kita teman.",
-          "exJa": "わたしたちは友だちだよ。"
+          "exJa": "わたしたちは友だちだよ。",
+          "gen": "people"
         },
         {
           "w": "mereka",
           "yomi": "ムレカ",
           "ja": "彼ら・彼女たち",
           "ex": "Mereka pelajar.",
-          "exJa": "あの人たちは生徒です。"
+          "exJa": "あの人たちは生徒です。",
+          "gen": "people"
         },
         {
           "w": "kalian",
           "yomi": "カリアン",
           "ja": "きみたち・あなたたち",
           "ex": "Kalian dari mana?",
-          "exJa": "きみたちはどこから来たの？"
+          "exJa": "きみたちはどこから来たの？",
+          "gen": "people"
         },
         {
           "w": "teman",
           "yomi": "トゥマン",
           "ja": "友だち",
           "ex": "Dia teman sekolah saya.",
-          "exJa": "あの子は学校の友だち。"
+          "exJa": "あの子は学校の友だち。",
+          "gen": "people"
         }
       ],
       "grammar": [
@@ -981,7 +1021,8 @@ window.LESSON_DATA = {
           "yomi": "ヤ",
           "ja": "はい",
           "ex": "Ya, saya pelajar.",
-          "exJa": "はい、わたしは生徒です。"
+          "exJa": "はい、わたしは生徒です。",
+          "gen": "grammar"
         },
         {
           "w": "tidak",
@@ -989,7 +1030,8 @@ window.LESSON_DATA = {
           "ja": "いいえ・～ない",
           "ex": "Saya tidak mengantuk.",
           "exJa": "わたしはねむくない。",
-          "note": "動詞・形容詞を打ち消す"
+          "note": "動詞・形容詞を打ち消す",
+          "gen": "grammar"
         },
         {
           "w": "bukan",
@@ -997,35 +1039,40 @@ window.LESSON_DATA = {
           "ja": "～ではない",
           "ex": "Saya bukan guru.",
           "exJa": "わたしは先生ではありません。",
-          "note": "名詞を打ち消す"
+          "note": "名詞を打ち消す",
+          "gen": "grammar"
         },
         {
           "w": "guru",
           "yomi": "グル",
           "ja": "先生",
           "ex": "Dia guru saya.",
-          "exJa": "あの人はわたしの先生です。"
+          "exJa": "あの人はわたしの先生です。",
+          "gen": "people"
         },
         {
           "w": "mengantuk",
           "yomi": "ムンガントゥッ",
           "ja": "ねむい",
           "ex": "Saya mengantuk sekali.",
-          "exJa": "とてもねむい。"
+          "exJa": "とてもねむい。",
+          "gen": "adj"
         },
         {
           "w": "betul",
           "yomi": "ブトゥル",
           "ja": "そのとおり・正しい",
           "ex": "Ya, betul.",
-          "exJa": "うん、そのとおり。"
+          "exJa": "うん、そのとおり。",
+          "gen": "adj"
         },
         {
           "w": "mungkin",
           "yomi": "ムンキン",
           "ja": "たぶん",
           "ex": "Mungkin besok.",
-          "exJa": "たぶん明日。"
+          "exJa": "たぶん明日。",
+          "gen": "grammar"
         },
         {
           "w": "juga",
@@ -1033,7 +1080,8 @@ window.LESSON_DATA = {
           "ja": "～も",
           "ex": "Saya juga orang Jepang.",
           "exJa": "わたしも日本人です。",
-          "note": "言葉のうしろにつける"
+          "note": "言葉のうしろにつける",
+          "gen": "grammar"
         }
       ],
       "grammar": [
@@ -1158,56 +1206,64 @@ window.LESSON_DATA = {
           "ja": "紹介します・はじめまして",
           "ex": "Kenalkan, nama saya Bulan.",
           "exJa": "はじめまして、Bulan です。",
-          "note": "自己紹介の最初に言う"
+          "note": "自己紹介の最初に言う",
+          "gen": "greet"
         },
         {
           "w": "dari",
           "yomi": "ダリ",
           "ja": "～から",
           "ex": "Saya dari Jepang.",
-          "exJa": "わたしは日本から来ました（日本出身です）。"
+          "exJa": "わたしは日本から来ました（日本出身です）。",
+          "gen": "grammar"
         },
         {
           "w": "dari mana",
           "yomi": "ダリ マナ",
           "ja": "どこから",
           "ex": "Kamu dari mana?",
-          "exJa": "どこから来たの？（出身は？）"
+          "exJa": "どこから来たの？（出身は？）",
+          "gen": "question"
         },
         {
           "w": "tinggal",
           "yomi": "ティンガル",
           "ja": "住む",
           "ex": "Saya tinggal di Tokyo.",
-          "exJa": "わたしは東京に住んでいます。"
+          "exJa": "わたしは東京に住んでいます。",
+          "gen": "verb"
         },
         {
           "w": "di",
           "yomi": "ディ",
           "ja": "～に・～で（場所）",
           "ex": "Saya di sekolah.",
-          "exJa": "わたしは学校にいます。"
+          "exJa": "わたしは学校にいます。",
+          "gen": "grammar"
         },
         {
           "w": "Indonesia",
           "yomi": "インドネシア",
           "ja": "インドネシア",
           "ex": "Dia dari Indonesia.",
-          "exJa": "あの人はインドネシア出身です。"
+          "exJa": "あの人はインドネシア出身です。",
+          "gen": "place"
         },
         {
           "w": "Jepang",
           "yomi": "ジュパン",
           "ja": "日本",
           "ex": "Saya tinggal di Jepang.",
-          "exJa": "わたしは日本に住んでいます。"
+          "exJa": "わたしは日本に住んでいます。",
+          "gen": "place"
         },
         {
           "w": "sekolah",
           "yomi": "スコラ",
           "ja": "学校",
           "ex": "Saya di sekolah.",
-          "exJa": "わたしは学校にいます。"
+          "exJa": "わたしは学校にいます。",
+          "gen": "place"
         }
       ],
       "grammar": [
@@ -1331,63 +1387,72 @@ window.LESSON_DATA = {
           "yomi": "サトゥ",
           "ja": "1",
           "ex": "Satu kopi, ya.",
-          "exJa": "コーヒーを1つね。"
+          "exJa": "コーヒーを1つね。",
+          "gen": "num"
         },
         {
           "w": "dua",
           "yomi": "ドゥア",
           "ja": "2",
           "ex": "Dua buku.",
-          "exJa": "本2冊。"
+          "exJa": "本2冊。",
+          "gen": "num"
         },
         {
           "w": "tiga",
           "yomi": "ティガ",
           "ja": "3",
           "ex": "Tiga teman.",
-          "exJa": "友だち3人。"
+          "exJa": "友だち3人。",
+          "gen": "num"
         },
         {
           "w": "empat",
           "yomi": "ウンパッ",
           "ja": "4",
           "ex": "Empat orang.",
-          "exJa": "4人。"
+          "exJa": "4人。",
+          "gen": "num"
         },
         {
           "w": "lima",
           "yomi": "リマ",
           "ja": "5",
           "ex": "Lima menit.",
-          "exJa": "5分。"
+          "exJa": "5分。",
+          "gen": "num"
         },
         {
           "w": "tujuh",
           "yomi": "トゥジュ",
           "ja": "7",
           "ex": "Tujuh hari.",
-          "exJa": "7日間。"
+          "exJa": "7日間。",
+          "gen": "num"
         },
         {
           "w": "delapan",
           "yomi": "ドゥラパン",
           "ja": "8",
           "ex": "Delapan jam.",
-          "exJa": "8時間。"
+          "exJa": "8時間。",
+          "gen": "num"
         },
         {
           "w": "sembilan",
           "yomi": "スンビラン",
           "ja": "9",
           "ex": "Sembilan kucing.",
-          "exJa": "ネコ9匹。"
+          "exJa": "ネコ9匹。",
+          "gen": "num"
         },
         {
           "w": "sepuluh",
           "yomi": "スプル",
           "ja": "10",
           "ex": "Sepuluh ribu.",
-          "exJa": "1万（10千）。"
+          "exJa": "1万（10千）。",
+          "gen": "num"
         }
       ],
       "grammar": [
@@ -1485,56 +1550,64 @@ window.LESSON_DATA = {
           "ja": "11",
           "ex": "Sebelas orang.",
           "exJa": "11人。",
-          "note": "11 だけ特別な形"
+          "note": "11 だけ特別な形",
+          "gen": "num"
         },
         {
           "w": "dua belas",
           "yomi": "ドゥア ブラス",
           "ja": "12",
           "ex": "Bulan Desember bulan dua belas.",
-          "exJa": "12月は12番目の月。"
+          "exJa": "12月は12番目の月。",
+          "gen": "num"
         },
         {
           "w": "lima belas",
           "yomi": "リマ ブラス",
           "ja": "15",
           "ex": "Lima belas menit.",
-          "exJa": "15分。"
+          "exJa": "15分。",
+          "gen": "num"
         },
         {
           "w": "dua puluh",
           "yomi": "ドゥア プル",
           "ja": "20",
           "ex": "Dua puluh tahun.",
-          "exJa": "20年（20歳）。"
+          "exJa": "20年（20歳）。",
+          "gen": "num"
         },
         {
           "w": "dua puluh lima",
           "yomi": "ドゥア プル リマ",
           "ja": "25",
           "ex": "Tanggal dua puluh lima.",
-          "exJa": "25日。"
+          "exJa": "25日。",
+          "gen": "num"
         },
         {
           "w": "tiga puluh",
           "yomi": "ティガ プル",
           "ja": "30",
           "ex": "Tiga puluh menit.",
-          "exJa": "30分。"
+          "exJa": "30分。",
+          "gen": "num"
         },
         {
           "w": "sembilan puluh sembilan",
           "yomi": "スンビラン プル スンビラン",
           "ja": "99",
           "ex": "Sembilan puluh sembilan buku.",
-          "exJa": "本99冊。"
+          "exJa": "本99冊。",
+          "gen": "num"
         },
         {
           "w": "seratus",
           "yomi": "スラトゥス",
           "ja": "100",
           "ex": "Seratus orang.",
-          "exJa": "100人。"
+          "exJa": "100人。",
+          "gen": "num"
         }
       ],
       "grammar": [
@@ -1647,28 +1720,32 @@ window.LESSON_DATA = {
           "yomi": "ウムル",
           "ja": "年齢",
           "ex": "Umur saya empat belas tahun.",
-          "exJa": "わたしは14歳です。"
+          "exJa": "わたしは14歳です。",
+          "gen": "people"
         },
         {
           "w": "tahun",
           "yomi": "タフン",
           "ja": "年・～歳",
           "ex": "Umur dia lima tahun.",
-          "exJa": "あの子は5歳です。"
+          "exJa": "あの子は5歳です。",
+          "gen": "time"
         },
         {
           "w": "berapa",
           "yomi": "ブラパ",
           "ja": "いくつ・いくら",
           "ex": "Berapa umur kamu?",
-          "exJa": "きみは何歳？"
+          "exJa": "きみは何歳？",
+          "gen": "question"
         },
         {
           "w": "nomor telepon",
           "yomi": "ノモル テレポン",
           "ja": "電話番号",
           "ex": "Berapa nomor telepon kamu?",
-          "exJa": "電話番号は何番？"
+          "exJa": "電話番号は何番？",
+          "gen": "things"
         },
         {
           "w": "HP",
@@ -1676,14 +1753,16 @@ window.LESSON_DATA = {
           "ja": "携帯電話・スマホ",
           "ex": "Ini HP saya.",
           "exJa": "これはわたしのスマホです。",
-          "note": "handphone の略"
+          "note": "handphone の略",
+          "gen": "things"
         },
         {
           "w": "nol",
           "yomi": "ノル",
           "ja": "0",
           "ex": "Nol delapan satu.",
-          "exJa": "0、8、1。"
+          "exJa": "0、8、1。",
+          "gen": "num"
         },
         {
           "w": "kosong",
@@ -1691,7 +1770,8 @@ window.LESSON_DATA = {
           "ja": "0（電話番号で）・からっぽ",
           "ex": "Kosong delapan satu dua.",
           "exJa": "0、8、1、2。",
-          "note": "「からっぽ」という意味も"
+          "note": "「からっぽ」という意味も",
+          "gen": "num"
         }
       ],
       "grammar": [
@@ -1807,63 +1887,72 @@ window.LESSON_DATA = {
           "yomi": "スニン",
           "ja": "月曜日",
           "ex": "Hari ini hari Senin.",
-          "exJa": "今日は月曜日。"
+          "exJa": "今日は月曜日。",
+          "gen": "time"
         },
         {
           "w": "Selasa",
           "yomi": "スラサ",
           "ja": "火曜日",
           "ex": "Besok hari Selasa.",
-          "exJa": "明日は火曜日。"
+          "exJa": "明日は火曜日。",
+          "gen": "time"
         },
         {
           "w": "Rabu",
           "yomi": "ラブ",
           "ja": "水曜日",
           "ex": "Hari Rabu saya sibuk.",
-          "exJa": "水曜日は忙しい。"
+          "exJa": "水曜日は忙しい。",
+          "gen": "time"
         },
         {
           "w": "Kamis",
           "yomi": "カミス",
           "ja": "木曜日",
           "ex": "Hari Kamis ada ujian.",
-          "exJa": "木曜日はテストがある。"
+          "exJa": "木曜日はテストがある。",
+          "gen": "time"
         },
         {
           "w": "Jumat",
           "yomi": "ジュマッ",
           "ja": "金曜日",
           "ex": "Hari Jumat saya senang.",
-          "exJa": "金曜日はうれしい。"
+          "exJa": "金曜日はうれしい。",
+          "gen": "time"
         },
         {
           "w": "Sabtu",
           "yomi": "サブトゥ",
           "ja": "土曜日",
           "ex": "Sabtu saya libur.",
-          "exJa": "土曜日は休み。"
+          "exJa": "土曜日は休み。",
+          "gen": "time"
         },
         {
           "w": "Minggu",
           "yomi": "ミング",
           "ja": "日曜日・週",
           "ex": "Hari Minggu saya tidur.",
-          "exJa": "日曜日は寝ている。"
+          "exJa": "日曜日は寝ている。",
+          "gen": "time"
         },
         {
           "w": "hari ini",
           "yomi": "ハリ イニ",
           "ja": "今日",
           "ex": "Hari ini hari apa?",
-          "exJa": "今日は何曜日？"
+          "exJa": "今日は何曜日？",
+          "gen": "time"
         },
         {
           "w": "besok",
           "yomi": "ベソッ",
           "ja": "明日",
           "ex": "Sampai jumpa besok!",
-          "exJa": "また明日！"
+          "exJa": "また明日！",
+          "gen": "time"
         }
       ],
       "grammar": [
@@ -1977,21 +2066,24 @@ window.LESSON_DATA = {
           "yomi": "ジャム",
           "ja": "～時・時計・時間",
           "ex": "Sekarang jam tujuh.",
-          "exJa": "今7時です。"
+          "exJa": "今7時です。",
+          "gen": "time"
         },
         {
           "w": "menit",
           "yomi": "ムニッ",
           "ja": "～分",
           "ex": "Sepuluh menit lagi.",
-          "exJa": "あと10分。"
+          "exJa": "あと10分。",
+          "gen": "time"
         },
         {
           "w": "sekarang",
           "yomi": "スカラン",
           "ja": "今",
           "ex": "Jam berapa sekarang?",
-          "exJa": "今何時？"
+          "exJa": "今何時？",
+          "gen": "time"
         },
         {
           "w": "setengah",
@@ -1999,35 +2091,40 @@ window.LESSON_DATA = {
           "ja": "半分",
           "ex": "Sekarang setengah tujuh.",
           "exJa": "今6時半です。",
-          "note": "次の時刻の「半分前」"
+          "note": "次の時刻の「半分前」",
+          "gen": "time"
         },
         {
           "w": "lewat",
           "yomi": "レワッ",
           "ja": "～過ぎ",
           "ex": "Jam tiga lewat sepuluh.",
-          "exJa": "3時10分。"
+          "exJa": "3時10分。",
+          "gen": "time"
         },
         {
           "w": "kurang",
           "yomi": "クラン",
           "ja": "～前・足りない",
           "ex": "Jam lima kurang lima.",
-          "exJa": "5時5分前（4時55分）。"
+          "exJa": "5時5分前（4時55分）。",
+          "gen": "time"
         },
         {
           "w": "pagi",
           "yomi": "パギ",
           "ja": "朝",
           "ex": "Jam enam pagi.",
-          "exJa": "朝6時。"
+          "exJa": "朝6時。",
+          "gen": "time"
         },
         {
           "w": "malam",
           "yomi": "マラム",
           "ja": "夜",
           "ex": "Jam sembilan malam.",
-          "exJa": "夜9時。"
+          "exJa": "夜9時。",
+          "gen": "time"
         }
       ],
       "grammar": [
@@ -2141,56 +2238,64 @@ window.LESSON_DATA = {
           "yomi": "ブラン",
           "ja": "月（空の月・暦の月）",
           "ex": "Bulan ini bulan Desember.",
-          "exJa": "今月は12月。"
+          "exJa": "今月は12月。",
+          "gen": "nature"
         },
         {
           "w": "tanggal",
           "yomi": "タンガル",
           "ja": "日付・～日",
           "ex": "Hari ini tanggal berapa?",
-          "exJa": "今日は何日？"
+          "exJa": "今日は何日？",
+          "gen": "time"
         },
         {
           "w": "ulang tahun",
           "yomi": "ウラン タフン",
           "ja": "誕生日",
           "ex": "Selamat ulang tahun!",
-          "exJa": "お誕生日おめでとう！"
+          "exJa": "お誕生日おめでとう！",
+          "gen": "time"
         },
         {
           "w": "kapan",
           "yomi": "カパン",
           "ja": "いつ",
           "ex": "Kapan ulang tahun kamu?",
-          "exJa": "誕生日はいつ？"
+          "exJa": "誕生日はいつ？",
+          "gen": "question"
         },
         {
           "w": "Januari",
           "yomi": "ジャヌアリ",
           "ja": "1月",
           "ex": "Bulan Januari dingin.",
-          "exJa": "1月は寒い。"
+          "exJa": "1月は寒い。",
+          "gen": "time"
         },
         {
           "w": "Maret",
           "yomi": "マルッ",
           "ja": "3月",
           "ex": "Ulang tahun saya bulan Maret.",
-          "exJa": "わたしの誕生日は3月。"
+          "exJa": "わたしの誕生日は3月。",
+          "gen": "time"
         },
         {
           "w": "Agustus",
           "yomi": "アグストゥス",
           "ja": "8月",
           "ex": "Tanggal tujuh belas Agustus.",
-          "exJa": "8月17日（インドネシアの独立記念日）。"
+          "exJa": "8月17日（インドネシアの独立記念日）。",
+          "gen": "time"
         },
         {
           "w": "Desember",
           "yomi": "デセンブル",
           "ja": "12月",
           "ex": "Tanggal dua puluh lima Desember.",
-          "exJa": "12月25日。"
+          "exJa": "12月25日。",
+          "gen": "time"
         }
       ],
       "grammar": [
@@ -2306,49 +2411,56 @@ window.LESSON_DATA = {
           "yomi": "ルサ",
           "ja": "あさって",
           "ex": "Lusa saya libur.",
-          "exJa": "あさっては休み。"
+          "exJa": "あさっては休み。",
+          "gen": "time"
         },
         {
           "w": "kemarin",
           "yomi": "クマリン",
           "ja": "昨日",
           "ex": "Kemarin hari Minggu.",
-          "exJa": "昨日は日曜日だった。"
+          "exJa": "昨日は日曜日だった。",
+          "gen": "time"
         },
         {
           "w": "minggu depan",
           "yomi": "ミング ドゥパン",
           "ja": "来週",
           "ex": "Minggu depan ada ujian.",
-          "exJa": "来週テストがある。"
+          "exJa": "来週テストがある。",
+          "gen": "time"
         },
         {
           "w": "akhir pekan",
           "yomi": "アヒル プカン",
           "ja": "週末",
           "ex": "Akhir pekan kamu sibuk?",
-          "exJa": "週末は忙しい？"
+          "exJa": "週末は忙しい？",
+          "gen": "time"
         },
         {
           "w": "libur",
           "yomi": "リブル",
           "ja": "休み",
           "ex": "Besok saya libur.",
-          "exJa": "明日は休み。"
+          "exJa": "明日は休み。",
+          "gen": "time"
         },
         {
           "w": "sibuk",
           "yomi": "シブッ",
           "ja": "忙しい",
           "ex": "Hari ini saya sibuk.",
-          "exJa": "今日は忙しい。"
+          "exJa": "今日は忙しい。",
+          "gen": "adj"
         },
         {
           "w": "nanti",
           "yomi": "ナンティ",
           "ja": "あとで",
           "ex": "Sampai nanti!",
-          "exJa": "またあとでね！"
+          "exJa": "またあとでね！",
+          "gen": "time"
         }
       ],
       "grammar": [
@@ -2460,14 +2572,16 @@ window.LESSON_DATA = {
           "yomi": "クルアルガ",
           "ja": "家族",
           "ex": "Ini keluarga saya.",
-          "exJa": "これはわたしの家族です。"
+          "exJa": "これはわたしの家族です。",
+          "gen": "people"
         },
         {
           "w": "ayah",
           "yomi": "アヤ",
           "ja": "父・お父さん",
           "ex": "Ayah saya guru.",
-          "exJa": "わたしの父は先生です。"
+          "exJa": "わたしの父は先生です。",
+          "gen": "people"
         },
         {
           "w": "ibu",
@@ -2475,7 +2589,8 @@ window.LESSON_DATA = {
           "ja": "母・お母さん",
           "ex": "Ibu saya baik.",
           "exJa": "わたしの母はやさしい。",
-          "note": "年上の女性への呼びかけ Bu もここから"
+          "note": "年上の女性への呼びかけ Bu もここから",
+          "gen": "people"
         },
         {
           "w": "kakak",
@@ -2483,7 +2598,8 @@ window.LESSON_DATA = {
           "ja": "兄・姉",
           "ex": "Kakak saya pelajar SMA.",
           "exJa": "わたしの兄（姉）は高校生です。",
-          "note": "年上のきょうだい（男女同じ）"
+          "note": "年上のきょうだい（男女同じ）",
+          "gen": "people"
         },
         {
           "w": "adik",
@@ -2491,28 +2607,32 @@ window.LESSON_DATA = {
           "ja": "弟・妹",
           "ex": "Adik saya lucu.",
           "exJa": "わたしの弟（妹）はかわいい。",
-          "note": "年下のきょうだい（男女同じ）"
+          "note": "年下のきょうだい（男女同じ）",
+          "gen": "people"
         },
         {
           "w": "kakek",
           "yomi": "カケッ",
           "ja": "おじいさん",
           "ex": "Kakek saya tinggal di Osaka.",
-          "exJa": "わたしのおじいさんは大阪に住んでいます。"
+          "exJa": "わたしのおじいさんは大阪に住んでいます。",
+          "gen": "people"
         },
         {
           "w": "nenek",
           "yomi": "ネネッ",
           "ja": "おばあさん",
           "ex": "Nenek saya suka teh.",
-          "exJa": "わたしのおばあさんはお茶が好き。"
+          "exJa": "わたしのおばあさんはお茶が好き。",
+          "gen": "people"
         },
         {
           "w": "anak",
           "yomi": "アナッ",
           "ja": "子ども",
           "ex": "Dia anak saya.",
-          "exJa": "この子はわたしの子どもです。"
+          "exJa": "この子はわたしの子どもです。",
+          "gen": "people"
         }
       ],
       "grammar": [
@@ -2625,49 +2745,56 @@ window.LESSON_DATA = {
           "yomi": "クラス",
           "ja": "クラス・教室・～年生",
           "ex": "Saya kelas dua SMP.",
-          "exJa": "わたしは中学2年生です。"
+          "exJa": "わたしは中学2年生です。",
+          "gen": "school"
         },
         {
           "w": "murid",
           "yomi": "ムリッ",
           "ja": "生徒・児童",
           "ex": "Dia murid baru.",
-          "exJa": "あの子は転校生です。"
+          "exJa": "あの子は転校生です。",
+          "gen": "school"
         },
         {
           "w": "buku",
           "yomi": "ブク",
           "ja": "本",
           "ex": "Ini buku saya.",
-          "exJa": "これはわたしの本です。"
+          "exJa": "これはわたしの本です。",
+          "gen": "things"
         },
         {
           "w": "pensil",
           "yomi": "ペンシル",
           "ja": "えんぴつ",
           "ex": "Saya punya dua pensil.",
-          "exJa": "えんぴつを2本持っている。"
+          "exJa": "えんぴつを2本持っている。",
+          "gen": "things"
         },
         {
           "w": "tas",
           "yomi": "タス",
           "ja": "かばん",
           "ex": "Tas saya hitam.",
-          "exJa": "わたしのかばんは黒い。"
+          "exJa": "わたしのかばんは黒い。",
+          "gen": "things"
         },
         {
           "w": "pelajaran",
           "yomi": "プラジャラン",
           "ja": "授業・科目",
           "ex": "Pelajaran apa hari ini?",
-          "exJa": "今日は何の授業？"
+          "exJa": "今日は何の授業？",
+          "gen": "school"
         },
         {
           "w": "bahasa Inggris",
           "yomi": "バハサ イングリス",
           "ja": "英語",
           "ex": "Saya suka bahasa Inggris.",
-          "exJa": "英語が好き。"
+          "exJa": "英語が好き。",
+          "gen": "school"
         },
         {
           "w": "perpustakaan",
@@ -2675,7 +2802,8 @@ window.LESSON_DATA = {
           "ja": "図書館・図書室",
           "ex": "Bulan ada di perpustakaan.",
           "exJa": "Bulan は図書室にいる。",
-          "note": "このサイトの名前にも入っている"
+          "note": "このサイトの名前にも入っている",
+          "gen": "place"
         }
       ],
       "grammar": [
@@ -2788,56 +2916,64 @@ window.LESSON_DATA = {
           "yomi": "ナシ",
           "ja": "ご飯",
           "ex": "Saya suka nasi goreng.",
-          "exJa": "ナシゴレン（焼き飯）が好き。"
+          "exJa": "ナシゴレン（焼き飯）が好き。",
+          "gen": "food"
         },
         {
           "w": "roti",
           "yomi": "ロティ",
           "ja": "パン",
           "ex": "Saya makan roti.",
-          "exJa": "わたしはパンを食べる。"
+          "exJa": "わたしはパンを食べる。",
+          "gen": "food"
         },
         {
           "w": "air",
           "yomi": "アイル",
           "ja": "水",
           "ex": "Minta air, ya.",
-          "exJa": "お水ください。"
+          "exJa": "お水ください。",
+          "gen": "food"
         },
         {
           "w": "teh",
           "yomi": "テ",
           "ja": "お茶・紅茶",
           "ex": "Teh ini manis.",
-          "exJa": "このお茶は甘い。"
+          "exJa": "このお茶は甘い。",
+          "gen": "food"
         },
         {
           "w": "ayam",
           "yomi": "アヤム",
           "ja": "鶏肉・ニワトリ",
           "ex": "Ayam goreng enak.",
-          "exJa": "フライドチキンはおいしい。"
+          "exJa": "フライドチキンはおいしい。",
+          "gen": "food"
         },
         {
           "w": "ikan",
           "yomi": "イカン",
           "ja": "魚",
           "ex": "Saya suka ikan.",
-          "exJa": "魚が好き。"
+          "exJa": "魚が好き。",
+          "gen": "food"
         },
         {
           "w": "buah",
           "yomi": "ブア",
           "ja": "果物",
           "ex": "Buah ini manis.",
-          "exJa": "この果物は甘い。"
+          "exJa": "この果物は甘い。",
+          "gen": "food"
         },
         {
           "w": "enak",
           "yomi": "エナッ",
           "ja": "おいしい",
           "ex": "Enak sekali!",
-          "exJa": "すごくおいしい！"
+          "exJa": "すごくおいしい！",
+          "gen": "adj"
         }
       ],
       "grammar": [
@@ -2950,56 +3086,64 @@ window.LESSON_DATA = {
           "yomi": "ワルナ",
           "ja": "色",
           "ex": "Warna apa?",
-          "exJa": "何色？"
+          "exJa": "何色？",
+          "gen": "color"
         },
         {
           "w": "merah",
           "yomi": "メラ",
           "ja": "赤",
           "ex": "Apel ini merah.",
-          "exJa": "このりんごは赤い。"
+          "exJa": "このりんごは赤い。",
+          "gen": "color"
         },
         {
           "w": "putih",
           "yomi": "プティ",
           "ja": "白",
           "ex": "Bulan putih.",
-          "exJa": "月は白い。"
+          "exJa": "月は白い。",
+          "gen": "color"
         },
         {
           "w": "hitam",
           "yomi": "ヒタム",
           "ja": "黒",
           "ex": "Kucing saya hitam.",
-          "exJa": "わたしのネコは黒い。"
+          "exJa": "わたしのネコは黒い。",
+          "gen": "color"
         },
         {
           "w": "biru",
           "yomi": "ビル",
           "ja": "青",
           "ex": "Langit biru.",
-          "exJa": "空は青い。"
+          "exJa": "空は青い。",
+          "gen": "color"
         },
         {
           "w": "hijau",
           "yomi": "ヒジャウ",
           "ja": "緑",
           "ex": "Daun hijau.",
-          "exJa": "葉っぱは緑。"
+          "exJa": "葉っぱは緑。",
+          "gen": "color"
         },
         {
           "w": "kuning",
           "yomi": "クニン",
           "ja": "黄色",
           "ex": "Pisang kuning.",
-          "exJa": "バナナは黄色。"
+          "exJa": "バナナは黄色。",
+          "gen": "color"
         },
         {
           "w": "ungu",
           "yomi": "ウング",
           "ja": "むらさき",
           "ex": "Saya suka warna ungu.",
-          "exJa": "むらさき色が好き。"
+          "exJa": "むらさき色が好き。",
+          "gen": "color"
         }
       ],
       "grammar": [
@@ -3111,56 +3255,64 @@ window.LESSON_DATA = {
           "yomi": "ヘワン",
           "ja": "動物",
           "ex": "Saya suka hewan.",
-          "exJa": "動物が好き。"
+          "exJa": "動物が好き。",
+          "gen": "animal"
         },
         {
           "w": "kucing",
           "yomi": "クチン",
           "ja": "ネコ",
           "ex": "Kucing itu lucu.",
-          "exJa": "あのネコはかわいい。"
+          "exJa": "あのネコはかわいい。",
+          "gen": "animal"
         },
         {
           "w": "anjing",
           "yomi": "アンジン",
           "ja": "イヌ",
           "ex": "Anjing saya besar.",
-          "exJa": "うちのイヌは大きい。"
+          "exJa": "うちのイヌは大きい。",
+          "gen": "animal"
         },
         {
           "w": "burung",
           "yomi": "ブルン",
           "ja": "鳥",
           "ex": "Burung itu biru.",
-          "exJa": "あの鳥は青い。"
+          "exJa": "あの鳥は青い。",
+          "gen": "animal"
         },
         {
           "w": "kelinci",
           "yomi": "クリンチ",
           "ja": "ウサギ",
           "ex": "Kelinci makan wortel.",
-          "exJa": "ウサギはニンジンを食べる。"
+          "exJa": "ウサギはニンジンを食べる。",
+          "gen": "animal"
         },
         {
           "w": "gajah",
           "yomi": "ガジャ",
           "ja": "ゾウ",
           "ex": "Gajah sangat besar.",
-          "exJa": "ゾウはとても大きい。"
+          "exJa": "ゾウはとても大きい。",
+          "gen": "animal"
         },
         {
           "w": "monyet",
           "yomi": "モニェッ",
           "ja": "サル",
           "ex": "Monyet suka pisang.",
-          "exJa": "サルはバナナが好き。"
+          "exJa": "サルはバナナが好き。",
+          "gen": "animal"
         },
         {
           "w": "harimau",
           "yomi": "ハリマウ",
           "ja": "トラ",
           "ex": "Harimau Sumatra.",
-          "exJa": "スマトラトラ。"
+          "exJa": "スマトラトラ。",
+          "gen": "animal"
         }
       ],
       "grammar": [
@@ -3273,56 +3425,64 @@ window.LESSON_DATA = {
           "yomi": "クパラ",
           "ja": "頭",
           "ex": "Kepala saya sakit.",
-          "exJa": "頭が痛い。"
+          "exJa": "頭が痛い。",
+          "gen": "body"
         },
         {
           "w": "mata",
           "yomi": "マタ",
           "ja": "目",
           "ex": "Mata kucing itu biru.",
-          "exJa": "あのネコの目は青い。"
+          "exJa": "あのネコの目は青い。",
+          "gen": "body"
         },
         {
           "w": "telinga",
           "yomi": "トゥリンガ",
           "ja": "耳",
           "ex": "Telinga kelinci panjang.",
-          "exJa": "ウサギの耳は長い。"
+          "exJa": "ウサギの耳は長い。",
+          "gen": "body"
         },
         {
           "w": "hidung",
           "yomi": "ヒドゥン",
           "ja": "鼻",
           "ex": "Hidung saya merah.",
-          "exJa": "鼻が赤い。"
+          "exJa": "鼻が赤い。",
+          "gen": "body"
         },
         {
           "w": "mulut",
           "yomi": "ムルッ",
           "ja": "口",
           "ex": "Mulut saya kecil.",
-          "exJa": "わたしの口は小さい。"
+          "exJa": "わたしの口は小さい。",
+          "gen": "body"
         },
         {
           "w": "tangan",
           "yomi": "タンガン",
           "ja": "手",
           "ex": "Tangan saya dingin.",
-          "exJa": "手が冷たい。"
+          "exJa": "手が冷たい。",
+          "gen": "body"
         },
         {
           "w": "kaki",
           "yomi": "カキ",
           "ja": "足",
           "ex": "Kaki saya sakit.",
-          "exJa": "足が痛い。"
+          "exJa": "足が痛い。",
+          "gen": "body"
         },
         {
           "w": "sakit",
           "yomi": "サキッ",
           "ja": "痛い・病気",
           "ex": "Saya sakit.",
-          "exJa": "わたしは体調が悪い。"
+          "exJa": "わたしは体調が悪い。",
+          "gen": "body"
         }
       ],
       "grammar": [
@@ -3436,56 +3596,64 @@ window.LESSON_DATA = {
           "yomi": "チュアチャ",
           "ja": "天気",
           "ex": "Cuaca hari ini bagus.",
-          "exJa": "今日はいい天気。"
+          "exJa": "今日はいい天気。",
+          "gen": "nature"
         },
         {
           "w": "panas",
           "yomi": "パナス",
           "ja": "暑い・熱い",
           "ex": "Hari ini panas sekali.",
-          "exJa": "今日はとても暑い。"
+          "exJa": "今日はとても暑い。",
+          "gen": "nature"
         },
         {
           "w": "dingin",
           "yomi": "ディンギン",
           "ja": "寒い・冷たい",
           "ex": "Air ini dingin.",
-          "exJa": "この水は冷たい。"
+          "exJa": "この水は冷たい。",
+          "gen": "nature"
         },
         {
           "w": "sejuk",
           "yomi": "スジュッ",
           "ja": "涼しい",
           "ex": "Pagi ini sejuk.",
-          "exJa": "今朝は涼しい。"
+          "exJa": "今朝は涼しい。",
+          "gen": "nature"
         },
         {
           "w": "hujan",
           "yomi": "フジャン",
           "ja": "雨",
           "ex": "Hari ini hujan.",
-          "exJa": "今日は雨。"
+          "exJa": "今日は雨。",
+          "gen": "nature"
         },
         {
           "w": "cerah",
           "yomi": "チュラ",
           "ja": "晴れ",
           "ex": "Besok cerah.",
-          "exJa": "明日は晴れ。"
+          "exJa": "明日は晴れ。",
+          "gen": "nature"
         },
         {
           "w": "mendung",
           "yomi": "ムンドゥン",
           "ja": "くもり",
           "ex": "Langit mendung.",
-          "exJa": "空がくもっている。"
+          "exJa": "空がくもっている。",
+          "gen": "nature"
         },
         {
           "w": "angin",
           "yomi": "アンギン",
           "ja": "風",
           "ex": "Anginnya kencang.",
-          "exJa": "風が強い。"
+          "exJa": "風が強い。",
+          "gen": "nature"
         }
       ],
       "grammar": [
@@ -3598,42 +3766,48 @@ window.LESSON_DATA = {
           "yomi": "スカ",
           "ja": "好き",
           "ex": "Saya suka kucing.",
-          "exJa": "ネコが好き。"
+          "exJa": "ネコが好き。",
+          "gen": "verb"
         },
         {
           "w": "paling",
           "yomi": "パリン",
           "ja": "いちばん・もっとも",
           "ex": "Saya paling suka ungu.",
-          "exJa": "むらさきがいちばん好き。"
+          "exJa": "むらさきがいちばん好き。",
+          "gen": "grammar"
         },
         {
           "w": "favorit",
           "yomi": "ファフォリッ",
           "ja": "お気に入り",
           "ex": "Warna favorit saya ungu.",
-          "exJa": "わたしのお気に入りの色はむらさき。"
+          "exJa": "わたしのお気に入りの色はむらさき。",
+          "gen": "hobby"
         },
         {
           "w": "karena",
           "yomi": "カルナ",
           "ja": "なぜなら・～だから",
           "ex": "Saya suka kucing karena lucu.",
-          "exJa": "ネコが好き、かわいいから。"
+          "exJa": "ネコが好き、かわいいから。",
+          "gen": "grammar"
         },
         {
           "w": "lucu",
           "yomi": "ルチュ",
           "ja": "かわいい・おもしろい",
           "ex": "Adik saya lucu.",
-          "exJa": "弟（妹）はかわいい。"
+          "exJa": "弟（妹）はかわいい。",
+          "gen": "adj"
         },
         {
           "w": "cantik",
           "yomi": "チャンティッ",
           "ja": "きれい・美人",
           "ex": "Bunga ini cantik.",
-          "exJa": "この花はきれい。"
+          "exJa": "この花はきれい。",
+          "gen": "adj"
         }
       ],
       "grammar": [
@@ -3750,56 +3924,64 @@ window.LESSON_DATA = {
           "yomi": "イニ",
           "ja": "これ・この",
           "ex": "Ini buku saya.",
-          "exJa": "これはわたしの本です。"
+          "exJa": "これはわたしの本です。",
+          "gen": "grammar"
         },
         {
           "w": "itu",
           "yomi": "イトゥ",
           "ja": "それ・あれ・その・あの",
           "ex": "Itu meja guru.",
-          "exJa": "あれは先生の机です。"
+          "exJa": "あれは先生の机です。",
+          "gen": "grammar"
         },
         {
           "w": "meja",
           "yomi": "メジャ",
           "ja": "机・テーブル",
           "ex": "Meja ini besar.",
-          "exJa": "この机は大きい。"
+          "exJa": "この机は大きい。",
+          "gen": "things"
         },
         {
           "w": "kursi",
           "yomi": "クルシ",
           "ja": "いす",
           "ex": "Kursi itu baru.",
-          "exJa": "そのいすは新しい。"
+          "exJa": "そのいすは新しい。",
+          "gen": "things"
         },
         {
           "w": "pintu",
           "yomi": "ピントゥ",
           "ja": "ドア・扉",
           "ex": "Pintu itu tertutup.",
-          "exJa": "あのドアは閉まっている。"
+          "exJa": "あのドアは閉まっている。",
+          "gen": "things"
         },
         {
           "w": "jendela",
           "yomi": "ジュンデラ",
           "ja": "窓",
           "ex": "Jendela ini besar.",
-          "exJa": "この窓は大きい。"
+          "exJa": "この窓は大きい。",
+          "gen": "things"
         },
         {
           "w": "lampu",
           "yomi": "ランプ",
           "ja": "電灯・あかり",
           "ex": "Lampu itu terang.",
-          "exJa": "あのあかりは明るい。"
+          "exJa": "あのあかりは明るい。",
+          "gen": "things"
         },
         {
           "w": "kamar",
           "yomi": "カマル",
           "ja": "部屋",
           "ex": "Ini kamar saya.",
-          "exJa": "ここはわたしの部屋です。"
+          "exJa": "ここはわたしの部屋です。",
+          "gen": "place"
         }
       ],
       "grammar": [
@@ -3913,56 +4095,64 @@ window.LESSON_DATA = {
           "yomi": "ブサル",
           "ja": "大きい",
           "ex": "Rumah itu besar.",
-          "exJa": "あの家は大きい。"
+          "exJa": "あの家は大きい。",
+          "gen": "adj"
         },
         {
           "w": "kecil",
           "yomi": "クチル",
           "ja": "小さい",
           "ex": "Kucing saya kecil.",
-          "exJa": "うちのネコは小さい。"
+          "exJa": "うちのネコは小さい。",
+          "gen": "adj"
         },
         {
           "w": "baru",
           "yomi": "バル",
           "ja": "新しい",
           "ex": "Tas saya baru.",
-          "exJa": "わたしのかばんは新しい。"
+          "exJa": "わたしのかばんは新しい。",
+          "gen": "adj"
         },
         {
           "w": "lama",
           "yomi": "ラマ",
           "ja": "古い・（時間が）長い",
           "ex": "Buku ini lama.",
-          "exJa": "この本は古い。"
+          "exJa": "この本は古い。",
+          "gen": "adj"
         },
         {
           "w": "bagus",
           "yomi": "バグス",
           "ja": "すてき・いい",
           "ex": "Bajunya bagus!",
-          "exJa": "その服、すてき！"
+          "exJa": "その服、すてき！",
+          "gen": "adj"
         },
         {
           "w": "murah",
           "yomi": "ムラ",
           "ja": "安い",
           "ex": "Roti ini murah.",
-          "exJa": "このパンは安い。"
+          "exJa": "このパンは安い。",
+          "gen": "adj"
         },
         {
           "w": "mahal",
           "yomi": "マハル",
           "ja": "（値段が）高い",
           "ex": "Tas itu mahal.",
-          "exJa": "あのかばんは高い。"
+          "exJa": "あのかばんは高い。",
+          "gen": "adj"
         },
         {
           "w": "sangat",
           "yomi": "サンガッ",
           "ja": "とても",
           "ex": "Ini sangat bagus.",
-          "exJa": "これはとてもすてき。"
+          "exJa": "これはとてもすてき。",
+          "gen": "grammar"
         }
       ],
       "grammar": [
@@ -4077,56 +4267,64 @@ window.LESSON_DATA = {
           "yomi": "プニャ",
           "ja": "持っている",
           "ex": "Saya punya kucing.",
-          "exJa": "わたしはネコを飼っている。"
+          "exJa": "わたしはネコを飼っている。",
+          "gen": "verb"
         },
         {
           "w": "ada",
           "yomi": "アダ",
           "ja": "ある・いる",
           "ex": "Ada buku di meja.",
-          "exJa": "机の上に本がある。"
+          "exJa": "机の上に本がある。",
+          "gen": "verb"
         },
         {
           "w": "tidak ada",
           "yomi": "ティダッ アダ",
           "ja": "ない・いない",
           "ex": "Tidak ada air.",
-          "exJa": "水がない。"
+          "exJa": "水がない。",
+          "gen": "grammar"
         },
         {
           "w": "banyak",
           "yomi": "バニャッ",
           "ja": "たくさん・多い",
           "ex": "Saya punya banyak buku.",
-          "exJa": "本をたくさん持っている。"
+          "exJa": "本をたくさん持っている。",
+          "gen": "adj"
         },
         {
           "w": "sedikit",
           "yomi": "スディキッ",
           "ja": "少し・少ない",
           "ex": "Saya bisa sedikit bahasa Indonesia.",
-          "exJa": "インドネシア語が少しできる。"
+          "exJa": "インドネシア語が少しできる。",
+          "gen": "adj"
         },
         {
           "w": "uang",
           "yomi": "ウアン",
           "ja": "お金",
           "ex": "Saya tidak punya uang.",
-          "exJa": "お金を持っていない。"
+          "exJa": "お金を持っていない。",
+          "gen": "num"
         },
         {
           "w": "waktu",
           "yomi": "ワクトゥ",
           "ja": "時間・ひま",
           "ex": "Kamu punya waktu?",
-          "exJa": "時間ある？"
+          "exJa": "時間ある？",
+          "gen": "time"
         },
         {
           "w": "di sini",
           "yomi": "ディ シニ",
           "ja": "ここに・ここで",
           "ex": "Ada toilet di sini?",
-          "exJa": "ここにトイレはありますか？"
+          "exJa": "ここにトイレはありますか？",
+          "gen": "road"
         }
       ],
       "grammar": [
@@ -4240,56 +4438,64 @@ window.LESSON_DATA = {
           "yomi": "スナン",
           "ja": "うれしい・楽しい",
           "ex": "Saya senang sekali.",
-          "exJa": "とてもうれしい。"
+          "exJa": "とてもうれしい。",
+          "gen": "adj"
         },
         {
           "w": "sedih",
           "yomi": "スディ",
           "ja": "かなしい",
           "ex": "Kenapa kamu sedih?",
-          "exJa": "どうしてかなしいの？"
+          "exJa": "どうしてかなしいの？",
+          "gen": "adj"
         },
         {
           "w": "capek",
           "yomi": "チャペッ",
           "ja": "つかれた",
           "ex": "Saya capek.",
-          "exJa": "つかれた。"
+          "exJa": "つかれた。",
+          "gen": "adj"
         },
         {
           "w": "lapar",
           "yomi": "ラパル",
           "ja": "おなかがすいた",
           "ex": "Saya lapar.",
-          "exJa": "おなかすいた。"
+          "exJa": "おなかすいた。",
+          "gen": "adj"
         },
         {
           "w": "haus",
           "yomi": "ハウス",
           "ja": "のどがかわいた",
           "ex": "Saya haus.",
-          "exJa": "のどがかわいた。"
+          "exJa": "のどがかわいた。",
+          "gen": "adj"
         },
         {
           "w": "takut",
           "yomi": "タクッ",
           "ja": "こわい",
           "ex": "Saya takut anjing.",
-          "exJa": "イヌがこわい。"
+          "exJa": "イヌがこわい。",
+          "gen": "adj"
         },
         {
           "w": "marah",
           "yomi": "マラ",
           "ja": "怒っている",
           "ex": "Ibu marah.",
-          "exJa": "お母さんが怒っている。"
+          "exJa": "お母さんが怒っている。",
+          "gen": "adj"
         },
         {
           "w": "bosan",
           "yomi": "ボサン",
           "ja": "たいくつ・あきた",
           "ex": "Saya bosan.",
-          "exJa": "たいくつ。"
+          "exJa": "たいくつ。",
+          "gen": "adj"
         }
       ],
       "grammar": [
@@ -4402,56 +4608,64 @@ window.LESSON_DATA = {
           "yomi": "ディ マナ",
           "ja": "どこに・どこで",
           "ex": "Toilet di mana?",
-          "exJa": "トイレはどこ？"
+          "exJa": "トイレはどこ？",
+          "gen": "question"
         },
         {
           "w": "ke mana",
           "yomi": "ク マナ",
           "ja": "どこへ",
           "ex": "Kamu mau ke mana?",
-          "exJa": "どこへ行くの？"
+          "exJa": "どこへ行くの？",
+          "gen": "question"
         },
         {
           "w": "yang mana",
           "yomi": "ヤン マナ",
           "ja": "どれ",
           "ex": "Tas kamu yang mana?",
-          "exJa": "きみのかばんはどれ？"
+          "exJa": "きみのかばんはどれ？",
+          "gen": "question"
         },
         {
           "w": "toilet",
           "yomi": "トイレッ",
           "ja": "トイレ",
           "ex": "Toiletnya di sana.",
-          "exJa": "トイレはあそこです。"
+          "exJa": "トイレはあそこです。",
+          "gen": "place"
         },
         {
           "w": "stasiun",
           "yomi": "スタシウン",
           "ja": "駅",
           "ex": "Stasiun di mana?",
-          "exJa": "駅はどこですか？"
+          "exJa": "駅はどこですか？",
+          "gen": "place"
         },
         {
           "w": "pasar",
           "yomi": "パサル",
           "ja": "市場",
           "ex": "Ibu pergi ke pasar.",
-          "exJa": "お母さんは市場へ行く。"
+          "exJa": "お母さんは市場へ行く。",
+          "gen": "place"
         },
         {
           "w": "toko",
           "yomi": "トコ",
           "ja": "店",
           "ex": "Toko itu murah.",
-          "exJa": "あの店は安い。"
+          "exJa": "あの店は安い。",
+          "gen": "place"
         },
         {
           "w": "di sana",
           "yomi": "ディ サナ",
           "ja": "あそこに・あそこで",
           "ex": "Dia ada di sana.",
-          "exJa": "あの人はあそこにいる。"
+          "exJa": "あの人はあそこにいる。",
+          "gen": "road"
         }
       ],
       "grammar": [
@@ -4567,56 +4781,64 @@ window.LESSON_DATA = {
           "ja": "なぜ・どうして",
           "ex": "Kenapa kamu sedih?",
           "exJa": "どうしてかなしいの？",
-          "note": "会話でよく使う"
+          "note": "会話でよく使う",
+          "gen": "question"
         },
         {
           "w": "mengapa",
           "yomi": "ムンガパ",
           "ja": "なぜ（ややかたい）",
           "ex": "Mengapa dia tidak datang?",
-          "exJa": "なぜ彼は来ないのですか？"
+          "exJa": "なぜ彼は来ないのですか？",
+          "gen": "question"
         },
         {
           "w": "kalau",
           "yomi": "カラウ",
           "ja": "もし～なら",
           "ex": "Kalau hujan, saya di rumah.",
-          "exJa": "雨なら家にいる。"
+          "exJa": "雨なら家にいる。",
+          "gen": "grammar"
         },
         {
           "w": "bagaimana",
           "yomi": "バガイマナ",
           "ja": "どう・どうやって",
           "ex": "Bagaimana sekolahmu?",
-          "exJa": "学校はどう？"
+          "exJa": "学校はどう？",
+          "gen": "question"
         },
         {
           "w": "harga",
           "yomi": "ハルガ",
           "ja": "値段",
           "ex": "Harganya murah.",
-          "exJa": "値段は安い。"
+          "exJa": "値段は安い。",
+          "gen": "num"
         },
         {
           "w": "Berapa harganya?",
           "yomi": "ブラパ ハルガニャ",
           "ja": "いくらですか？",
           "ex": "Ini berapa harganya?",
-          "exJa": "これはいくらですか？"
+          "exJa": "これはいくらですか？",
+          "gen": "question"
         },
         {
           "w": "cara",
           "yomi": "チャラ",
           "ja": "方法・やり方",
           "ex": "Bagaimana caranya?",
-          "exJa": "どうやるの？"
+          "exJa": "どうやるの？",
+          "gen": "things"
         },
         {
           "w": "Bagaimana kalau ～?",
           "yomi": "バガイマナ カラウ",
           "ja": "～はどう？（提案）",
           "ex": "Bagaimana kalau kita makan?",
-          "exJa": "ご飯にするのはどう？"
+          "exJa": "ご飯にするのはどう？",
+          "gen": "question"
         }
       ],
       "grammar": [
@@ -4729,56 +4951,64 @@ window.LESSON_DATA = {
           "yomi": "スダ",
           "ja": "もう・すでに（～した）",
           "ex": "Saya sudah makan.",
-          "exJa": "もう食べた。"
+          "exJa": "もう食べた。",
+          "gen": "grammar"
         },
         {
           "w": "belum",
           "yomi": "ブルム",
           "ja": "まだ（～していない）",
           "ex": "Saya belum makan.",
-          "exJa": "まだ食べていない。"
+          "exJa": "まだ食べていない。",
+          "gen": "grammar"
         },
         {
           "w": "sedang",
           "yomi": "スダン",
           "ja": "～している（最中）",
           "ex": "Dia sedang tidur.",
-          "exJa": "あの人は寝ているところ。"
+          "exJa": "あの人は寝ているところ。",
+          "gen": "grammar"
         },
         {
           "w": "akan",
           "yomi": "アカン",
           "ja": "～するつもり・～だろう",
           "ex": "Saya akan belajar.",
-          "exJa": "勉強するつもり。"
+          "exJa": "勉強するつもり。",
+          "gen": "grammar"
         },
         {
           "w": "masih",
           "yomi": "マシ",
           "ja": "まだ（続いている）",
           "ex": "Dia masih tidur.",
-          "exJa": "あの人はまだ寝ている。"
+          "exJa": "あの人はまだ寝ている。",
+          "gen": "grammar"
         },
         {
           "w": "tadi",
           "yomi": "タディ",
           "ja": "さっき",
           "ex": "Tadi saya makan roti.",
-          "exJa": "さっきパンを食べた。"
+          "exJa": "さっきパンを食べた。",
+          "gen": "time"
         },
         {
           "w": "pernah",
           "yomi": "プルナ",
           "ja": "～したことがある",
           "ex": "Saya pernah ke Bali.",
-          "exJa": "バリに行ったことがある。"
+          "exJa": "バリに行ったことがある。",
+          "gen": "grammar"
         },
         {
           "w": "makan",
           "yomi": "マカン",
           "ja": "食べる",
           "ex": "Ayo makan!",
-          "exJa": "食べよう！"
+          "exJa": "食べよう！",
+          "gen": "verb"
         }
       ],
       "grammar": [
@@ -4892,56 +5122,64 @@ window.LESSON_DATA = {
           "yomi": "ディ ダラム",
           "ja": "～の中に",
           "ex": "Buku ada di dalam tas.",
-          "exJa": "本はかばんの中にある。"
+          "exJa": "本はかばんの中にある。",
+          "gen": "road"
         },
         {
           "w": "di luar",
           "yomi": "ディ ルアル",
           "ja": "～の外に",
           "ex": "Dia di luar.",
-          "exJa": "あの人は外にいる。"
+          "exJa": "あの人は外にいる。",
+          "gen": "road"
         },
         {
           "w": "di atas",
           "yomi": "ディ アタス",
           "ja": "～の上に",
           "ex": "Kucing di atas meja.",
-          "exJa": "ネコが机の上にいる。"
+          "exJa": "ネコが机の上にいる。",
+          "gen": "road"
         },
         {
           "w": "di bawah",
           "yomi": "ディ バワ",
           "ja": "～の下に",
           "ex": "Tas di bawah kursi.",
-          "exJa": "かばんはいすの下にある。"
+          "exJa": "かばんはいすの下にある。",
+          "gen": "road"
         },
         {
           "w": "di depan",
           "yomi": "ディ ドゥパン",
           "ja": "～の前に",
           "ex": "Saya di depan stasiun.",
-          "exJa": "駅の前にいるよ。"
+          "exJa": "駅の前にいるよ。",
+          "gen": "road"
         },
         {
           "w": "di belakang",
           "yomi": "ディ ブラカン",
           "ja": "～のうしろに",
           "ex": "Toko itu di belakang sekolah.",
-          "exJa": "その店は学校のうしろにある。"
+          "exJa": "その店は学校のうしろにある。",
+          "gen": "road"
         },
         {
           "w": "di samping",
           "yomi": "ディ サンピン",
           "ja": "～のとなりに・横に",
           "ex": "Duduk di samping saya.",
-          "exJa": "わたしのとなりに座って。"
+          "exJa": "わたしのとなりに座って。",
+          "gen": "road"
         },
         {
           "w": "di antara",
           "yomi": "ディ アンタラ",
           "ja": "～の間に",
           "ex": "Di antara meja dan pintu.",
-          "exJa": "机とドアの間に。"
+          "exJa": "机とドアの間に。",
+          "gen": "road"
         }
       ],
       "grammar": [
@@ -5056,56 +5294,64 @@ window.LESSON_DATA = {
           "yomi": "キリ",
           "ja": "左",
           "ex": "Belok kiri.",
-          "exJa": "左に曲がって。"
+          "exJa": "左に曲がって。",
+          "gen": "road"
         },
         {
           "w": "kanan",
           "yomi": "カナン",
           "ja": "右",
           "ex": "Belok kanan.",
-          "exJa": "右に曲がって。"
+          "exJa": "右に曲がって。",
+          "gen": "road"
         },
         {
           "w": "lurus",
           "yomi": "ルルス",
           "ja": "まっすぐ",
           "ex": "Jalan lurus saja.",
-          "exJa": "まっすぐ行ってね。"
+          "exJa": "まっすぐ行ってね。",
+          "gen": "road"
         },
         {
           "w": "dekat",
           "yomi": "ドゥカッ",
           "ja": "近い",
           "ex": "Stasiun dekat dari sini.",
-          "exJa": "駅はここから近い。"
+          "exJa": "駅はここから近い。",
+          "gen": "adj"
         },
         {
           "w": "jauh",
           "yomi": "ジャウ",
           "ja": "遠い",
           "ex": "Apakah jauh?",
-          "exJa": "遠いですか？"
+          "exJa": "遠いですか？",
+          "gen": "adj"
         },
         {
           "w": "belok",
           "yomi": "ベロッ",
           "ja": "曲がる",
           "ex": "Belok kiri di sana.",
-          "exJa": "あそこで左に曲がって。"
+          "exJa": "あそこで左に曲がって。",
+          "gen": "verb"
         },
         {
           "w": "sebelah",
           "yomi": "スブラ",
           "ja": "～側・となり",
           "ex": "Di sebelah kanan.",
-          "exJa": "右側に。"
+          "exJa": "右側に。",
+          "gen": "road"
         },
         {
           "w": "sampai",
           "yomi": "サンパイ",
           "ja": "～まで・着く",
           "ex": "Sampai di stasiun.",
-          "exJa": "駅に着く。"
+          "exJa": "駅に着く。",
+          "gen": "road"
         }
       ],
       "grammar": [
@@ -5231,56 +5477,64 @@ window.LESSON_DATA = {
           "yomi": "ミヌム",
           "ja": "飲む",
           "ex": "Saya minum teh.",
-          "exJa": "お茶を飲む。"
+          "exJa": "お茶を飲む。",
+          "gen": "verb"
         },
         {
           "w": "tidur",
           "yomi": "ティドゥル",
           "ja": "寝る",
           "ex": "Saya tidur jam sepuluh.",
-          "exJa": "10時に寝る。"
+          "exJa": "10時に寝る。",
+          "gen": "verb"
         },
         {
           "w": "pergi",
           "yomi": "プルギ",
           "ja": "行く・出かける",
           "ex": "Saya pergi ke sekolah.",
-          "exJa": "学校へ行く。"
+          "exJa": "学校へ行く。",
+          "gen": "verb"
         },
         {
           "w": "datang",
           "yomi": "ダタン",
           "ja": "来る",
           "ex": "Dia datang besok.",
-          "exJa": "あの人は明日来る。"
+          "exJa": "あの人は明日来る。",
+          "gen": "verb"
         },
         {
           "w": "pulang",
           "yomi": "プラン",
           "ja": "帰る",
           "ex": "Saya pulang jam empat.",
-          "exJa": "4時に帰る。"
+          "exJa": "4時に帰る。",
+          "gen": "verb"
         },
         {
           "w": "mandi",
           "yomi": "マンディ",
           "ja": "水浴びする・お風呂に入る",
           "ex": "Saya mandi pagi.",
-          "exJa": "朝、シャワーをあびる。"
+          "exJa": "朝、シャワーをあびる。",
+          "gen": "verb"
         },
         {
           "w": "bangun",
           "yomi": "バングン",
           "ja": "起きる",
           "ex": "Saya bangun jam enam.",
-          "exJa": "6時に起きる。"
+          "exJa": "6時に起きる。",
+          "gen": "verb"
         },
         {
           "w": "berangkat",
           "yomi": "ブランカッ",
           "ja": "出発する・家を出る",
           "ex": "Saya berangkat jam tujuh.",
-          "exJa": "7時に家を出る。"
+          "exJa": "7時に家を出る。",
+          "gen": "verb"
         }
       ],
       "grammar": [
@@ -5396,42 +5650,48 @@ window.LESSON_DATA = {
           "yomi": "ブルマイン",
           "ja": "遊ぶ・（楽器を）弾く",
           "ex": "Adik bermain di luar.",
-          "exJa": "弟（妹）は外で遊んでいる。"
+          "exJa": "弟（妹）は外で遊んでいる。",
+          "gen": "verb"
         },
         {
           "w": "berenang",
           "yomi": "ブルナン",
           "ja": "泳ぐ",
           "ex": "Saya suka berenang.",
-          "exJa": "泳ぐのが好き。"
+          "exJa": "泳ぐのが好き。",
+          "gen": "verb"
         },
         {
           "w": "berjalan",
           "yomi": "ブルジャラン",
           "ja": "歩く",
           "ex": "Kami berjalan ke sekolah.",
-          "exJa": "わたしたちは歩いて学校へ行く。"
+          "exJa": "わたしたちは歩いて学校へ行く。",
+          "gen": "verb"
         },
         {
           "w": "berbicara",
           "yomi": "ブルビチャラ",
           "ja": "話す",
           "ex": "Dia berbicara bahasa Jepang.",
-          "exJa": "あの人は日本語を話す。"
+          "exJa": "あの人は日本語を話す。",
+          "gen": "verb"
         },
         {
           "w": "bertanya",
           "yomi": "ブルタニャ",
           "ja": "質問する・たずねる",
           "ex": "Boleh saya bertanya?",
-          "exJa": "質問してもいいですか？"
+          "exJa": "質問してもいいですか？",
+          "gen": "verb"
         },
         {
           "w": "berdiri",
           "yomi": "ブルディリ",
           "ja": "立つ",
           "ex": "Silakan berdiri.",
-          "exJa": "立ってください。"
+          "exJa": "立ってください。",
+          "gen": "verb"
         },
         {
           "w": "belajar",
@@ -5439,7 +5699,8 @@ window.LESSON_DATA = {
           "ja": "勉強する・学ぶ",
           "ex": "Saya belajar bahasa Indonesia.",
           "exJa": "インドネシア語を勉強している。",
-          "note": "ber- が bel- に変わった形"
+          "note": "ber- が bel- に変わった形",
+          "gen": "verb"
         },
         {
           "w": "bekerja",
@@ -5447,7 +5708,8 @@ window.LESSON_DATA = {
           "ja": "働く",
           "ex": "Ayah bekerja di Tokyo.",
           "exJa": "父は東京で働いている。",
-          "note": "ber- が be- に変わった形"
+          "note": "ber- が be- に変わった形",
+          "gen": "verb"
         }
       ],
       "grammar": [
@@ -5563,7 +5825,8 @@ window.LESSON_DATA = {
           "ja": "読む",
           "ex": "Saya membaca buku.",
           "exJa": "本を読む。",
-          "note": "もとは baca"
+          "note": "もとは baca",
+          "gen": "verb"
         },
         {
           "w": "menulis",
@@ -5571,7 +5834,8 @@ window.LESSON_DATA = {
           "ja": "書く",
           "ex": "Saya menulis surat.",
           "exJa": "手紙を書く。",
-          "note": "もとは tulis"
+          "note": "もとは tulis",
+          "gen": "verb"
         },
         {
           "w": "mendengar",
@@ -5579,7 +5843,8 @@ window.LESSON_DATA = {
           "ja": "聞く・聞こえる",
           "ex": "Saya mendengar suara.",
           "exJa": "音が聞こえる。",
-          "note": "もとは dengar"
+          "note": "もとは dengar",
+          "gen": "verb"
         },
         {
           "w": "melihat",
@@ -5587,7 +5852,8 @@ window.LESSON_DATA = {
           "ja": "見る",
           "ex": "Saya melihat bulan.",
           "exJa": "月を見る。",
-          "note": "もとは lihat"
+          "note": "もとは lihat",
+          "gen": "verb"
         },
         {
           "w": "membeli",
@@ -5595,7 +5861,8 @@ window.LESSON_DATA = {
           "ja": "買う",
           "ex": "Saya membeli roti.",
           "exJa": "パンを買う。",
-          "note": "もとは beli"
+          "note": "もとは beli",
+          "gen": "verb"
         },
         {
           "w": "memasak",
@@ -5603,7 +5870,8 @@ window.LESSON_DATA = {
           "ja": "料理する",
           "ex": "Ibu memasak nasi goreng.",
           "exJa": "母がナシゴレンを作る。",
-          "note": "もとは masak"
+          "note": "もとは masak",
+          "gen": "verb"
         },
         {
           "w": "menonton",
@@ -5611,7 +5879,8 @@ window.LESSON_DATA = {
           "ja": "（映画・テレビを）見る",
           "ex": "Saya menonton film.",
           "exJa": "映画を見る。",
-          "note": "もとは tonton"
+          "note": "もとは tonton",
+          "gen": "verb"
         },
         {
           "w": "mencari",
@@ -5619,7 +5888,8 @@ window.LESSON_DATA = {
           "ja": "さがす",
           "ex": "Saya mencari kucing saya.",
           "exJa": "うちのネコをさがしている。",
-          "note": "もとは cari"
+          "note": "もとは cari",
+          "gen": "verb"
         }
       ],
       "grammar": [
@@ -5732,56 +6002,64 @@ window.LESSON_DATA = {
           "yomi": "マウ",
           "ja": "～したい・ほしい",
           "ex": "Saya mau minum.",
-          "exJa": "飲みたい。"
+          "exJa": "飲みたい。",
+          "gen": "grammar"
         },
         {
           "w": "ingin",
           "yomi": "インギン",
           "ja": "～したい（ややかたい）",
           "ex": "Saya ingin ke Indonesia.",
-          "exJa": "インドネシアに行きたい。"
+          "exJa": "インドネシアに行きたい。",
+          "gen": "grammar"
         },
         {
           "w": "coba",
           "yomi": "チョバ",
           "ja": "ためす・～してみる",
           "ex": "Coba lagi!",
-          "exJa": "もう一回やってみて！"
+          "exJa": "もう一回やってみて！",
+          "gen": "verb"
         },
         {
           "w": "boleh",
           "yomi": "ボレ",
           "ja": "～してもいい",
           "ex": "Boleh saya masuk?",
-          "exJa": "入ってもいいですか？"
+          "exJa": "入ってもいいですか？",
+          "gen": "grammar"
         },
         {
           "w": "jangan",
           "yomi": "ジャンガン",
           "ja": "～しないで",
           "ex": "Jangan lupa!",
-          "exJa": "忘れないで！"
+          "exJa": "忘れないで！",
+          "gen": "grammar"
         },
         {
           "w": "ayo",
           "yomi": "アヨ",
           "ja": "さあ・～しよう",
           "ex": "Ayo belajar!",
-          "exJa": "勉強しよう！"
+          "exJa": "勉強しよう！",
+          "gen": "greet"
         },
         {
           "w": "masuk",
           "yomi": "マスッ",
           "ja": "入る",
           "ex": "Silakan masuk.",
-          "exJa": "どうぞお入りください。"
+          "exJa": "どうぞお入りください。",
+          "gen": "verb"
         },
         {
           "w": "keluar",
           "yomi": "クルアル",
           "ja": "出る",
           "ex": "Saya keluar sebentar.",
-          "exJa": "ちょっと出かけてくる。"
+          "exJa": "ちょっと出かけてくる。",
+          "gen": "verb"
         }
       ],
       "grammar": [
@@ -5895,56 +6173,64 @@ window.LESSON_DATA = {
           "yomi": "ビサ",
           "ja": "できる",
           "ex": "Saya bisa berenang.",
-          "exJa": "泳げる。"
+          "exJa": "泳げる。",
+          "gen": "verb"
         },
         {
           "w": "dapat",
           "yomi": "ダパッ",
           "ja": "できる（かたい）・もらう",
           "ex": "Saya dapat hadiah.",
-          "exJa": "プレゼントをもらった。"
+          "exJa": "プレゼントをもらった。",
+          "gen": "verb"
         },
         {
           "w": "tahu",
           "yomi": "タウ",
           "ja": "知っている",
           "ex": "Saya tidak tahu.",
-          "exJa": "知らない。"
+          "exJa": "知らない。",
+          "gen": "verb"
         },
         {
           "w": "mengerti",
           "yomi": "ムングルティ",
           "ja": "わかる・理解する",
           "ex": "Saya tidak mengerti.",
-          "exJa": "わかりません。"
+          "exJa": "わかりません。",
+          "gen": "verb"
         },
         {
           "w": "lupa",
           "yomi": "ルパ",
           "ja": "忘れる",
           "ex": "Saya lupa namanya.",
-          "exJa": "名前を忘れちゃった。"
+          "exJa": "名前を忘れちゃった。",
+          "gen": "verb"
         },
         {
           "w": "ingat",
           "yomi": "インガッ",
           "ja": "覚えている・思い出す",
           "ex": "Kamu ingat saya?",
-          "exJa": "わたしのこと覚えてる？"
+          "exJa": "わたしのこと覚えてる？",
+          "gen": "verb"
         },
         {
           "w": "pandai",
           "yomi": "パンダイ",
           "ja": "上手・かしこい",
           "ex": "Dia pandai menggambar.",
-          "exJa": "あの子は絵が上手。"
+          "exJa": "あの子は絵が上手。",
+          "gen": "adj"
         },
         {
           "w": "lancar",
           "yomi": "ランチャル",
           "ja": "ぺらぺら・すらすら",
           "ex": "Bahasa Indonesianya lancar.",
-          "exJa": "インドネシア語がぺらぺら。"
+          "exJa": "インドネシア語がぺらぺら。",
+          "gen": "adj"
         }
       ],
       "grammar": [
@@ -6059,28 +6345,32 @@ window.LESSON_DATA = {
           "yomi": "ハルス",
           "ja": "～しなければならない",
           "ex": "Saya harus belajar.",
-          "exJa": "勉強しなきゃ。"
+          "exJa": "勉強しなきゃ。",
+          "gen": "grammar"
         },
         {
           "w": "perlu",
           "yomi": "プルル",
           "ja": "～する必要がある",
           "ex": "Kamu perlu istirahat.",
-          "exJa": "休んだほうがいいよ（休む必要がある）。"
+          "exJa": "休んだほうがいいよ（休む必要がある）。",
+          "gen": "grammar"
         },
         {
           "w": "tidak usah",
           "yomi": "ティダッ ウサ",
           "ja": "～しなくていい",
           "ex": "Tidak usah khawatir.",
-          "exJa": "心配しなくていいよ。"
+          "exJa": "心配しなくていいよ。",
+          "gen": "grammar"
         },
         {
           "w": "sebaiknya",
           "yomi": "スバイクニャ",
           "ja": "～したほうがいい",
           "ex": "Sebaiknya kamu tidur.",
-          "exJa": "寝たほうがいいよ。"
+          "exJa": "寝たほうがいいよ。",
+          "gen": "grammar"
         },
         {
           "w": "PR",
@@ -6088,28 +6378,32 @@ window.LESSON_DATA = {
           "ja": "宿題",
           "ex": "PR saya banyak.",
           "exJa": "宿題が多い。",
-          "note": "pekerjaan rumah の略"
+          "note": "pekerjaan rumah の略",
+          "gen": "school"
         },
         {
           "w": "ujian",
           "yomi": "ウジアン",
           "ja": "試験・テスト",
           "ex": "Besok ada ujian.",
-          "exJa": "明日はテストがある。"
+          "exJa": "明日はテストがある。",
+          "gen": "school"
         },
         {
           "w": "cepat",
           "yomi": "チュパッ",
           "ja": "速い・早く",
           "ex": "Ayo cepat!",
-          "exJa": "早く！"
+          "exJa": "早く！",
+          "gen": "adj"
         },
         {
           "w": "pelan-pelan",
           "yomi": "プラン プラン",
           "ja": "ゆっくり",
           "ex": "Bicara pelan-pelan, ya.",
-          "exJa": "ゆっくり話してね。"
+          "exJa": "ゆっくり話してね。",
+          "gen": "adj"
         }
       ],
       "grammar": [
@@ -6222,56 +6516,64 @@ window.LESSON_DATA = {
           "yomi": "スティアップ ハリ",
           "ja": "毎日",
           "ex": "Saya belajar setiap hari.",
-          "exJa": "毎日勉強している。"
+          "exJa": "毎日勉強している。",
+          "gen": "time"
         },
         {
           "w": "biasanya",
           "yomi": "ビアサニャ",
           "ja": "ふだん・たいてい",
           "ex": "Biasanya saya tidur jam sebelas.",
-          "exJa": "ふだんは11時に寝る。"
+          "exJa": "ふだんは11時に寝る。",
+          "gen": "time"
         },
         {
           "w": "kadang-kadang",
           "yomi": "カダン カダン",
           "ja": "ときどき",
           "ex": "Kadang-kadang saya masak.",
-          "exJa": "ときどき料理する。"
+          "exJa": "ときどき料理する。",
+          "gen": "time"
         },
         {
           "w": "selalu",
           "yomi": "スラル",
           "ja": "いつも",
           "ex": "Dia selalu senang.",
-          "exJa": "あの子はいつも楽しそう。"
+          "exJa": "あの子はいつも楽しそう。",
+          "gen": "time"
         },
         {
           "w": "sarapan",
           "yomi": "サラパン",
           "ja": "朝ごはん（を食べる）",
           "ex": "Saya sarapan roti.",
-          "exJa": "朝ごはんにパンを食べる。"
+          "exJa": "朝ごはんにパンを食べる。",
+          "gen": "food"
         },
         {
           "w": "makan siang",
           "yomi": "マカン シアン",
           "ja": "昼ごはん",
           "ex": "Makan siang di sekolah.",
-          "exJa": "昼ごはんは学校で。"
+          "exJa": "昼ごはんは学校で。",
+          "gen": "food"
         },
         {
           "w": "makan malam",
           "yomi": "マカン マラム",
           "ja": "夜ごはん",
           "ex": "Makan malam jam tujuh.",
-          "exJa": "夜ごはんは7時。"
+          "exJa": "夜ごはんは7時。",
+          "gen": "food"
         },
         {
           "w": "lalu",
           "yomi": "ラル",
           "ja": "それから",
           "ex": "Saya mandi, lalu tidur.",
-          "exJa": "お風呂に入って、それから寝る。"
+          "exJa": "お風呂に入って、それから寝る。",
+          "gen": "grammar"
         }
       ],
       "grammar": [
@@ -6386,56 +6688,64 @@ window.LESSON_DATA = {
           "yomi": "スンディリ",
           "ja": "ひとりで・自分で",
           "ex": "Saya pergi sendiri.",
-          "exJa": "ひとりで行った。"
+          "exJa": "ひとりで行った。",
+          "gen": "grammar"
         },
         {
           "w": "minggu lalu",
           "yomi": "ミング ラル",
           "ja": "先週",
           "ex": "Minggu lalu saya sakit.",
-          "exJa": "先週は具合が悪かった。"
+          "exJa": "先週は具合が悪かった。",
+          "gen": "time"
         },
         {
           "w": "dengan",
           "yomi": "ドゥンガン",
           "ja": "～と（いっしょに）・～で",
           "ex": "Saya pergi dengan teman.",
-          "exJa": "友だちと行った。"
+          "exJa": "友だちと行った。",
+          "gen": "grammar"
         },
         {
           "w": "jalan-jalan",
           "yomi": "ジャラン ジャラン",
           "ja": "散歩する・遊びに出かける",
           "ex": "Ayo jalan-jalan!",
-          "exJa": "お出かけしよう！"
+          "exJa": "お出かけしよう！",
+          "gen": "verb"
         },
         {
           "w": "bersama",
           "yomi": "ブルサマ",
           "ja": "いっしょに",
           "ex": "Saya pergi bersama teman.",
-          "exJa": "友だちといっしょに行った。"
+          "exJa": "友だちといっしょに行った。",
+          "gen": "grammar"
         },
         {
           "w": "taman",
           "yomi": "タマン",
           "ja": "公園",
           "ex": "Taman itu besar.",
-          "exJa": "あの公園は大きい。"
+          "exJa": "あの公園は大きい。",
+          "gen": "place"
         },
         {
           "w": "seru",
           "yomi": "スル",
           "ja": "もりあがる・楽しい",
           "ex": "Seru sekali!",
-          "exJa": "すっごく楽しかった！"
+          "exJa": "すっごく楽しかった！",
+          "gen": "adj"
         },
         {
           "w": "menyenangkan",
           "yomi": "ムニュナンカン",
           "ja": "楽しい（ことがら）",
           "ex": "Liburannya menyenangkan.",
-          "exJa": "休みは楽しかった。"
+          "exJa": "休みは楽しかった。",
+          "gen": "adj"
         }
       ],
       "grammar": [
@@ -6560,56 +6870,64 @@ window.LESSON_DATA = {
           "yomi": "ホビ",
           "ja": "趣味",
           "ex": "Hobi saya membaca.",
-          "exJa": "わたしの趣味は読書です。"
+          "exJa": "わたしの趣味は読書です。",
+          "gen": "hobby"
         },
         {
           "w": "menggambar",
           "yomi": "ムンガンバル",
           "ja": "絵をかく",
           "ex": "Saya suka menggambar.",
-          "exJa": "絵をかくのが好き。"
+          "exJa": "絵をかくのが好き。",
+          "gen": "verb"
         },
         {
           "w": "mendengarkan musik",
           "yomi": "ムンドゥンガルカン ムシッ",
           "ja": "音楽を聴く",
           "ex": "Hobi saya mendengarkan musik.",
-          "exJa": "趣味は音楽を聴くこと。"
+          "exJa": "趣味は音楽を聴くこと。",
+          "gen": "hobby"
         },
         {
           "w": "cita-cita",
           "yomi": "チタ チタ",
           "ja": "将来の夢",
           "ex": "Cita-cita saya menjadi dokter.",
-          "exJa": "わたしの夢は医者になること。"
+          "exJa": "わたしの夢は医者になること。",
+          "gen": "hobby"
         },
         {
           "w": "menjadi",
           "yomi": "ムンジャディ",
           "ja": "～になる",
           "ex": "Saya mau menjadi guru.",
-          "exJa": "先生になりたい。"
+          "exJa": "先生になりたい。",
+          "gen": "verb"
         },
         {
           "w": "anime",
           "yomi": "アニメ",
           "ja": "アニメ",
           "ex": "Saya suka anime Jepang.",
-          "exJa": "日本のアニメが好き。"
+          "exJa": "日本のアニメが好き。",
+          "gen": "hobby"
         },
         {
           "w": "kelas dua SMP",
           "yomi": "クラス ドゥア エスエムペー",
           "ja": "中学2年生",
           "ex": "Saya kelas dua SMP.",
-          "exJa": "わたしは中学2年生です。"
+          "exJa": "わたしは中学2年生です。",
+          "gen": "school"
         },
         {
           "w": "penulis",
           "yomi": "プヌリス",
           "ja": "作家",
           "ex": "Saya ingin menjadi penulis.",
-          "exJa": "作家になりたい。"
+          "exJa": "作家になりたい。",
+          "gen": "people"
         }
       ],
       "grammar": [
@@ -6724,56 +7042,64 @@ window.LESSON_DATA = {
           "yomi": "リブ",
           "ja": "千",
           "ex": "Lima ribu rupiah.",
-          "exJa": "5000ルピア。"
+          "exJa": "5000ルピア。",
+          "gen": "num"
         },
         {
           "w": "rupiah",
           "yomi": "ルピア",
           "ja": "ルピア（お金の単位）",
           "ex": "Harganya sepuluh ribu rupiah.",
-          "exJa": "値段は1万ルピア。"
+          "exJa": "値段は1万ルピア。",
+          "gen": "num"
         },
         {
           "w": "bayar",
           "yomi": "バヤル",
           "ja": "払う",
           "ex": "Saya mau bayar.",
-          "exJa": "お会計したいです。"
+          "exJa": "お会計したいです。",
+          "gen": "verb"
         },
         {
           "w": "kembalian",
           "yomi": "クンバリアン",
           "ja": "おつり",
           "ex": "Ini kembaliannya.",
-          "exJa": "こちらおつりです。"
+          "exJa": "こちらおつりです。",
+          "gen": "num"
         },
         {
           "w": "diskon",
           "yomi": "ディスコン",
           "ja": "割引",
           "ex": "Ada diskon?",
-          "exJa": "割引はありますか？"
+          "exJa": "割引はありますか？",
+          "gen": "num"
         },
         {
           "w": "ukuran",
           "yomi": "ウクラン",
           "ja": "サイズ",
           "ex": "Ada ukuran besar?",
-          "exJa": "大きいサイズはありますか？"
+          "exJa": "大きいサイズはありますか？",
+          "gen": "things"
         },
         {
           "w": "yang ini",
           "yomi": "ヤン イニ",
           "ja": "これ（のほう）",
           "ex": "Saya mau yang ini.",
-          "exJa": "これをください。"
+          "exJa": "これをください。",
+          "gen": "grammar"
         },
         {
           "w": "Ini saja.",
           "yomi": "イニ サジャ",
           "ja": "これだけです。",
           "ex": "Ini saja, terima kasih.",
-          "exJa": "これだけです、ありがとう。"
+          "exJa": "これだけです、ありがとう。",
+          "gen": "greet"
         }
       ],
       "grammar": [
@@ -6886,56 +7212,64 @@ window.LESSON_DATA = {
           "yomi": "プサン",
           "ja": "注文する",
           "ex": "Saya mau pesan.",
-          "exJa": "注文したいです。"
+          "exJa": "注文したいです。",
+          "gen": "verb"
         },
         {
           "w": "menu",
           "yomi": "メヌ",
           "ja": "メニュー",
           "ex": "Minta menunya.",
-          "exJa": "メニューをください。"
+          "exJa": "メニューをください。",
+          "gen": "food"
         },
         {
           "w": "minta",
           "yomi": "ミンタ",
           "ja": "～をください・たのむ",
           "ex": "Minta air putih.",
-          "exJa": "お水をください。"
+          "exJa": "お水をください。",
+          "gen": "greet"
         },
         {
           "w": "pedas",
           "yomi": "プダス",
           "ja": "からい",
           "ex": "Ini pedas sekali!",
-          "exJa": "これ、すごくからい！"
+          "exJa": "これ、すごくからい！",
+          "gen": "food"
         },
         {
           "w": "manis",
           "yomi": "マニス",
           "ja": "あまい",
           "ex": "Tehnya manis.",
-          "exJa": "お茶があまい。"
+          "exJa": "お茶があまい。",
+          "gen": "food"
         },
         {
           "w": "asin",
           "yomi": "アシン",
           "ja": "しょっぱい",
           "ex": "Supnya asin.",
-          "exJa": "スープがしょっぱい。"
+          "exJa": "スープがしょっぱい。",
+          "gen": "food"
         },
         {
           "w": "bungkus",
           "yomi": "ブンクス",
           "ja": "持ち帰り（つつむ）",
           "ex": "Dibungkus, ya.",
-          "exJa": "持ち帰りでお願いします。"
+          "exJa": "持ち帰りでお願いします。",
+          "gen": "food"
         },
         {
           "w": "piring",
           "yomi": "ピリン",
           "ja": "皿（～皿）",
           "ex": "Nasi goreng dua piring.",
-          "exJa": "ナシゴレン2皿。"
+          "exJa": "ナシゴレン2皿。",
+          "gen": "things"
         }
       ],
       "grammar": [
@@ -7049,56 +7383,64 @@ window.LESSON_DATA = {
           "yomi": "ナイッ",
           "ja": "乗る・上がる",
           "ex": "Saya naik kereta.",
-          "exJa": "電車に乗る。"
+          "exJa": "電車に乗る。",
+          "gen": "verb"
         },
         {
           "w": "turun",
           "yomi": "トゥルン",
           "ja": "降りる・下がる",
           "ex": "Turun di sini.",
-          "exJa": "ここで降ります。"
+          "exJa": "ここで降ります。",
+          "gen": "verb"
         },
         {
           "w": "bus",
           "yomi": "ブス",
           "ja": "バス",
           "ex": "Saya naik bus ke sekolah.",
-          "exJa": "バスで学校へ行く。"
+          "exJa": "バスで学校へ行く。",
+          "gen": "road"
         },
         {
           "w": "kereta",
           "yomi": "クレタ",
           "ja": "電車",
           "ex": "Keretanya cepat.",
-          "exJa": "電車は速い。"
+          "exJa": "電車は速い。",
+          "gen": "road"
         },
         {
           "w": "mobil",
           "yomi": "モビル",
           "ja": "車",
           "ex": "Ayah punya mobil.",
-          "exJa": "父は車を持っている。"
+          "exJa": "父は車を持っている。",
+          "gen": "road"
         },
         {
           "w": "sepeda",
           "yomi": "スペダ",
           "ja": "自転車",
           "ex": "Saya naik sepeda.",
-          "exJa": "自転車に乗る。"
+          "exJa": "自転車に乗る。",
+          "gen": "road"
         },
         {
           "w": "pesawat",
           "yomi": "プサワッ",
           "ja": "飛行機",
           "ex": "Naik pesawat ke Bali.",
-          "exJa": "飛行機でバリへ。"
+          "exJa": "飛行機でバリへ。",
+          "gen": "road"
         },
         {
           "w": "jalan kaki",
           "yomi": "ジャラン カキ",
           "ja": "歩いて",
           "ex": "Saya jalan kaki ke sekolah.",
-          "exJa": "歩いて学校へ行く。"
+          "exJa": "歩いて学校へ行く。",
+          "gen": "road"
         }
       ],
       "grammar": [
@@ -7215,56 +7557,64 @@ window.LESSON_DATA = {
           "yomi": "オラガ",
           "ja": "スポーツ・運動",
           "ex": "Kamu suka olahraga?",
-          "exJa": "スポーツは好き？"
+          "exJa": "スポーツは好き？",
+          "gen": "hobby"
         },
         {
           "w": "sepak bola",
           "yomi": "セパッ ボラ",
           "ja": "サッカー",
           "ex": "Adik saya main sepak bola.",
-          "exJa": "弟はサッカーをする。"
+          "exJa": "弟はサッカーをする。",
+          "gen": "hobby"
         },
         {
           "w": "bulu tangkis",
           "yomi": "ブル タンキス",
           "ja": "バドミントン",
           "ex": "Bulu tangkis populer di Indonesia.",
-          "exJa": "インドネシアではバドミントンが人気。"
+          "exJa": "インドネシアではバドミントンが人気。",
+          "gen": "hobby"
         },
         {
           "w": "lagu",
           "yomi": "ラグ",
           "ja": "歌・曲",
           "ex": "Lagu ini bagus.",
-          "exJa": "この曲、いいね。"
+          "exJa": "この曲、いいね。",
+          "gen": "hobby"
         },
         {
           "w": "penyanyi",
           "yomi": "プニャニ",
           "ja": "歌手",
           "ex": "Penyanyi favorit saya ～.",
-          "exJa": "好きな歌手は～です。"
+          "exJa": "好きな歌手は～です。",
+          "gen": "people"
         },
         {
           "w": "film",
           "yomi": "フィルム",
           "ja": "映画",
           "ex": "Saya suka film animasi.",
-          "exJa": "アニメ映画が好き。"
+          "exJa": "アニメ映画が好き。",
+          "gen": "hobby"
         },
         {
           "w": "game",
           "yomi": "ゲム",
           "ja": "ゲーム",
           "ex": "Kita main game, yuk!",
-          "exJa": "ゲームしようよ！"
+          "exJa": "ゲームしようよ！",
+          "gen": "hobby"
         },
         {
           "w": "sering",
           "yomi": "スリン",
           "ja": "よく・しばしば",
           "ex": "Saya sering ke perpustakaan.",
-          "exJa": "図書室によく行く。"
+          "exJa": "図書室によく行く。",
+          "gen": "grammar"
         }
       ],
       "grammar": [
@@ -7379,56 +7729,64 @@ window.LESSON_DATA = {
           "yomi": "ンガッ",
           "ja": "～ない（くだけた tidak）",
           "ex": "Aku nggak tahu.",
-          "exJa": "知らなーい。"
+          "exJa": "知らなーい。",
+          "gen": "casual"
         },
         {
           "w": "udah",
           "yomi": "ウダ",
           "ja": "もう（くだけた sudah）",
           "ex": "Udah makan?",
-          "exJa": "もうご飯食べた？"
+          "exJa": "もうご飯食べた？",
+          "gen": "casual"
         },
         {
           "w": "gimana",
           "yomi": "ギマナ",
           "ja": "どう（くだけた bagaimana）",
           "ex": "Gimana kabarnya?",
-          "exJa": "元気？"
+          "exJa": "元気？",
+          "gen": "casual"
         },
         {
           "w": "banget",
           "yomi": "バングッ",
           "ja": "めっちゃ",
           "ex": "Lucu banget!",
-          "exJa": "めっちゃかわいい！"
+          "exJa": "めっちゃかわいい！",
+          "gen": "casual"
         },
         {
           "w": "lagi apa",
           "yomi": "ラギ アパ",
           "ja": "何してる？",
           "ex": "Lagi apa?",
-          "exJa": "いま何してる？"
+          "exJa": "いま何してる？",
+          "gen": "casual"
         },
         {
           "w": "yuk",
           "yomi": "ユッ",
           "ja": "～しようよ（くだけた ayo）",
           "ex": "Makan, yuk!",
-          "exJa": "ご飯行こうよ！"
+          "exJa": "ご飯行こうよ！",
+          "gen": "casual"
         },
         {
           "w": "wkwk",
           "yomi": "ワクワク",
           "ja": "（笑）・ｗ",
           "ex": "Wkwk lucu.",
-          "exJa": "ｗｗ　おもしろい。"
+          "exJa": "ｗｗ　おもしろい。",
+          "gen": "casual"
         },
         {
           "w": "makasih",
           "yomi": "マカシ",
           "ja": "ありがと（くだけた）",
           "ex": "Makasih, ya!",
-          "exJa": "ありがとね！"
+          "exJa": "ありがとね！",
+          "gen": "casual"
         }
       ],
       "grammar": [
@@ -7540,56 +7898,64 @@ window.LESSON_DATA = {
           "yomi": "リブラン",
           "ja": "休み・バカンス",
           "ex": "Liburan ke mana?",
-          "exJa": "休みはどこへ行くの？"
+          "exJa": "休みはどこへ行くの？",
+          "gen": "time"
         },
         {
           "w": "hotel",
           "yomi": "ホテル",
           "ja": "ホテル",
           "ex": "Hotelnya dekat pantai.",
-          "exJa": "ホテルは海の近く。"
+          "exJa": "ホテルは海の近く。",
+          "gen": "place"
         },
         {
           "w": "pantai",
           "yomi": "パンタイ",
           "ja": "海岸・ビーチ",
           "ex": "Pantai di Bali indah.",
-          "exJa": "バリの海はきれい。"
+          "exJa": "バリの海はきれい。",
+          "gen": "nature"
         },
         {
           "w": "oleh-oleh",
           "yomi": "オレ オレ",
           "ja": "おみやげ",
           "ex": "Ini oleh-oleh dari Jepang.",
-          "exJa": "これ、日本のおみやげ。"
+          "exJa": "これ、日本のおみやげ。",
+          "gen": "things"
         },
         {
           "w": "foto",
           "yomi": "フォト",
           "ja": "写真",
           "ex": "Boleh saya foto?",
-          "exJa": "写真をとってもいいですか？"
+          "exJa": "写真をとってもいいですか？",
+          "gen": "things"
         },
         {
           "w": "paspor",
           "yomi": "パスポル",
           "ja": "パスポート",
           "ex": "Jangan lupa paspor!",
-          "exJa": "パスポートを忘れないで！"
+          "exJa": "パスポートを忘れないで！",
+          "gen": "things"
         },
         {
           "w": "bandara",
           "yomi": "バンダラ",
           "ja": "空港",
           "ex": "Saya di bandara.",
-          "exJa": "空港にいるよ。"
+          "exJa": "空港にいるよ。",
+          "gen": "place"
         },
         {
           "w": "indah",
           "yomi": "インダ",
           "ja": "美しい",
           "ex": "Bulannya indah.",
-          "exJa": "月がきれい。"
+          "exJa": "月がきれい。",
+          "gen": "adj"
         }
       ],
       "grammar": [
@@ -7702,56 +8068,64 @@ window.LESSON_DATA = {
           "yomi": "スモガ",
           "ja": "～でありますように",
           "ex": "Semoga sukses!",
-          "exJa": "うまくいきますように！"
+          "exJa": "うまくいきますように！",
+          "gen": "greet"
         },
         {
           "w": "sukses",
           "yomi": "スクセス",
           "ja": "成功",
           "ex": "Sukses selalu!",
-          "exJa": "がんばってね（いつも成功を）！"
+          "exJa": "がんばってね（いつも成功を）！",
+          "gen": "greet"
         },
         {
           "w": "semangat",
           "yomi": "スマンガッ",
           "ja": "がんばって・元気",
           "ex": "Semangat, ya!",
-          "exJa": "がんばってね！"
+          "exJa": "がんばってね！",
+          "gen": "greet"
         },
         {
           "w": "selamat ulang tahun",
           "yomi": "スラマッ ウラン タフン",
           "ja": "誕生日おめでとう",
           "ex": "Selamat ulang tahun, Bulan!",
-          "exJa": "誕生日おめでとう、Bulan！"
+          "exJa": "誕生日おめでとう、Bulan！",
+          "gen": "greet"
         },
         {
           "w": "sampai jumpa lagi",
           "yomi": "サンパイ ジュンパ ラギ",
           "ja": "また会おうね",
           "ex": "Sampai jumpa lagi!",
-          "exJa": "またね！"
+          "exJa": "またね！",
+          "gen": "greet"
         },
         {
           "w": "terus",
           "yomi": "トゥルス",
           "ja": "ずっと・続けて",
           "ex": "Belajar terus, ya!",
-          "exJa": "勉強、続けてね！"
+          "exJa": "勉強、続けてね！",
+          "gen": "grammar"
         },
         {
           "w": "rindu",
           "yomi": "リンドゥ",
           "ja": "会いたい・恋しい",
           "ex": "Saya rindu kamu.",
-          "exJa": "あなたに会いたい。"
+          "exJa": "あなたに会いたい。",
+          "gen": "adj"
         },
         {
           "w": "untuk",
           "yomi": "ウントゥッ",
           "ja": "～のために・～へ",
           "ex": "Ini untuk kamu.",
-          "exJa": "これ、あなたに。"
+          "exJa": "これ、あなたに。",
+          "gen": "grammar"
         }
       ],
       "grammar": [
@@ -7857,6 +8231,103 @@ window.LESSON_DATA = {
           "g": "g6-8a"
         }
       ]
+    }
+  ],
+  "genres": [
+    {
+      "id": "greet",
+      "name": "あいさつ・ひとこと",
+      "ic": "💬"
+    },
+    {
+      "id": "people",
+      "name": "人・家族",
+      "ic": "👪"
+    },
+    {
+      "id": "num",
+      "name": "数・お金",
+      "ic": "🔢"
+    },
+    {
+      "id": "time",
+      "name": "時間・曜日・日付",
+      "ic": "🕰"
+    },
+    {
+      "id": "food",
+      "name": "食べ物・飲み物",
+      "ic": "🍚"
+    },
+    {
+      "id": "color",
+      "name": "色",
+      "ic": "🎨"
+    },
+    {
+      "id": "animal",
+      "name": "動物",
+      "ic": "🐈"
+    },
+    {
+      "id": "body",
+      "name": "体・健康",
+      "ic": "🫀"
+    },
+    {
+      "id": "nature",
+      "name": "天気・自然",
+      "ic": "🌙"
+    },
+    {
+      "id": "place",
+      "name": "場所・建物",
+      "ic": "🏠"
+    },
+    {
+      "id": "things",
+      "name": "身のまわりの物",
+      "ic": "📚"
+    },
+    {
+      "id": "school",
+      "name": "学校",
+      "ic": "✏️"
+    },
+    {
+      "id": "road",
+      "name": "道・位置・乗り物",
+      "ic": "🧭"
+    },
+    {
+      "id": "verb",
+      "name": "動き（動詞）",
+      "ic": "🏃"
+    },
+    {
+      "id": "adj",
+      "name": "ようす・気持ち",
+      "ic": "🌸"
+    },
+    {
+      "id": "question",
+      "name": "たずねる言葉",
+      "ic": "❓"
+    },
+    {
+      "id": "grammar",
+      "name": "文をつくる言葉",
+      "ic": "🔗"
+    },
+    {
+      "id": "hobby",
+      "name": "趣味・遊び",
+      "ic": "🎮"
+    },
+    {
+      "id": "casual",
+      "name": "くだけた言葉",
+      "ic": "😆"
     }
   ]
 };

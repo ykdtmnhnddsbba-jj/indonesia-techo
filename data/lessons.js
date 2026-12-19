@@ -1152,11 +1152,11 @@ window.LESSON_DATA = {
           "wrong": [
             "Tidak",
             "Bukan",
-            "Mungkin",
-            "Juga",
-            "Sama-sama",
-            "Maaf",
-            "Permisi"
+            "Ini",
+            "Itu",
+            "Apa",
+            "Oh",
+            "Juga"
           ]
         }
       ],
@@ -2516,12 +2516,12 @@ window.LESSON_DATA = {
           "a": "lusa",
           "wrong": [
             "besok",
-            "kemarin",
-            "hari ini",
             "nanti",
-            "sekarang",
             "minggu",
-            "tahun"
+            "tahun",
+            "jam",
+            "bulan",
+            "hari"
           ]
         },
         {
@@ -6472,13 +6472,13 @@ window.LESSON_DATA = {
           "q": "宿題",
           "a": "PR",
           "wrong": [
-            "ujian",
             "buku",
             "kelas",
-            "pelajaran",
-            "sekolah",
+            "guru",
+            "ujian",
             "murid",
-            "guru"
+            "peta",
+            "tas"
           ]
         }
       ],
@@ -6628,13 +6628,13 @@ window.LESSON_DATA = {
           "q": "ときどき",
           "a": "kadang-kadang",
           "wrong": [
-            "selalu",
+            "pelan-pelan",
+            "sama-sama",
             "biasanya",
             "setiap hari",
-            "jarang",
-            "sering",
             "tidak pernah",
-            "lalu"
+            "jalan-jalan",
+            "hati-hati"
           ]
         },
         {
@@ -6968,13 +6968,13 @@ window.LESSON_DATA = {
           "q": "「きみの趣味は何？」",
           "a": "Hobi kamu apa?",
           "wrong": [
-            "Kamu hobi apa hobi?",
             "Hobi kamu siapa?",
-            "Hobi kamu di mana?",
-            "Apa kamu hobi kamu?",
-            "Hobi kamu berapa?",
-            "Hobi kamu kapan?",
-            "Hobi apa kamu hobi?"
+            "Hobi kamu mana?",
+            "Hobi dia kapan?",
+            "Kamu apa hobi?",
+            "Apa kamu hobi?",
+            "Hobi kamu ini?",
+            "Siapa hobi kamu?"
           ]
         },
         {
@@ -7841,13 +7841,13 @@ window.LESSON_DATA = {
           "q": "「いま何してる？」",
           "a": "Lagi apa?",
           "wrong": [
-            "Apa lagi lagi?",
             "Lagi siapa?",
-            "Udah apa lagi?",
-            "Lagi di mana apa?",
-            "Lagi berapa?",
-            "Gimana lagi apa?",
-            "Lagi kenapa apa?"
+            "Apa lagi?",
+            "Udah apa?",
+            "Lagi mana?",
+            "Mau apa?",
+            "Lagi kapan?",
+            "Siapa lagi?"
           ]
         },
         {
@@ -8024,13 +8024,13 @@ window.LESSON_DATA = {
           "q": "おみやげ",
           "a": "oleh-oleh",
           "wrong": [
+            "hati-hati",
+            "jalan-jalan",
+            "teman-teman",
             "liburan",
-            "paspor",
-            "bandara",
+            "hadiah",
             "pantai",
-            "hotel",
-            "foto",
-            "hadiah"
+            "bandara"
           ]
         }
       ],

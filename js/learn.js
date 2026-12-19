@@ -223,17 +223,40 @@ function renderLessons(){
 function wordQ(w, pool, types){
   const t = shuffle(types.filter(x => x !== "listen" || hasTTS))[0];
   const q = { type: t, w, lesson: w.lesson };
-  if (t !== "spell") {
-    /* 同じ単語・同じ訳が選択肢に2つ並ばないようにする */
-    const seenW = new Set([w.w.toLowerCase()]), seenJ = new Set([w.ja]), others = [];
-    for (const p of shuffle(pool)) {
-      if (seenW.has(p.w.toLowerCase()) || seenJ.has(p.ja)) continue;
-      seenW.add(p.w.toLowerCase()); seenJ.add(p.ja); others.push(p);
-      if (others.length >= CHOICES - 1) break;
-    }
-    q.opts = shuffle([w, ...others]);
-  }
+  if (t !== "spell") q.opts = shuffle([w, ...pickDistractors(w, pool, t === "id2ja" ? "ja" : "w", CHOICES - 1)]);
   return q;
+}
+/* 選択肢えらび: 答えだけ長い・短い・形がちがう、で当たりがわからないように、
+   画面に出る文字（意味 or インドネシア語）の長さ・語数・形（〜つき、？つき、くり返し語）が近いもの、
+   同じジャンル、つづりや音が近いものを優先する。少しだけ順番をゆらして毎回同じにならないようにする */
+const shapeOf = (s, k) => k === "ja"
+  ? { n: [...String(s)].length, parts: String(s).split(/[・／、,]/).length, tilde: /[〜～~]/.test(s), ask: /[？?！!]/.test(s), paren: /[（(]/.test(s) }
+  : { n: [...s].length, parts: s.trim().split(/\s+/).length, tilde: /-/.test(s), ask: /[?!.]$/.test(s) || /^[A-Z]/.test(s) };
+function distractorScore(w, p, k){
+  const a = shapeOf(w[k], k), b = shapeOf(p[k], k);
+  let sc = Math.abs(a.n - b.n) / Math.max(a.n, b.n, 1) * 2;
+  sc += Math.min(1.2, Math.abs(a.parts - b.parts) * .6);
+  if (a.tilde !== b.tilde) sc += .6;
+  if (a.ask !== b.ask) sc += .8;
+  if (a.paren !== b.paren) sc += .7;
+  if (w.gen && p.gen === w.gen) sc -= .35;
+  if (k === "w") {
+    const x = w.w.toLowerCase(), y = p.w.toLowerCase();
+    if (x[0] === y[0]) sc -= .15;
+    if (x.slice(-2) === y.slice(-2)) sc -= .15;
+  }
+  return sc + Math.random() * .35;
+}
+function pickDistractors(w, pool, k, n){
+  const seenW = new Set([w.w.toLowerCase()]), seenJ = new Set([w.ja]), out = [];
+  const ranked = pool.filter(p => p.w.toLowerCase() !== w.w.toLowerCase() && p.ja !== w.ja)
+    .map(p => ({ p, s: distractorScore(w, p, k) })).sort((x, y) => x.s - y.s);
+  for (const { p } of ranked) {
+    if (seenW.has(p.w.toLowerCase()) || seenJ.has(p.ja)) continue;
+    seenW.add(p.w.toLowerCase()); seenJ.add(p.ja); out.push(p);
+    if (out.length >= n) break;
+  }
+  return out;
 }
 const gqQ = g => ({ type: "gq", gq: g, g: g.g, lesson: g.lesson, opts: shuffle([g.a, ...g.wrong.slice(0, CHOICES - 1)]) });
 function orderQ(s, pool, lesson){

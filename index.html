@@ -378,7 +378,7 @@ body.in-lesson .cloud-chip{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="data/lessons.js?v=20261219i"></script>
-<script src="data/bulan-lines.js?v=20261219c"></script>
+<script src="data/bulan-lines.js?v=20261219d"></script>
 <script src="js/talk.js?v=20261219a"></script>
 <script src="js/learn.js?v=20261219k"></script>
 <script src="js/badges.js?v=20261219a"></script>
@@ -426,8 +426,6 @@ const ITEMS = [
   { id: "coord-turtle",   name: "月白ニットとベレー帽",   cost: 1200 },
   { id: "coord-winter",   name: "星空マフラーの冬",       cost: 1800, lv: 3 },
   { id: "coord-cat",      name: "黒猫カチューシャ",       cost: 2800, lv: 4 },
-  { id: "coord-moonjacket", name: "月夜のリボンジャケット", cost: 4500, lv: 5 },
-  { id: "coord-ribbonknit", name: "月白リボンニット",     cost: 5500, lv: 6 },
   { id: "coord-cape",     name: "月夜のケープ",           cost: 0, badge: "chapter1" }
 ];
 const DEFAULT_OWNED = ["coord-hoodie"];
@@ -655,7 +653,7 @@ function renderDress(){
       <div class="lv">Bulan Lv.${lv}</div><div class="drops">💧 ${S.drops}</div>
       <div class="say">${esc(DRESS.say || (DRESS.say = Talk.say("dress.enter")))}</div></div>
     ${tabs}${body}</div>`;
-  drawBulan($("#d-bulan"), shownId, tryItem ? "happy" : "sleepy", "full");
+  drawBulan($("#d-bulan"), shownId, "sleepy", "full");
   if (S.pet) drawPet($(".stage"), S.pet);
   app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { DRESS.tab = b.dataset.tab; DRESS.tryId = null; endThemeTry(); renderDress(); }));
   if (tab === "theme") bindShopTheme(renderDress);

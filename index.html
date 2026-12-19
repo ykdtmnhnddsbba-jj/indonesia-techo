@@ -321,7 +321,7 @@ body.in-lesson .cloud-chip{display:none}
 <script src="data/lessons.js?v=20261219i"></script>
 <script src="data/bulan-lines.js?v=20261219b"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261219j"></script>
+<script src="js/learn.js?v=20261219k"></script>
 <script src="js/badges.js?v=20261219a"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219d"></script>
@@ -360,13 +360,14 @@ const expFor = lv => 25 * (lv - 1) * (lv - 1);
 // 表情の絵は <id>_happy.webp / <id>_wow.webp（なければ <id>.webp）
 const ITEMS = [
   { id: "coord-hoodie",   name: "いつもの黒パーカー",     cost: 0 },
-  { id: "coord-turtle",   name: "月白ニットとベレー帽",   cost: 100 },
-  { id: "coord-cardigan", name: "司書のカーディガン",     cost: 120 },
-  { id: "coord-zip",      name: "夜ふかしジップパーカー", cost: 150, lv: 2 },
-  { id: "coord-winter",   name: "星空マフラーの冬",       cost: 180, lv: 3 },
-  { id: "coord-cat",      name: "黒猫カチューシャ",       cost: 220, lv: 4 },
-  { id: "coord-moonjacket", name: "月夜のリボンジャケット", cost: 480, lv: 5 },
-  { id: "coord-ribbonknit", name: "月白リボンニット",     cost: 520, lv: 6 },
+  /* 値段: シンプル 300〜600、少しおしゃれ 1200〜1800、かわいい・派手 2800〜、いちばん華やか 4500〜（しずくの稼ぎは README） */
+  { id: "coord-cardigan", name: "司書のカーディガン",     cost: 300 },
+  { id: "coord-zip",      name: "夜ふかしジップパーカー", cost: 600, lv: 2 },
+  { id: "coord-turtle",   name: "月白ニットとベレー帽",   cost: 1200 },
+  { id: "coord-winter",   name: "星空マフラーの冬",       cost: 1800, lv: 3 },
+  { id: "coord-cat",      name: "黒猫カチューシャ",       cost: 2800, lv: 4 },
+  { id: "coord-moonjacket", name: "月夜のリボンジャケット", cost: 4500, lv: 5 },
+  { id: "coord-ribbonknit", name: "月白リボンニット",     cost: 5500, lv: 6 },
   { id: "coord-cape",     name: "月夜のケープ",           cost: 0, badge: "chapter1" }
 ];
 const DEFAULT_OWNED = ["coord-hoodie"];
@@ -433,10 +434,11 @@ const BADGES = [
   { id: "level5",    ic: "⭐", n: "Lv.5",           d: "レベル5になる",           t: "silver", ok: s => levelOf(s.exp) >= 5 }
 ];
 BADGES.forEach(b => Object.assign(b, BASE_BADGE_EXTRA[b.id] || { cat: "misc" }));
+const BADGE_DROPS = { bronze: 30, silver: 80, gold: 150 };   // 実績を解除したときのしずく
 BADGES.push(...moreBadges());
 function checkBadges(){
   const got = [];
-  for (const b of BADGES) if (!S.badges[b.id] && b.ok(S)) { S.badges[b.id] = today(); got.push(b); }
+  for (const b of BADGES) if (!S.badges[b.id] && b.ok(S)) { S.badges[b.id] = today(); S.drops += BADGE_DROPS[b.t] || 0; got.push(b); }
   if (S.badges.chapter1 && !S.owned.includes("coord-cape")) S.owned.push("coord-cape");
   if (got.length) save();
   return got;
@@ -522,11 +524,13 @@ function showBadges(list, then){
   if (list.length > 3) return openModal(`<div class="sub">実績を ${list.length} 個 解除</div>
     <div style="font-size:30px;line-height:1.5;margin:10px 0;max-height:40vh;overflow:auto">${list.map(b => `<span title="${esc(b.n)}">${b.ic}</span>`).join(" ")}</div>
     <div class="sub">${list.slice(0, 6).map(b => esc(b.n)).join("、")}${list.length > 6 ? " ほか" : ""}</div>
+    <div style="color:var(--moon);font-weight:700;margin-top:8px">月のしずく +${list.reduce((a, b) => a + (BADGE_DROPS[b.t] || 0), 0)}</div>
     <div class="sub" style="margin-top:8px;color:var(--text)">${esc(Talk.say("badge"))}</div>
     <button class="btn" style="margin-top:16px" data-close>やった</button>`, () => then && then());
   const b = list[0];
   openModal(`<div class="sub">実績を解除</div><div style="font-size:56px;margin:8px 0">${b.ic}</div>
     <div class="h2">${esc(b.n)}</div><div class="sub">${esc(b.d)}</div>
+    <div style="color:var(--moon);font-weight:700;margin-top:6px">月のしずく +${BADGE_DROPS[b.t] || 0}</div>
     <div class="sub" style="margin-top:8px;color:var(--text)">${esc(Talk.say("badge"))}</div>
     <button class="btn" style="margin-top:16px" data-close>やった</button>`, () => showBadges(list.slice(1), then));
 }

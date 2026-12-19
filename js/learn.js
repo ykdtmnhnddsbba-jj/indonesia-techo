@@ -476,10 +476,10 @@ function answer(ok, q, ansText, sayText){
   const w = q.w;
   if (ok) {
     L.correct++; S.stats.correct++;
-    if (w && S.weak[w.w]) { S.weak[w.w]--; S.stats.conquer = (S.stats.conquer || 0) + 1; if (S.weak[w.w] <= 0) delete S.weak[w.w]; }
+    if (w && S.weak[w.w]) { S.weak[w.w]--; S.stats.conquer = (S.stats.conquer || 0) + 1; if (S.weak[w.w] <= 0) { delete S.weak[w.w]; L.bonusDrops = (L.bonusDrops || 0) + 5; } }
     /* 章末テスト・特訓で正解した単語も「覚えた単語」に入れる（レッスンは結果のときにまとめて入れる） */
     if (w && L.mode !== "lesson" && !S.learned[w.w]) S.learned[w.w] = today();
-    if (q.g && S.weakG[q.g]) { S.stats.conquer = (S.stats.conquer || 0) + 1; S.weakG[q.g]--; if (S.weakG[q.g] <= 0) delete S.weakG[q.g]; }
+    if (q.g && S.weakG[q.g]) { S.stats.conquer = (S.stats.conquer || 0) + 1; S.weakG[q.g]--; if (S.weakG[q.g] <= 0) { delete S.weakG[q.g]; L.bonusDrops = (L.bonusDrops || 0) + 5; } }
   } else {
     if (w) { L.miss.push(w.w); S.weak[w.w] = (S.weak[w.w] || 0) + 1; }
     if (q.g) { L.missG.push(q.g); S.weakG[q.g] = (S.weakG[q.g] || 0) + 1; }
@@ -507,9 +507,10 @@ function renderResult(){
   let drops, exp, head, line, buttons, mood;
   const missW = [...new Set(L.miss)], missG = [...new Set(L.missG)];
   if (L.mode === "lesson") {
-    drops = pass ? 20 + c * 2 + (rate === 1 ? 15 : 0) : 5;
-    exp = pass ? 20 + c * 3 : 5 + c;
     const prev = S.done[L.id];
+    /* しずく: クリア 30＋正解×3、全問正解 +20、はじめてのクリア +20。クリアできなくても 10＋正解数 */
+    drops = pass ? 30 + c * 3 + (rate === 1 ? 20 : 0) + (prev && prev.pass !== false ? 0 : 20) : 10 + c;
+    exp = pass ? 20 + c * 3 : 5 + c;
     const starsN = rate === 1 ? 3 : rate >= .9 ? 2 : 1;
     if (pass) {
       if (prev && (prev.pass === false || S.redo[L.id])) S.failed[L.id] = S.failed[L.id] || today();
@@ -532,7 +533,7 @@ function renderResult(){
   } else if (L.mode === "test") {
     const ch = L.ch, prev = S.tests[ch.id] || { tries: 0, best: 0 };
     S.tests[ch.id] = { passed: prev.passed || pass, best: Math.max(prev.best || 0, pct), tries: (prev.tries || 0) + 1, at: today() };
-    drops = pass ? 100 + (rate === 1 ? 50 : 0) : 10;
+    drops = pass ? 150 + c * 3 + (rate === 1 ? 100 : 0) : 20 + c;
     exp = pass ? 80 : 10 + c;
     const ranked = Object.entries(L.missL).sort((a, b) => b[1] - a[1]);
     // 2問以上まちがえた本を読み直しに。なければ一番まちがえた本だけ
@@ -545,7 +546,7 @@ function renderResult(){
     buttons = `<button class="btn" id="done">本棚にもどる</button>`;
     mood = pass ? "happy" : "wow";
   } else {
-    drops = 5 + c; exp = 5 + c;
+    drops = 10 + c * 2 + (rate === 1 ? 10 : 0); exp = 5 + c;
     const isBook = L.lesson.title === "単語帳テスト";
     S.stats[isBook ? "bookTests" : "drills"] = (S.stats[isBook ? "bookTests" : "drills"] || 0) + 1;
     head = isBook ? "単語帳テストおわり" : "特訓おわり";
@@ -553,6 +554,7 @@ function renderResult(){
     buttons = `<button class="btn" id="note">ノートを見る</button><button class="btn ghost" id="done" style="margin-top:10px">ホームにもどる</button>`;
     mood = rate >= .7 ? "happy" : "sleepy";
   }
+  drops += L.bonusDrops || 0;
   S.drops += drops; S.exp += exp;
   if (L.mode !== "note" && rate === 1) S.stats.perfect++;
   if (new Date().getHours() >= 21) S._owl = true;

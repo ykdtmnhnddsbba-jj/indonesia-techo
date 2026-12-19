@@ -476,10 +476,10 @@ function answer(ok, q, ansText, sayText){
   const w = q.w;
   if (ok) {
     L.correct++; S.stats.correct++;
-    if (w && S.weak[w.w]) { S.weak[w.w]--; if (S.weak[w.w] <= 0) delete S.weak[w.w]; }
+    if (w && S.weak[w.w]) { S.weak[w.w]--; S.stats.conquer = (S.stats.conquer || 0) + 1; if (S.weak[w.w] <= 0) delete S.weak[w.w]; }
     /* 章末テスト・特訓で正解した単語も「覚えた単語」に入れる（レッスンは結果のときにまとめて入れる） */
     if (w && L.mode !== "lesson" && !S.learned[w.w]) S.learned[w.w] = today();
-    if (q.g && S.weakG[q.g]) { S.weakG[q.g]--; if (S.weakG[q.g] <= 0) delete S.weakG[q.g]; }
+    if (q.g && S.weakG[q.g]) { S.stats.conquer = (S.stats.conquer || 0) + 1; S.weakG[q.g]--; if (S.weakG[q.g] <= 0) delete S.weakG[q.g]; }
   } else {
     if (w) { L.miss.push(w.w); S.weak[w.w] = (S.weak[w.w] || 0) + 1; }
     if (q.g) { L.missG.push(q.g); S.weakG[q.g] = (S.weakG[q.g] || 0) + 1; }
@@ -546,7 +546,9 @@ function renderResult(){
     mood = pass ? "happy" : "wow";
   } else {
     drops = 5 + c; exp = 5 + c;
-    head = L.lesson.title === "単語帳テスト" ? "単語帳テストおわり" : "特訓おわり";
+    const isBook = L.lesson.title === "単語帳テスト";
+    S.stats[isBook ? "bookTests" : "drills"] = (S.stats[isBook ? "bookTests" : "drills"] || 0) + 1;
+    head = isBook ? "単語帳テストおわり" : "特訓おわり";
     line = Talk.say(rate === 1 ? "note.perfect" : "note.ok");
     buttons = `<button class="btn" id="note">ノートを見る</button><button class="btn ghost" id="done" style="margin-top:10px">ホームにもどる</button>`;
     mood = rate >= .7 ? "happy" : "sleepy";

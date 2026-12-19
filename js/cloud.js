@@ -18,7 +18,7 @@ function setCloudConf(patch){ const c = Object.assign(cloudConf(), patch); local
    ・クリア・実績・覚えた単語・持っているきせかえは、どちらかにあれば残す
    ・苦手の印は、新しくつけた／外した方
    ・それ以外は、最後に保存した方 */
-const COUNTERS = [["drops"], ["exp"], ["stats", "answered"], ["stats", "correct"], ["stats", "perfect"], ["stats", "lessons"]];
+const COUNTERS = [["drops"], ["exp"], ["stats", "answered"], ["stats", "correct"], ["stats", "perfect"], ["stats", "lessons"], ["stats", "drills"], ["stats", "bookTests"], ["stats", "conquer"]];
 const getP = (o, p) => p.reduce((a, k) => (a && a[k] != null ? a[k] : 0), o);
 function setP(o, p, v){ let a = o; for (const k of p.slice(0, -1)) a = a[k] = a[k] || {}; a[p[p.length - 1]] = v; }
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -43,7 +43,7 @@ function mergeState(L, R, B){
     out.done[id] = { pass, best: Math.max(a.pass !== false ? a.best || 0 : 0, b.pass !== false ? b.best || 0 : 0), rate: Math.max(a.rate || 0, b.rate || 0), times: Math.max(a.times || 0, b.times || 0), at: (a.at || "") > (b.at || "") ? a.at : b.at };
   }
   // どちらかにあれば残すもの（日付は早い方）
-  for (const k of ["learned", "badges", "failed"]) {
+  for (const k of ["learned", "badges", "failed", "visits"]) {
     out[k] = {};
     for (const src of [R[k] || {}, L[k] || {}]) for (const [id, v] of Object.entries(src)) {
       const cur = out[k][id];

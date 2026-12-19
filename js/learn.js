@@ -121,25 +121,50 @@ function renderHome(){
   app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
   app.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => openTest(+b.dataset.test)));
 }
-const SPINES = ["#c9a7e8", "#e8c7a7", "#a7c9e8", "#e8a7b8", "#b8e8a7", "#e8e0a7", "#a7e8d8"];
+// 章ごとの背表紙の色 [地の色, 濃い色]
+const SPINES = [["#5b4a82", "#3a2f58"], ["#2f4a6e", "#1e3048"], ["#3f5a4c", "#283a31"], ["#6a3048", "#46202f"], ["#2f5f63", "#1e3d40"], ["#7a5a36", "#4f3a22"]];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+// 棚のすき間に置く小物（SVG）
+const PROPS = {
+  moon:   `<svg viewBox="0 0 44 64" class="prop"><defs><mask id="pmoon"><rect width="44" height="64" fill="#fff"/><circle cx="30" cy="22" r="16" fill="#000"/></mask></defs><path d="M8 62h28" stroke="#5a4636" stroke-width="4" stroke-linecap="round"/><path d="M22 58v-6" stroke="#5a4636" stroke-width="3"/><circle cx="22" cy="30" r="20" fill="#e8d49c" mask="url(#pmoon)"/><circle cx="12" cy="32" r="2" fill="#c9ad6a" mask="url(#pmoon)"/><circle cx="16" cy="42" r="1.5" fill="#c9ad6a"/></svg>`,
+  candle: `<svg viewBox="0 0 30 64" class="prop"><ellipse cx="15" cy="60" rx="12" ry="3" fill="#5a4636"/><rect x="9" y="26" width="12" height="33" rx="2" fill="#efe3c8"/><path d="M15 26v-5" stroke="#3a2a20" stroke-width="1.4"/><path class="flame" d="M15 8c4 6 4 10 0 13c-4-3-4-7 0-13Z" fill="#f6d27a"/><circle cx="15" cy="16" r="10" fill="#f6d27a" opacity=".12"/></svg>`,
+  plant:  `<svg viewBox="0 0 40 64" class="prop"><path d="M20 40c-2-10-10-14-16-14c4 6 8 12 16 14Zm0 0c2-12 8-18 16-20c-2 8-8 16-16 20Zm0 0c-1-14 2-24 6-30c2 10 0 20-6 30Z" fill="#5f7a62"/><path d="M10 40h20l-3 22H13Z" fill="#6b4a5a"/><path d="M9 40h22" stroke="#8a6a7a" stroke-width="3" stroke-linecap="round"/></svg>`,
+  stack:  `<svg viewBox="0 0 56 64" class="prop wide"><rect x="4" y="52" width="48" height="10" rx="1.5" fill="#46304f"/><rect x="4" y="52" width="48" height="2" fill="#c9b27a" opacity=".6"/><rect x="8" y="42" width="42" height="10" rx="1.5" fill="#2f4058"/><rect x="8" y="42" width="42" height="2" fill="#c9b27a" opacity=".6"/><rect x="6" y="33" width="38" height="9" rx="1.5" fill="#5a3442"/><path d="M30 33c4-8 12-8 16-4" fill="none" stroke="#e8d49c" stroke-width="1.4"/></svg>`,
+  glass:  `<svg viewBox="0 0 30 64" class="prop"><rect x="4" y="18" width="22" height="4" rx="1" fill="#6b5236"/><rect x="4" y="58" width="22" height="4" rx="1" fill="#6b5236"/><path d="M7 22h16c0 10-6 12-6 18s6 8 6 18H7c0-10 6-12 6-18S7 32 7 22Z" fill="rgba(200,190,230,.18)" stroke="#b8a8d8" stroke-width="1"/><path d="M10 50h10l-2 7h-6Z" fill="#e8d49c" opacity=".8"/></svg>`
+};
+const PROP_SETS = [["candle", "moon", "stack"], ["glass", "plant"], ["plant", "candle"], ["moon", "glass"], ["stack", "plant"], ["candle", "moon"]];
+function spine(ch, ci, label, no, cls, attrs, i){
+  const [c1, c2] = SPINES[ci % SPINES.length];
+  const h = [124, 118, 126, 120, 125, 117, 122][i % 7], w = [31, 34, 32, 35, 31, 33, 36][i % 7];
+  return `<button class="book ${cls}" ${attrs} style="--c1:${c1};--c2:${c2};height:${h}px;width:${w}px">
+    <span class="band"></span><span class="emb">${cls.includes("test") ? "✦" : "☾"}</span>
+    <span class="t" style="font-size:${label.length >= 5 ? 9.5 : 11}px">${esc(label)}</span><span class="no">${no}</span><span class="band b2"></span>
+    ${cls.includes("next") ? `<span class="ribbon"></span>` : ""}</button>`;
+}
 function shelves(){
   const t = nextTask();
   return DATA.chapters.map((ch, ci) => {
-    let books;
-    if (!ch.ready) books = Array.from({ length: 5 }, (_, i) => `<span class="book locked" style="height:${60 + (i % 3) * 8}px"></span>`).join("");
-    else {
+    let books = "", count;
+    if (!ch.ready) {
+      count = 6;
+      books = Array.from({ length: count }, (_, i) => `<span class="book locked" style="--c1:#2a2236;--c2:#1f1929;height:${[58, 54, 60, 55, 59, 52][i]}px;width:${[26, 29, 27, 30, 26, 28][i]}px"><span class="band"></span><span class="band b2"></span></span>`).join("");
+    } else {
       books = ch.lessons.map((id, i) => {
         const l = LESSONS[id];
         const cls = S.redo[id] ? "redo" : cleared(id) ? "done" : (t && t.id === id ? "next" : "todo");
-        return `<button class="book ${cls}" data-lesson="${id}" style="height:${Math.max(70, l.title.length * 13 + 18) + (i % 3) * 6}px;background:${SPINES[(ci + i) % SPINES.length]}">${esc(l.title)}</button>`;
+        return spine(ch, ci, l.title, ROMAN[i] || i + 1, cls, `data-lesson="${id}" aria-label="${esc(l.title)}"`, i);
       }).join("");
       const tr = S.tests[ch.id];
       const tcls = tr && tr.passed ? "done" : testOpen(ch) ? "next" : "todo";
-      books += `<button class="book test ${tcls}" data-test="${ch.id}" style="height:96px">章末テスト</button>`;
+      books += spine(ch, ci, "章末テスト", "✧", "test " + tcls, `data-test="${ch.id}" aria-label="章末テスト"`, 6);
+      count = ch.lessons.length + 1;
     }
+    const set = PROP_SETS[ci % PROP_SETS.length], np = ch.ready ? Math.max(0, Math.min(set.length, 6 - count)) : 1;
+    const props = set.slice(0, np).map(k => PROPS[k]).join("");
     const n = ch.lessons.filter(cleared).length;
     const passed = S.tests[ch.id] && S.tests[ch.id].passed;
-    return `<div class="shelf"><div class="label"><b>第${ch.id}章 ${esc(ch.title)}${passed ? " 🏆" : ""}</b><i>${esc(ch.sub)} ${ch.ready ? n + "/" + ch.lessons.length : "準備中"}</i></div><div class="books">${books}</div></div>`;
+    return `<div class="shelf ${ch.ready ? "" : "soon"}"><div class="label"><b>第${ch.id}章 ${esc(ch.title)}${passed ? " 🏆" : ""}</b><i>${esc(ch.sub)} ${ch.ready ? n + "/" + ch.lessons.length : "準備中"}</i></div>
+      <div class="case"><div class="books">${books}<span class="gap"></span>${props}</div>${ch.ready ? "" : `<div class="plate">まだ準備中の棚</div>`}</div></div>`;
   }).join("");
 }
 function openLesson(id){

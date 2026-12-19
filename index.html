@@ -60,21 +60,49 @@ main{position:relative;z-index:1}
 .bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--moon));border-radius:9px}
 
-/* 本棚 */
-.shelf{margin:10px 0 18px}
-.shelf .label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+/* 本棚（真夜中の図書室の木の棚） */
+.shelf{margin:8px 0 16px}
+.shelf .label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin:0 2px 6px}
 .shelf .label b{font-family:"Shippori Mincho",serif;color:var(--text)}
 .shelf .label i{font-family:"Cormorant Garamond",serif;color:var(--sub)}
-.books{display:flex;gap:6px;align-items:flex-end;min-height:100px;padding:0 8px;border-bottom:6px solid #3b2d26;
-  background:linear-gradient(180deg,transparent 70%,rgba(0,0,0,.25));border-radius:4px 4px 0 0}
-.book{width:34px;border-radius:3px 3px 1px 1px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;
-  font-size:11px;font-family:"Shippori Mincho",serif;letter-spacing:.1em;padding:6px 0;color:#1a1322;font-weight:700;position:relative}
-.book.done{box-shadow:inset -3px 0 0 rgba(0,0,0,.2), 0 0 10px rgba(239,220,174,.15)}
-.book.todo{background:transparent!important;border:1px dashed var(--dim);color:var(--dim)}
-.book.next{border:1px solid var(--moon);color:var(--moon);animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 14px rgba(239,220,174,.45)}}
-.book.locked{background:transparent!important;border:1px dashed #2c2438;color:#2c2438}
-
+.case{position:relative;border-radius:8px 8px 4px 4px;padding:10px 10px 0;
+  background:linear-gradient(180deg,#1c1424,#241a2e 60%,#2b2034);
+  border:6px solid #3d2b25;border-bottom-width:0;box-shadow:inset 0 10px 18px rgba(0,0,0,.5),inset 0 -20px 30px rgba(166,139,214,.06)}
+.case::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 80% at 80% 0%,rgba(239,220,174,.08),transparent 70%)}
+.case::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-12px;height:12px;border-radius:0 0 4px 4px;
+  background:linear-gradient(180deg,#6b4c3c,#4a342a 40%,#2e211b);box-shadow:0 6px 10px rgba(0,0,0,.45)}
+.books{position:relative;display:flex;gap:3px;align-items:flex-end;min-height:132px;overflow-x:auto;scrollbar-width:none;padding-bottom:0}
+.books::-webkit-scrollbar{display:none}
+.books .gap{flex:1;min-width:6px}
+.prop{height:58px;width:auto;flex:none;align-self:flex-end;margin-left:4px;opacity:.95}
+.prop.wide{height:58px}
+.prop .flame{animation:flame 2.6s ease-in-out infinite;transform-origin:15px 21px}
+@keyframes flame{50%{transform:scale(.92,1.06) rotate(2deg)}}
+.book{flex:none;position:relative;border-radius:3px 3px 1px 1px;padding:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;
+  background:linear-gradient(90deg,var(--c2) 0,var(--c1) 22%,var(--c1) 60%,var(--c2) 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),1px 0 0 rgba(0,0,0,.35);color:#f1e3b8;font-family:"Shippori Mincho",serif}
+.book .band{display:block;width:100%;height:5px;margin-top:9px;flex:none;
+  border-top:1.5px solid #d9bf7a;border-bottom:1.5px solid #d9bf7a;opacity:.85}
+.book .band.b2{margin:0 0 9px}
+.book .emb{font-size:11px;line-height:1;margin:6px 0 4px;color:#e8d49c;text-shadow:0 0 6px rgba(232,212,156,.5)}
+.book .t{flex:1;writing-mode:vertical-rl;font-size:11px;letter-spacing:.08em;font-weight:700;line-height:1;overflow:hidden;white-space:nowrap;padding:2px 0}
+.book .no{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:11px;color:#e8d49c;margin:3px 0 5px;line-height:1}
+.book.done{filter:saturate(1.05)}
+.book.done::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,240,200,.16) 45%,transparent 55%);pointer-events:none}
+.book.todo{filter:saturate(.35) brightness(.55)}
+.book.todo .emb,.book.todo .no{color:#a99b84;text-shadow:none}
+.book.next{filter:none;animation:glow 2.4s ease-in-out infinite;transform:translateY(-6px)}
+.book.next .ribbon{position:absolute;bottom:-1px;left:55%;width:7px;height:16px;background:#b8465f;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.book.next{overflow:visible}
+@keyframes glow{50%{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 16px rgba(239,220,174,.55)}}
+.book.locked{filter:none;opacity:.55;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.book.locked .band{border-color:#4a3f5c;opacity:.6}
+.shelf.soon .prop{opacity:.35;filter:grayscale(.6);height:44px}
+.shelf.soon .books{min-height:66px}
+.shelf.soon .case{padding-top:6px}
+.plate{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);padding:4px 14px;border-radius:4px;font-size:12px;letter-spacing:.12em;
+  font-family:"Shippori Mincho",serif;color:#e8d49c;background:linear-gradient(180deg,#5a4630,#3e3022);border:1px solid #8a6d44;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 /* レッスン一覧 */
 .lesson{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);margin:8px 0;width:100%;text-align:left}
 .lesson .no{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:20px;background:var(--card2);color:var(--moon);flex:none}
@@ -234,9 +262,10 @@ input.spell{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var
 input.spell:focus{outline:none;border-color:var(--accent)}
 input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 .btn.test{background:linear-gradient(135deg,var(--moon),#c9a96a)}
-.book.test{width:40px;background:linear-gradient(180deg,#3a2f4a,#251d31)!important;color:var(--moon);border:1px solid var(--moon)}
-.book.test.todo{border-style:dashed;color:var(--dim);border-color:var(--dim)}
-.book.test.done{background:linear-gradient(180deg,var(--moon),#c9a96a)!important;color:#1a1322}
+.book.test{--c1:#2b2238;--c2:#1a1424;border:1px solid #c9b27a}
+.book.test .t{color:#e8d49c;letter-spacing:.02em}
+.book.test.done{--c1:#d9bf7a;--c2:#a88a4a}
+.book.test.done .t,.book.test.done .emb,.book.test.done .no{color:#2a1d14;text-shadow:none}
 .book.redo{outline:2px solid var(--bad);outline-offset:1px}
 .lesson.test .no{background:rgba(239,220,174,.15)}
 .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--sub);letter-spacing:0}

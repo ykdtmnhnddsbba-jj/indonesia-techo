@@ -320,9 +320,13 @@ function renderTalk(){
   app.innerHTML = topbar() + `
     <div class="h2" style="text-align:center;margin-top:10px">${esc(l.title)}<small>${esc(l.sub)}</small></div>
     <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">${esc(l.talk[L.talkI])}</div></div>
-    <button class="btn" id="nx">${L.talkI < l.talk.length - 1 ? "うん" : "単語を見る"}</button>`;
+    <button class="btn" id="nx">${L.talkI < l.talk.length - 1 ? "うん" : "単語を見る"}</button>
+    ${L.talkI > 0 ? `<button class="btn ghost" id="bk" style="margin-top:10px">‹ ひとつ前の話</button>` : ""}
+    ${S.done[l.id] && L.talkI < l.talk.length - 1 ? `<button class="btn ghost" id="skip" style="margin-top:10px">お話をとばして単語へ ›</button>` : ""}`;
   mountBulan($("#t-bulan"), L.talkI === 0 ? "sleepy" : "happy");
   bindX();
+  $("#bk") && $("#bk").addEventListener("click", () => { L.talkI--; renderLesson(); });
+  $("#skip") && $("#skip").addEventListener("click", () => { L.step = l.words.length ? "cards" : afterCards(); renderLesson(); });
   $("#nx").addEventListener("click", () => {
     if (L.talkI < l.talk.length - 1) L.talkI++;
     else L.step = l.words.length ? "cards" : afterCards();
@@ -351,18 +355,24 @@ function renderCard(){
         <button class="speak sm" data-say="${esc(w.ex)}" aria-label="例文を聞く" style="margin-top:10px">🔊</button>
         ${w.note ? `<div class="note">${esc(w.note)}</div>` : ""}</div>
     </div></div>
-    <div class="row"><button class="btn ghost" id="slow">🐢 ゆっくり</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : "練習問題へ"}</button></div>
+    <div class="row navrow"><button class="btn ghost bk" id="bk" ${canBackFromCard() ? "" : "disabled"} aria-label="前のカード">‹ もどる</button><button class="btn ghost slow" id="slow">🐢</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : "練習問題へ"}</button></div>
     <p class="hint">カタカナは目安。🔊 で本物の音を聞いてね。覚えにくい単語は「☆ 苦手」で印をつけておこう</p>`;
   bindX(); bindMarks();
   $("#flash").addEventListener("click", e => { if (!e.target.closest("[data-say]")) $("#flash").classList.toggle("flip"); });
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); speak(b.dataset.say); }));
   $("#slow").addEventListener("click", () => speak(w.w, true));
+  $("#bk").addEventListener("click", () => {
+    if (L.cardI > 0) L.cardI--;
+    else if (L.mode === "lesson" && L.lesson.talk.length) { L.step = "talk"; L.talkI = L.lesson.talk.length - 1; }
+    renderLesson();
+  });
   speak(w.w);
   $("#nx").addEventListener("click", () => {
     if (L.cardI < L.lesson.words.length - 1) L.cardI++; else L.step = afterCards();
     renderLesson();
   });
 }
+function canBackFromCard(){ return L.cardI > 0 || (L.mode === "lesson" && L.lesson.talk.length > 0); }
 function grammarCard(g){
   return `<div class="gcard"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="gt">${esc(g.title)}</div>${markBtn("g", g.id)}</div>
     <p>${esc(g.body)}</p>
@@ -371,10 +381,16 @@ function grammarCard(g){
 function renderGrammar(){
   const gs = L.lesson.grammar, g = gs[L.gI];
   app.innerHTML = topbar() + `<div class="sub" style="text-align:center">文法メモ ${L.gI + 1} / ${gs.length}</div>${grammarCard(g)}
-    <button class="btn" id="nx" style="margin-top:14px">${L.gI < gs.length - 1 ? "つぎのメモ" : `練習問題へ（${L.qs.length}問・${PASS_RATE * 100}%でクリア）`}</button>`;
+    <div class="row navrow" style="margin-top:14px"><button class="btn ghost bk" id="bk" aria-label="前にもどる">‹ もどる</button><button class="btn" id="nx">${L.gI < gs.length - 1 ? "つぎのメモ" : `練習問題へ（${L.qs.length}問）`}</button></div>
+    <p class="hint">「もどる」で${L.gI > 0 ? "前のメモ" : "単語カード"}に。練習は正解率 ${PASS_RATE * 100}% でクリア</p>`;
   bindX(); bindMarks();
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
   $("#nx").addEventListener("click", () => { if (L.gI < gs.length - 1) L.gI++; else L.step = "quiz"; renderLesson(); });
+  $("#bk").addEventListener("click", () => {
+    if (L.gI > 0) L.gI--;
+    else { L.step = "cards"; L.cardI = Math.max(0, L.lesson.words.length - 1); }
+    renderLesson();
+  });
 }
 
 /* ========== 問題の表示と答え合わせ ========== */

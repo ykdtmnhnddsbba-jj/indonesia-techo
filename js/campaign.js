@@ -65,7 +65,7 @@ if (typeof BOOKMARKS !== "undefined") {
 /* ---------- キャンペーンの一覧 ---------- */
 // 衣装: ready が false のあいだは「まだ秘密」。絵（img/bulan/<id>.webp と _happy/_wow）を置いたら ready: true にする
 const CAMP_OUTFITS = [
-  { id: "coord-xmas", name: "聖夜のよそおい", cost: 0, ev: "xmas2026", ready: false }
+  { id: "coord-xmas", name: "聖夜のサンタケープ", cost: 0, ev: "xmas2026", ready: true }
 ];
 const CAMPAIGNS = [
   { id: "xmas2026", name: "月夜のクリスマス", en: "Selamat Natal", start: "2026-12-18", day: "2026-12-25", until: "2026-12-31",
@@ -118,9 +118,15 @@ function rewardIcon(r, secret){
   if (r.bm) { const b = bmOf(r.bm); return `<div class="cr-ic cr-bm">${bmSvg(b)}</div>`; }
   return `<div class="cr-ic cr-drop">💧<b>${r.drops}</b></div>`;
 }
+// 衣装は当日まで（絵がまだのときも）ひみつ
+function campSecret(r){
+  if (!r.coord) return false;
+  const o = campOutfit(r.coord), c = CAMPAIGNS.find(x => x.id === o.ev);
+  return !o.ready || (c && campToday() < campDay(c.day));
+}
 function rewardName(r){
   const parts = [];
-  if (r.coord) { const o = campOutfit(r.coord); parts.push(o.ready ? `衣装「${o.name}」` : "ひみつの衣装"); }
+  if (r.coord) { const o = campOutfit(r.coord); parts.push(campSecret(r) ? "ひみつの衣装" : `衣装「${o.name}」`); }
   if (r.decor) parts.push(`家具「${HOME_DECOR.find(x => x.id === r.decor).name}」`);
   if (r.bm) parts.push(`しおり「${bmOf(r.bm).name}」`);
   if (r.drops) parts.push(`しずく ${r.drops}`);
@@ -136,10 +142,11 @@ function giveReward(c, r){
 function campOutfitsSync(){
   for (const o of CAMP_OUTFITS) {
     if (!o.ready) continue;
-    if (!ITEMS.some(i => i.id === o.id)) ITEMS.push({ id: o.id, name: o.name, cost: 0, ev: o.ev });
     const c = CAMPAIGNS.find(x => x.id === o.ev), st = c && S.camp && S.camp[c.id];
     const idx = c ? c.rewards.findIndex(r => r.coord === o.id) : -1;
-    if (st && st.got && st.got.includes(idx) && !S.owned.includes(o.id)) S.owned.push(o.id);
+    if (!(st && st.got && st.got.includes(idx))) continue;   // 受けとった人のきせかえにだけ出る
+    if (!ITEMS.some(i => i.id === o.id)) ITEMS.push({ id: o.id, name: o.name, cost: 0, ev: o.ev });
+    if (!S.owned.includes(o.id)) S.owned.push(o.id);
   }
 }
 
@@ -181,8 +188,8 @@ function campShow(then){
     const d = new Date(campDay(c.start).getTime() + i * 864e5);
     return `<div class="cr ${got ? "got" : i < open ? "open" : "lock"} ${last ? "last" : ""}">
       <div class="cr-d">${last ? `${d.getMonth() + 1}/${d.getDate()} 当日` : `${i + 1}日目`}</div>
-      ${rewardIcon(r, last && !campOutfit(r.coord || "")?.ready)}
-      <div class="cr-n">${last && r.coord && !campOutfit(r.coord).ready ? "まだ秘密<br>お楽しみに！" : esc(rewardName(r))}</div>
+      ${rewardIcon(r, campSecret(r))}
+      <div class="cr-n">${campSecret(r) ? "まだ秘密<br>お楽しみに！" : esc(rewardName(r))}</div>
       ${got ? `<div class="cr-stamp">☾</div>` : ""}</div>`;
   }).join("");
   openModal(`<div class="camp-card ${c.cls}">
@@ -205,7 +212,7 @@ function campShow(then){
     openModal(`<div class="camp-card ${c.cls}"><div class="sub">${c.ic} ${esc(c.name)}</div>
       <div class="h2" style="margin:6px 0">受けとった！</div>
       <div class="crs got-list">${list.map(i => `<div class="cr got">${rewardIcon(c.rewards[i], false)}<div class="cr-n">${esc(rewardName(c.rewards[i]))}</div></div>`).join("")}</div>
-      <div class="sub" style="font-size:12px;margin-top:6px">${list.some(i => c.rewards[i].decor) ? "家具は、ホームの「模様がえ」で置けるよ。" : ""}${list.some(i => c.rewards[i].bm) ? "しおりは「実績」のしおり帳に。" : ""}${finalGot && !campOutfit("coord-xmas").ready ? "衣装は、できあがったらきせかえに届くよ。" : ""}</div>
+      <div class="sub" style="font-size:12px;margin-top:6px">${list.some(i => c.rewards[i].decor) ? "家具は、ホームの「模様がえ」で置けるよ。" : ""}${list.some(i => c.rewards[i].bm) ? "しおりは「実績」のしおり帳に。" : ""}${finalGot ? (campOutfit("coord-xmas").ready ? "衣装は、きせかえに届いたよ。" : "衣装は、できあがったらきせかえに届くよ。") : ""}</div>
       <div class="bubble" style="margin:10px 0 0;text-align:left">${esc(Talk.say(finalGot ? "camp.final" : "camp.claim", "……どうぞ。"))}</div>
       <button class="btn" style="margin-top:12px" data-close>やった</button></div>`, () => {
         const got = checkBadges();

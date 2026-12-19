@@ -516,7 +516,7 @@ body.in-lesson .cloud-chip{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="data/lessons.js?v=20261219j"></script>
-<script src="data/bulan-lines.js?v=20261219f"></script>
+<script src="data/bulan-lines.js?v=20261219g"></script>
 <script src="js/talk.js?v=20261219a"></script>
 <script src="js/learn.js?v=20261219p"></script>
 <script src="js/badges.js?v=20261219b"></script>
@@ -529,7 +529,7 @@ body.in-lesson .cloud-chip{display:none}
 <script src="bulan.js?v=20261219c"></script>
 <script src="js/shop.js?v=20261219p"></script>
 <script src="js/collect.js?v=20261219a"></script>
-<script src="js/campaign.js?v=20261219b"></script>
+<script src="js/campaign.js?v=20261219c"></script>
 <script>
 "use strict";
 /* ========== 保存 ========== */
@@ -575,6 +575,7 @@ const ITEMS = [
 const DEFAULT_OWNED = ["coord-hoodie"];
 // 前の版のデータ（パーカーの色・パーツきせかえ）を新しい形に直す
 function migrateOutfit(st){
+  if (st === S && typeof campOutfitsSync === "function") campOutfitsSync();   // キャンペーンでもらった衣装
   st.owned = Array.from(new Set([...DEFAULT_OWNED, ...(st.owned || [])])).filter(id => ITEMS.some(i => i.id === id) || /^(theme|pet|decor|hl)-/.test(id));
   if (st.badges && st.badges.chapter1 && !st.owned.includes("coord-cape")) st.owned.push("coord-cape");
   const o = st.outfit || {};

@@ -96,7 +96,9 @@ function renderHome(){
   const t = nextTask();
   const noteN = notebookWords().length + notebookGrammar().length;
   let main;
-  if (!t) main = `<div class="card sub">いま読める本は全部読んだよ。次の章は準備中……</div>`;
+  if (!t) main = DATA.chapters.every(c => c.ready)
+    ? `<div class="card sub">……全部の本、読み終わったね。おめでとう。苦手ノートで復習すると、もっと強くなれるよ。</div>`
+    : `<div class="card sub">いま読める本は全部読んだよ。次の章は準備中……</div>`;
   else if (t.type === "test") main = `<button class="btn test" id="go-next">章末テストに挑戦：第${t.ch.id}章 ${esc(t.ch.title)}</button>`;
   else main = `<button class="btn" id="go-next">${t.redo ? "読み直し" : "つづきを読む"}：${esc(LESSONS[t.id].title)}</button>`;
   app.innerHTML = logo() + `
@@ -210,7 +212,16 @@ function renderLessons(){
 function wordQ(w, pool, types){
   const t = shuffle(types.filter(x => x !== "listen" || hasTTS))[0];
   const q = { type: t, w, lesson: w.lesson };
-  if (t !== "spell") q.opts = shuffle([w, ...shuffle(pool.filter(p => p.w !== w.w && p.ja !== w.ja)).slice(0, CHOICES - 1)]);
+  if (t !== "spell") {
+    /* 同じ単語・同じ訳が選択肢に2つ並ばないようにする */
+    const seenW = new Set([w.w.toLowerCase()]), seenJ = new Set([w.ja]), others = [];
+    for (const p of shuffle(pool)) {
+      if (seenW.has(p.w.toLowerCase()) || seenJ.has(p.ja)) continue;
+      seenW.add(p.w.toLowerCase()); seenJ.add(p.ja); others.push(p);
+      if (others.length >= CHOICES - 1) break;
+    }
+    q.opts = shuffle([w, ...others]);
+  }
   return q;
 }
 const gqQ = g => ({ type: "gq", gq: g, g: g.g, lesson: g.lesson, opts: shuffle([g.a, ...g.wrong.slice(0, CHOICES - 1)]) });

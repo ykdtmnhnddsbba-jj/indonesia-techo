@@ -268,6 +268,18 @@ input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 .tabs button{background:transparent}
 .tabs button.on{border-color:var(--moon);color:var(--moon);background:rgba(239,220,174,.08)}
 .nrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ntabs{grid-template-columns:repeat(3,1fr)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:13px}
+.chips button.on{border-color:var(--moon);color:var(--moon);background:rgba(239,220,174,.08)}
+.bk-h{margin:14px 0 2px;font-size:13px;color:var(--accent);letter-spacing:.05em}
+.bk-h:first-child{margin-top:0}
+.btn.bk-hide{width:auto;flex:none;padding:7px 14px;font-size:13px}
+.bk-m.hid{color:transparent;background:rgba(255,255,255,.05);border-radius:8px;min-height:22px;user-select:none}
+.bk-m.hid .sub{color:transparent}
+.bk-m.hid::before{content:"タップで意味";color:var(--sub);font-size:12px;position:absolute;padding:2px 8px}
+.bk-m{position:relative}
+.bk-m.hid.show{color:inherit;background:none}.bk-m.hid.show .sub{color:var(--sub)}.bk-m.hid.show::before{content:none}
 .nrow .nw{font-family:"Cormorant Garamond",serif;font-size:20px;color:var(--moon)}
 
 /* ===== クラウド保存（js/cloud.js） ===== */
@@ -288,7 +300,7 @@ body.in-lesson .cloud-chip{display:none}
 <nav id="nav"><div class="in">
   <button data-go="home" class="on"><span class="g">☾</span>ホーム</button>
   <button data-go="lessons"><span class="g">▤</span>本棚</button>
-  <button data-go="notebook"><span class="g">✎</span>苦手</button>
+  <button data-go="notebook"><span class="g">✎</span>ノート</button>
   <button data-go="trophies"><span class="g">✦</span>実績</button>
   <button data-go="dress"><span class="g">♢</span>きせかえ</button>
   <button data-go="settings"><span class="g">⚙</span>設定</button>
@@ -304,7 +316,7 @@ body.in-lesson .cloud-chip{display:none}
 <script src="data/lessons.js?v=20261219e"></script>
 <script src="data/bulan-lines.js?v=20261219a"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261219g"></script>
+<script src="js/learn.js?v=20261219h"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219c"></script>
 <script src="bulan.js?v=20261219c"></script>

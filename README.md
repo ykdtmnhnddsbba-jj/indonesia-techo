@@ -1,0 +1,28 @@
+# 月下図書室 〜Perpustakaan Bulan〜
+
+中学生がインドネシア語を0から学ぶための勉強サイト。単一 `index.html`（ビルドなし）＋ 教材 `data/lessons.js`。
+
+## ファイル
+- `index.html` … 画面・ゲームの仕組み・読み上げ・保存のすべて
+- `data/lessons.js` … 教材データ。`window.LESSON_DATA` に入れている（ファイルを直接開いても動くように JSON ではなく JS）
+
+## 教材データの形（data/lessons.js）
+- `chapters[]` … `{ id, title, sub, lessons: [レッスンID], ready }`。ready:false は「準備中」の棚
+- `lessons[]` … `{ id, title, sub, talk: [Bulan のひとこと], words: [...], sentences: [...] }`
+  - `words[]` … `{ w: インドネシア語, yomi: カタカナ, ja: 意味, ex: 例文, exJa: 例文の訳, note?: ひとこと }`
+  - `sentences[]` … 並べかえ問題 `{ ja: 日本語, tokens: [正しい順の語] }`
+
+## 学習記録（localStorage `indonesia.v1`）
+`streak`（連続日数・最長・最終日）/ `tickets`（おやすみの栞。最大3）/ `drops`（月のしずく）/ `exp`（経験値）/
+`done`（レッスンID → 星・回数・日付）/ `learned`（覚えた単語）/ `weak`（まちがえた回数）/ `badges`（実績ID → 日付）/
+`owned`・`outfit`（きせかえ）/ `stats`（正解数など）/ `settings.rate`（読み上げの速さ）/ `updated_at`
+
+## ゲームの仕組み
+- ログインボーナス: その日はじめて開くと 10＋5×（7日周期の何日目か）しずく。7日目は +30 と栞1枚
+- 1日あいても栞があれば連続がつながる
+- レッスン: しずく 20＋2×正解（全問正解 +15）、経験値 20＋3×正解。レベル = floor(√(経験値/25))＋1
+- きせかえ: しずくで買う。レベル制限・実績でもらえるものあり
+- 実績: `BADGES`（銅・銀・金）
+
+## 読み上げ
+Web Speech API（`id-ID`）。インドネシア語の声がない端末では、設定画面に入れ方を出す。

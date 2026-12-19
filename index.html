@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0b16">
+<title>月下図書室 〜Perpustakaan Bulan〜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,600&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0b16; --bg2:#17121f; --card:#1f1829; --card2:#2a2136; --line:#3a2f4a;
+  --text:#ece6f3; --sub:#a99bbd; --dim:#6f6385;
+  --accent:#a68bd6; --accent2:#7c63b0; --moon:#efdcae; --good:#8fd3b6; --bad:#e58f9f;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-size:16px;line-height:1.6}
+body{min-height:100dvh;background:
+  radial-gradient(ellipse 120% 60% at 80% -10%, rgba(166,139,214,.18), transparent 60%),
+  radial-gradient(ellipse 80% 40% at 0% 100%, rgba(124,99,176,.12), transparent 60%), var(--bg);
+  background-attachment:fixed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.6}
+main{position:relative;z-index:1}
+
+/* タイトル */
+.logo{text-align:center;padding:10px 0 4px}
+.logo .ja{font-family:"Shippori Mincho",serif;font-weight:700;font-size:28px;letter-spacing:.18em;color:var(--moon);
+  text-shadow:0 0 18px rgba(239,220,174,.25)}
+.logo .ja .moon{display:inline-block;width:.9em;height:.9em;vertical-align:-.08em;margin-right:.25em}
+.logo .en{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;color:var(--accent);letter-spacing:.06em;margin-top:-2px}
+.logo .en::before,.logo .en::after{content:"";display:inline-block;width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--accent));vertical-align:middle;margin:0 10px}
+.logo .en::after{transform:scaleX(-1)}
+
+/* カード類 */
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0}
+.h2{font-family:"Shippori Mincho",serif;font-size:18px;font-weight:700;margin:0 0 10px;color:var(--moon);letter-spacing:.08em}
+.h2 small{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--sub);font-weight:400;margin-left:8px;letter-spacing:0;font-size:15px}
+.sub{color:var(--sub);font-size:14px}
+.btn{display:block;width:100%;padding:15px 18px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#140f1c;font-weight:700;font-size:17px;text-align:center;box-shadow:0 6px 20px rgba(124,99,176,.35)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn[disabled]{opacity:.4}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+
+/* ホーム：Bulan */
+.hero{display:flex;gap:6px;align-items:flex-end}
+.hero .bulan{width:150px;flex:none}
+.bubble{position:relative;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;margin-bottom:40px}
+.bubble::after{content:"";position:absolute;left:-8px;bottom:18px;border:8px solid transparent;border-right-color:var(--card2);border-left:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--moon);line-height:1.2}
+.stat span{font-size:12px;color:var(--sub)}
+.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--moon));border-radius:9px}
+
+/* 本棚 */
+.shelf{margin:10px 0 18px}
+.shelf .label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+.shelf .label b{font-family:"Shippori Mincho",serif;color:var(--text)}
+.shelf .label i{font-family:"Cormorant Garamond",serif;color:var(--sub)}
+.books{display:flex;gap:6px;align-items:flex-end;min-height:100px;padding:0 8px;border-bottom:6px solid #3b2d26;
+  background:linear-gradient(180deg,transparent 70%,rgba(0,0,0,.25));border-radius:4px 4px 0 0}
+.book{width:34px;border-radius:3px 3px 1px 1px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;
+  font-size:11px;font-family:"Shippori Mincho",serif;letter-spacing:.1em;padding:6px 0;color:#1a1322;font-weight:700;position:relative}
+.book.done{box-shadow:inset -3px 0 0 rgba(0,0,0,.2), 0 0 10px rgba(239,220,174,.15)}
+.book.todo{background:transparent!important;border:1px dashed var(--dim);color:var(--dim)}
+.book.next{border:1px solid var(--moon);color:var(--moon);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 14px rgba(239,220,174,.45)}}
+.book.locked{background:transparent!important;border:1px dashed #2c2438;color:#2c2438}
+
+/* レッスン一覧 */
+.lesson{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);margin:8px 0;width:100%;text-align:left}
+.lesson .no{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:20px;background:var(--card2);color:var(--moon);flex:none}
+.lesson.done .no{background:var(--moon);color:#1a1322}
+.lesson .t{font-weight:700}
+.lesson .s{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--sub);font-size:15px}
+.lesson .stars-got{color:var(--moon);font-size:13px;letter-spacing:2px}
+.lesson[disabled]{opacity:.35}
+
+/* レッスン画面 */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.topbar .close{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:18px;color:var(--sub)}
+.topbar .bar{flex:1}
+.talk{display:flex;gap:8px;align-items:flex-end;margin:10px 0}
+.talk .bulan{width:84px;flex:none}
+.talk .bubble{margin-bottom:24px;flex:1}
+.flash{perspective:1000px;margin:12px 0}
+.flash .inner{position:relative;min-height:250px;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .inner{transform:rotateY(180deg)}
+.flash .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;border:1px solid var(--line);
+  background:linear-gradient(160deg,var(--card2),var(--bg2));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.flash .back{transform:rotateY(180deg)}
+.flash .w{font-family:"Cormorant Garamond",serif;font-size:40px;font-weight:600;color:var(--moon);line-height:1.15}
+.flash .y{color:var(--sub);margin-top:4px}
+.flash .m{font-size:26px;font-weight:700;font-family:"Shippori Mincho",serif}
+.flash .ex{margin-top:14px;font-size:15px;color:var(--sub)}
+.flash .ex b{color:var(--text);font-weight:500;font-family:"Cormorant Garamond",serif;font-size:19px;font-style:italic}
+.flash .note{margin-top:10px;font-size:13px;color:var(--accent);background:rgba(166,139,214,.1);padding:4px 10px;border-radius:99px}
+.speak{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;margin-top:12px;color:var(--moon)}
+.speak.sm{width:40px;height:40px;font-size:17px;margin:0}
+.hint{font-size:13px;color:var(--dim);text-align:center}
+
+.q-title{font-size:14px;color:var(--sub);margin:6px 0}
+.q-main{font-size:28px;font-weight:700;text-align:center;margin:18px 0;font-family:"Shippori Mincho",serif}
+.q-main.id{font-family:"Cormorant Garamond",serif;color:var(--moon);font-size:36px}
+.choices{display:grid;gap:10px}
+.choice{padding:15px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:17px;text-align:center}
+.choice.id{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600}
+.choice.ok{border-color:var(--good);background:rgba(143,211,182,.12)}
+.choice.ng{border-color:var(--bad);background:rgba(229,143,159,.12)}
+.tokens{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border-radius:14px;border:1px dashed var(--line);margin:10px 0}
+.tok{padding:9px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600}
+.tok.used{opacity:.2;pointer-events:none}
+.feedback{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:30;
+  background:var(--card);border-top:1px solid var(--line);transform:translateY(100%);transition:transform .25s}
+.feedback.show{transform:none}
+.feedback .inner{max-width:640px;margin:0 auto}
+.feedback .msg{font-weight:700;font-size:18px;margin-bottom:4px}
+.feedback.ok .msg{color:var(--good)} .feedback.ng .msg{color:var(--bad)}
+.feedback .ans{color:var(--sub);margin-bottom:10px;font-size:15px}
+
+/* 実績 */
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.trophy{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);text-align:center}
+.trophy .ic{font-size:30px;line-height:1.2;filter:grayscale(1) brightness(.5)}
+.trophy .n{font-weight:700;font-size:14px;margin-top:4px}
+.trophy .d{font-size:12px;color:var(--sub)}
+.trophy.got .ic{filter:none}
+.trophy.got.gold{border-color:#d9b866} .trophy.got.silver{border-color:#b8b8c8} .trophy.got.bronze{border-color:#b58560}
+.trophy:not(.got){opacity:.6}
+
+/* きせかえ */
+.dress{display:flex;justify-content:center}
+.dress .bulan{width:200px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.item{padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-size:13px}
+.item .sw{width:30px;height:30px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--line)}
+.item.on{border-color:var(--moon);box-shadow:0 0 0 1px var(--moon) inset}
+.item .cost{color:var(--moon);font-size:12px}
+.item.lock{opacity:.45}
+
+/* 下のナビ */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(14,11,22,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{padding:10px 0 8px;font-size:11px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .g{font-size:20px;line-height:1}
+nav button.on{color:var(--moon)}
+body.in-lesson nav{display:none}
+
+/* モーダル */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(6,4,10,.75);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal .box{width:100%;max-width:400px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;animation:pop .35s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.modal .big{font-family:"Cormorant Garamond",serif;font-size:46px;color:var(--moon);font-weight:600;line-height:1.1}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px 0}
+.days div{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--dim)}
+.days div.got{background:var(--moon);color:#1a1322;border-color:var(--moon);font-weight:700}
+.days div.today{outline:2px solid var(--accent);outline-offset:1px}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);z-index:60;background:var(--card2);border:1px solid var(--moon);
+  padding:10px 16px;border-radius:999px;font-size:14px;transition:transform .3s;max-width:90vw;width:max-content}
+.toast.show{transform:translate(-50%,0)}
+label.set{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+input[type=range]{width:50%;accent-color:var(--accent)}
+textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+.hidden{display:none!important}
+
+/* Bulan の着せ替え（SVG の中の表示切替） */
+.bulan [data-acc]{display:none}
+.bulan.acc-glasses [data-acc=glasses],.bulan.acc-headphones [data-acc=headphones],.bulan.acc-catears [data-acc=catears],
+.bulan.acc-scarf [data-acc=scarf],.bulan.acc-book [data-acc=book],.bulan.acc-pin [data-acc=pin],.bulan.acc-star [data-acc=star]{display:inline}
+.bulan [data-mood]{display:none}
+.bulan.mood-sleepy [data-mood=sleepy],.bulan.mood-happy [data-mood=happy],.bulan.mood-wow [data-mood=wow]{display:inline}
+.bulan .blink{animation:blink 5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.bulan .sway{animation:sway 6s ease-in-out infinite;transform-origin:100px 200px}
+@keyframes sway{50%{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.bulan .sway,.bulan .blink,.book.next{animation:none}}
+</style>
+</head>
+<body>
+<svg class="stars" id="stars" aria-hidden="true"></svg>
+
+<!-- Bulan（オリジナルキャラ）。clone して使う -->
+<template id="bulan-tpl">
+<svg class="bulan" viewBox="0 0 200 250" role="img" aria-label="司書の Bulan">
+  <g class="sway">
+    <!-- 後ろ髪 -->
+    <path d="M42 92 C36 150 44 196 60 214 L140 214 C156 196 164 150 158 92 C150 40 50 40 42 92Z" fill="#1c1626"/>
+    <!-- パーカー（体） -->
+    <path class="hood" d="M38 250 C38 196 58 172 100 170 C142 172 162 196 162 250Z" fill="var(--hood,#5b4a7e)"/>
+    <path d="M70 176 C78 196 122 196 130 176" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
+    <path d="M86 186 L84 214 M114 186 L116 214" stroke="#e9e1f2" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="84" cy="216" r="3" fill="#e9e1f2"/><circle cx="116" cy="216" r="3" fill="#e9e1f2"/>
+    <path d="M62 250 C64 226 72 214 78 210 M138 250 C136 226 128 214 122 210" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
+    <!-- 首 -->
+    <rect x="90" y="150" width="20" height="24" rx="8" fill="#f1dfd6"/>
+    <!-- 顔 -->
+    <path d="M58 98 C58 62 142 62 142 98 C142 136 124 160 100 160 C76 160 58 136 58 98Z" fill="#f6e6dd"/>
+    <!-- ほっぺ -->
+    <ellipse cx="74" cy="128" rx="9" ry="5" fill="#e9a8b4" opacity=".45"/>
+    <ellipse cx="126" cy="128" rx="9" ry="5" fill="#e9a8b4" opacity=".45"/>
+    <!-- 目：ねむそう -->
+    <g data-mood="sleepy">
+      <g class="blink" style="transform-origin:100px 112px">
+        <path d="M68 113 C72 106 88 106 92 113 C88 120 72 120 68 113Z" fill="#2a2140"/>
+        <path d="M108 113 C112 106 128 106 132 113 C128 120 112 120 108 113Z" fill="#2a2140"/>
+        <circle cx="82" cy="114" r="4" fill="#9a84cf"/><circle cx="122" cy="114" r="4" fill="#9a84cf"/>
+        <circle cx="84" cy="112" r="1.4" fill="#fff"/><circle cx="124" cy="112" r="1.4" fill="#fff"/>
+      </g>
+      <path d="M66 110 C74 104 88 104 94 110" fill="#f6e6dd" stroke="#2a2140" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M106 110 C112 104 126 104 134 110" fill="#f6e6dd" stroke="#2a2140" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M95 136 Q100 138 105 136" fill="none" stroke="#a0606e" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <!-- 目：うれしい -->
+    <g data-mood="happy">
+      <path d="M68 114 Q80 104 92 114" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/>
+      <path d="M108 114 Q120 104 132 114" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/>
+      <path d="M93 134 Q100 141 107 134" fill="#a0606e" stroke="#a0606e" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <!-- 目：おどろき -->
+    <g data-mood="wow">
+      <ellipse cx="80" cy="113" rx="8" ry="9" fill="#2a2140"/><ellipse cx="120" cy="113" rx="8" ry="9" fill="#2a2140"/>
+      <circle cx="80" cy="114" r="4.5" fill="#9a84cf"/><circle cx="120" cy="114" r="4.5" fill="#9a84cf"/>
+      <circle cx="82" cy="110" r="2" fill="#fff"/><circle cx="122" cy="110" r="2" fill="#fff"/>
+      <ellipse cx="100" cy="138" rx="4" ry="5" fill="#a0606e"/>
+    </g>
+    <!-- 前髪 -->
+    <path d="M52 100 C48 56 80 40 104 42 C134 44 156 64 150 104 C144 92 138 84 132 80 C130 92 124 96 118 98 C120 88 118 80 114 76
+             C108 88 98 96 86 98 C90 90 90 82 88 78 C80 88 70 94 60 96 C58 98 54 100 52 100Z" fill="#241c31"/>
+    <path d="M52 100 C50 130 54 160 62 176 C58 150 58 124 62 102Z M150 104 C152 132 148 160 140 176 C144 150 144 124 140 102Z" fill="#241c31"/>
+    <path d="M78 54 C92 48 112 48 124 54" fill="none" stroke="#3d3152" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <!-- 三日月ヘアピン -->
+    <g data-acc="pin"><path d="M128 66 a10 10 0 1 0 8 14 a8 8 0 1 1 -8 -14Z" fill="var(--moon)"/></g>
+    <!-- 星ピン -->
+    <g data-acc="star"><path d="M70 64 l3 6 6 1 -4.5 4 1 6.5 -5.5 -3 -5.5 3 1 -6.5 -4.5 -4 6 -1Z" fill="#cfe3ff"/></g>
+    <!-- メガネ -->
+    <g data-acc="glasses" fill="none" stroke="#c9b27a" stroke-width="2.2">
+      <circle cx="80" cy="113" r="13"/><circle cx="120" cy="113" r="13"/><path d="M93 112 Q100 108 107 112"/>
+    </g>
+    <!-- ねこ耳 -->
+    <g data-acc="catears">
+      <path d="M58 70 L54 34 L84 54Z" fill="var(--hood,#5b4a7e)"/><path d="M142 70 L146 34 L116 54Z" fill="var(--hood,#5b4a7e)"/>
+      <path d="M62 62 L60 44 L76 54Z" fill="#e9a8b4" opacity=".6"/><path d="M138 62 L140 44 L124 54Z" fill="#e9a8b4" opacity=".6"/>
+    </g>
+    <!-- ヘッドホン -->
+    <g data-acc="headphones">
+      <path d="M50 108 C44 50 156 50 150 108" fill="none" stroke="#2f2840" stroke-width="7"/>
+      <rect x="40" y="98" width="18" height="30" rx="8" fill="#2f2840"/><rect x="142" y="98" width="18" height="30" rx="8" fill="#2f2840"/>
+      <rect x="44" y="104" width="10" height="18" rx="4" fill="var(--accent)"/><rect x="146" y="104" width="10" height="18" rx="4" fill="var(--accent)"/>
+    </g>
+    <!-- マフラー -->
+    <g data-acc="scarf">
+      <path d="M66 168 C80 180 120 180 134 168 L138 184 C120 196 80 196 62 184Z" fill="#3b4f7a"/>
+      <path d="M120 182 L128 230 L112 230 L108 186Z" fill="#344670"/>
+      <circle cx="80" cy="182" r="2" fill="#efdcae"/><circle cx="100" cy="186" r="2" fill="#efdcae"/><circle cx="118" cy="182" r="2" fill="#efdcae"/>
+    </g>
+    <!-- 本を持つ -->
+    <g data-acc="book">
+      <rect x="66" y="206" width="68" height="40" rx="4" fill="#6b3f3f"/>
+      <rect x="70" y="210" width="60" height="32" rx="2" fill="#f4ead8"/>
+      <path d="M100 210 L100 242" stroke="#c9b28a" stroke-width="2"/>
+      <path d="M92 220 a6 6 0 1 0 5 8 a5 5 0 1 1 -5 -8Z" fill="#c9a24a"/>
+    </g>
+  </g>
+</svg>
+</template>
+
+<main class="wrap" id="app"></main>
+
+<nav id="nav"><div class="in">
+  <button data-go="home" class="on"><span class="g">☾</span>ホーム</button>
+  <button data-go="lessons"><span class="g">▤</span>本棚</button>
+  <button data-go="trophies"><span class="g">✦</span>実績</button>
+  <button data-go="dress"><span class="g">♢</span>きせかえ</button>
+  <button data-go="settings"><span class="g">⚙</span>設定</button>
+</div></nav>
+
+<div class="feedback" id="feedback"><div class="inner">
+  <div class="msg" id="fb-msg"></div><div class="ans" id="fb-ans"></div>
+  <button class="btn" id="fb-next">つぎへ</button>
+</div></div>
+<div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data/lessons.js"></script>
+<script>
+"use strict";
+/* ========== 保存 ========== */
+const KEY = "indonesia.v1";
+const DATA = window.LESSON_DATA;
+const LESSONS = Object.fromEntries(DATA.lessons.map(l => [l.id, l]));
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const dayDiff = (a, b) => Math.round((new Date(b + "T00:00") - new Date(a + "T00:00")) / 86400000);
+
+function freshState(){
+  return {
+    _readme: "月下図書室の学習記録。streak=連続日数, drops=月のしずく(ポイント), exp=経験値, done=終えたレッスン, learned=覚えた単語, weak=まちがえた回数, badges=実績, outfit=きせかえ",
+    v: 1, updated_at: new Date().toISOString(),
+    streak: { count: 0, best: 0, last: null }, tickets: 0, bonusDays: [],
+    drops: 0, exp: 0, done: {}, learned: {}, weak: {}, badges: {},
+    owned: ["hood-purple", "pin"], outfit: { hood: "hood-purple", acc: ["pin"] },
+    stats: { answered: 0, correct: 0, perfect: 0, lessons: 0 },
+    settings: { rate: 0.85 }
+  };
+}
+let S;
+try { S = Object.assign(freshState(), JSON.parse(localStorage.getItem(KEY) || "null") || {}); } catch (e) { S = freshState(); }
+function save(){ S.updated_at = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ========== レベル ========== */
+const levelOf = exp => Math.floor(Math.sqrt(exp / 25)) + 1;
+const expFor = lv => 25 * (lv - 1) * (lv - 1);
+
+/* ========== きせかえアイテム ========== */
+const ITEMS = [
+  { id: "hood-purple", type: "hood", name: "すみれパーカー", color: "#5b4a7e", cost: 0 },
+  { id: "hood-black",  type: "hood", name: "夜色パーカー",   color: "#2b2633", cost: 60 },
+  { id: "hood-navy",   type: "hood", name: "深海パーカー",   color: "#2f3f66", cost: 80 },
+  { id: "hood-wine",   type: "hood", name: "葡萄酒パーカー", color: "#5e2f45", cost: 100 },
+  { id: "hood-white",  type: "hood", name: "月光パーカー",   color: "#d9d2e6", cost: 150, lv: 4 },
+  { id: "pin",       type: "acc", name: "三日月ピン",  icon: "☾", cost: 0 },
+  { id: "glasses",   type: "acc", name: "まるメガネ",  icon: "◎", cost: 80 },
+  { id: "headphones",type: "acc", name: "ヘッドホン",  icon: "♫", cost: 120, lv: 2 },
+  { id: "star",      type: "acc", name: "星のピン",    icon: "✧", cost: 60 },
+  { id: "scarf",     type: "acc", name: "星空マフラー",icon: "≋", cost: 150, lv: 3 },
+  { id: "catears",   type: "acc", name: "ねこ耳フード",icon: "ᓚ", cost: 200, lv: 5 },
+  { id: "book",      type: "acc", name: "月の本",      icon: "▥", cost: 0, badge: "chapter1" }
+];
+
+/* ========== 実績・トロフィー ========== */
+const BADGES = [
+  { id: "first",     ic: "📖", n: "はじめの一冊",   d: "レッスンを1つ終える",     t: "bronze", ok: s => s.stats.lessons >= 1 },
+  { id: "three",     ic: "📚", n: "本の虫",         d: "レッスンを3つ終える",     t: "bronze", ok: s => Object.keys(s.done).length >= 3 },
+  { id: "chapter1",  ic: "🌙", n: "第1章 読了",     d: "第1章をすべて終える（月の本がもらえる）", t: "silver", ok: s => DATA.chapters[0].lessons.every(id => s.done[id]) },
+  { id: "perfect",   ic: "💎", n: "満月",           d: "全問正解でレッスンを終える", t: "silver", ok: s => s.stats.perfect >= 1 },
+  { id: "perfect5",  ic: "🔮", n: "満ちる月",       d: "全問正解を5回",           t: "gold",   ok: s => s.stats.perfect >= 5 },
+  { id: "streak3",   ic: "🕯️", n: "三夜つづけて",   d: "3日連続で来る",           t: "bronze", ok: s => s.streak.best >= 3 },
+  { id: "streak7",   ic: "🏮", n: "七夜の灯り",     d: "7日連続で来る",           t: "silver", ok: s => s.streak.best >= 7 },
+  { id: "streak30",  ic: "👑", n: "月の満ち欠け",   d: "30日連続で来る",          t: "gold",   ok: s => s.streak.best >= 30 },
+  { id: "correct50", ic: "✒️", n: "五十のことば",   d: "50問正解",                t: "bronze", ok: s => s.stats.correct >= 50 },
+  { id: "correct300",ic: "🪶", n: "三百のことば",   d: "300問正解",               t: "gold",   ok: s => s.stats.correct >= 300 },
+  { id: "words20",   ic: "🔖", n: "しおり20枚",     d: "単語を20個おぼえる",      t: "silver", ok: s => Object.keys(s.learned).length >= 20 },
+  { id: "owl",       ic: "🦉", n: "夜ふかし司書",   d: "夜9時すぎに勉強する",     t: "bronze", ok: s => s._owl },
+  { id: "dress",     ic: "🎀", n: "おめかし",       d: "きせかえアイテムを1つ買う", t: "bronze", ok: s => s.owned.length > 2 },
+  { id: "level5",    ic: "⭐", n: "Lv.5",           d: "レベル5になる",           t: "silver", ok: s => levelOf(s.exp) >= 5 }
+];
+function checkBadges(){
+  const got = [];
+  for (const b of BADGES) if (!S.badges[b.id] && b.ok(S)) { S.badges[b.id] = today(); got.push(b); }
+  if (S.badges.chapter1 && !S.owned.includes("book")) S.owned.push("book");
+  if (got.length) save();
+  return got;
+}
+
+/* ========== 読み上げ（Web Speech API） ========== */
+let ID_VOICE = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  ID_VOICE = vs.find(v => /^id[-_]/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v => /^id/i.test(v.lang)) || null;
+}
+const hasTTS = "speechSynthesis" in window;
+if (hasTTS) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+function speak(text, slow){
+  if (!hasTTS) return toast("この端末は読み上げに対応していないみたい");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "id-ID"; if (ID_VOICE) u.voice = ID_VOICE;
+  u.rate = slow ? 0.6 : (S.settings.rate || 0.85);
+  speechSynthesis.speak(u);
+}
+
+/* ========== 小物 ========== */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+function h(html){ const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400); }
+function bulan(mood, cls){
+  const svg = $("#bulan-tpl").content.firstElementChild.cloneNode(true);
+  svg.classList.add("mood-" + (mood || "sleepy"));
+  if (cls) svg.classList.add(cls);
+  const hood = ITEMS.find(i => i.id === S.outfit.hood);
+  svg.style.setProperty("--hood", hood ? hood.color : "#5b4a7e");
+  for (const a of S.outfit.acc) svg.classList.add("acc-" + a);
+  return svg;
+}
+function mountBulan(el, mood){ el.replaceWith(bulan(mood)); }
+function stars(){
+  const s = $("#stars"); const w = innerWidth, hh = innerHeight; let out = "";
+  for (let i = 0; i < 60; i++) { const r = Math.random() * 1.2 + .3; out += `<circle cx="${Math.random()*w}" cy="${Math.random()*hh}" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"/>`; }
+  s.setAttribute("viewBox", `0 0 ${w} ${hh}`); s.innerHTML = out;
+}
+const MOON_SVG = `<svg class="moon" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15 7.5 7.5 0 1 1 -6 -15Z" fill="currentColor"/></svg>`;
+function logo(){ return `<div class="logo"><div class="ja">${MOON_SVG}月下図書室</div><div class="en">Perpustakaan Bulan</div></div>`; }
+
+/* ========== ログインボーナス ========== */
+function loginBonus(){
+  const t = today();
+  if (S.streak.last === t) return null;
+  let used = false;
+  if (S.streak.last && dayDiff(S.streak.last, t) === 1) S.streak.count++;
+  else if (S.streak.last && dayDiff(S.streak.last, t) === 2 && S.tickets > 0) { S.tickets--; S.streak.count++; used = true; }
+  else S.streak.count = 1;
+  S.streak.last = t;
+  S.streak.best = Math.max(S.streak.best, S.streak.count);
+  const day = ((S.streak.count - 1) % 7) + 1;
+  const drops = 10 + day * 5 + (day === 7 ? 30 : 0);
+  let ticket = false;
+  if (day === 7 && S.tickets < 3) { S.tickets++; ticket = true; }
+  S.drops += drops;
+  save();
+  return { drops, day, used, ticket };
+}
+function showBonus(b, then){
+  const cells = Array.from({ length: 7 }, (_, i) => `<div class="${i < b.day ? "got" : ""} ${i === b.day - 1 ? "today" : ""}">${i + 1}日${i === 6 ? "★" : ""}</div>`).join("");
+  openModal(`
+    <div class="sub">今夜も来てくれたね</div>
+    <div class="h2" style="margin:6px 0 0">ログインボーナス</div>
+    <div id="mb-bulan" style="width:120px;margin:4px auto"></div>
+    <div class="big">+${b.drops}</div><div class="sub">月のしずく</div>
+    <div class="days">${cells}</div>
+    <div class="sub">連続 <b style="color:var(--moon)">${S.streak.count}</b> 日目${b.used ? "（おやすみの栞を1枚使って、連続をつないだよ）" : ""}${b.ticket ? "<br>7日達成！ おやすみの栞を1枚もらった" : ""}</div>
+    <button class="btn" style="margin-top:14px" data-close>受けとる</button>`, then);
+  mountBulan($("#mb-bulan"), "happy");
+}
+function openModal(html, onClose){
+  const box = $("#modal-box"); box.innerHTML = html; $("#modal").classList.add("show");
+  box.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => { $("#modal").classList.remove("show"); onClose && onClose(); }));
+}
+function showBadges(list, then){
+  if (!list.length) return then && then();
+  const b = list[0];
+  openModal(`<div class="sub">実績を解除</div><div style="font-size:56px;margin:8px 0">${b.ic}</div>
+    <div class="h2">${esc(b.n)}</div><div class="sub">${esc(b.d)}</div>
+    <button class="btn" style="margin-top:16px" data-close>やった</button>`, () => showBadges(list.slice(1), then));
+}
+
+/* ========== 画面：ホーム ========== */
+const LINES = [
+  "……今日も、ちょっとだけ読んでいく？",
+  "眠いけど……あなたが来るなら起きてる。",
+  "1日1冊。それで十分。",
+  "Selamat malam。……こんばんは、って意味。",
+  "まちがえても大丈夫。本は逃げないから。"
+];
+function nextLesson(){
+  for (const ch of DATA.chapters) for (const id of ch.lessons) if (!S.done[id]) return LESSONS[id];
+  return null;
+}
+function renderHome(){
+  const lv = levelOf(S.exp), pct = Math.min(100, ((S.exp - expFor(lv)) / (expFor(lv + 1) - expFor(lv))) * 100);
+  const nx = nextLesson();
+  const weakN = Object.keys(S.weak).length;
+  app.innerHTML = logo() + `
+    <div class="hero"><div id="h-bulan" class="bulan"></div>
+      <div class="bubble grow">${esc(LINES[new Date().getDate() % LINES.length])}</div></div>
+    <div class="card" style="margin-top:0">
+      <div class="stats">
+        <div class="stat"><b>${S.streak.count}</b><span>連続日数</span></div>
+        <div class="stat"><b>${S.drops}</b><span>月のしずく</span></div>
+        <div class="stat"><b>${Object.keys(S.learned).length}</b><span>覚えた単語</span></div>
+      </div>
+      <div class="row" style="margin-top:12px"><span class="sub">Bulan の Lv.<b style="color:var(--moon);font-size:18px">${lv}</b></span>
+        <div class="bar grow"><i style="width:${pct}%"></i></div></div>
+      <div class="sub" style="margin-top:6px;font-size:12px">おやすみの栞 ${"🔖".repeat(S.tickets) || "なし"}（1日休んでも連続がつながる）</div>
+    </div>
+    ${nx ? `<button class="btn" id="go-next">つづきを読む：${esc(nx.title)}</button>` : `<div class="card sub">いま読める本は全部読んだよ。次の章は準備中……</div>`}
+    ${weakN >= 3 ? `<button class="btn ghost" id="go-review" style="margin-top:10px">復習の本をひらく（${weakN}語）</button>` : ""}
+    <div class="card"><div class="h2">本棚<small>Rak Buku</small></div>${shelves()}</div>`;
+  mountBulan($("#h-bulan"), "sleepy");
+  nx && $("#go-next").addEventListener("click", () => startLesson(nx.id));
+  weakN >= 3 && $("#go-review").addEventListener("click", startReview);
+  app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => startLesson(b.dataset.lesson)));
+}
+const SPINES = ["#c9a7e8", "#e8c7a7", "#a7c9e8", "#e8a7b8", "#b8e8a7", "#e8e0a7", "#a7e8d8"];
+function shelves(){
+  const nx = nextLesson();
+  return DATA.chapters.map((ch, ci) => {
+    const books = ch.ready
+      ? ch.lessons.map((id, i) => {
+          const l = LESSONS[id], done = !!S.done[id];
+          const cls = done ? "done" : (nx && nx.id === id ? "next" : "todo");
+          return `<button class="book ${cls}" data-lesson="${id}" style="height:${Math.max(70, l.title.length * 13 + 18) + (i % 3) * 6}px;background:${SPINES[(ci + i) % SPINES.length]}">${esc(l.title)}</button>`;
+        }).join("")
+      : Array.from({ length: 5 }, (_, i) => `<span class="book locked" style="height:${60 + (i % 3) * 8}px"></span>`).join("");
+    const n = ch.lessons.filter(id => S.done[id]).length;
+    return `<div class="shelf"><div class="label"><b>第${ch.id}章 ${esc(ch.title)}</b><i>${esc(ch.sub)} ${ch.ready ? n + "/" + ch.lessons.length : "準備中"}</i></div><div class="books">${books}</div></div>`;
+  }).join("");
+}
+
+/* ========== 画面：レッスン一覧 ========== */
+function renderLessons(){
+  const nx = nextLesson();
+  app.innerHTML = logo() + DATA.chapters.map(ch => `
+    <div class="card"><div class="h2">第${ch.id}章 ${esc(ch.title)}<small>${esc(ch.sub)}</small></div>
+    ${ch.ready ? ch.lessons.map((id, i) => {
+      const l = LESSONS[id], d = S.done[id];
+      const open = d || (nx && nx.id === id) || i === 0;
+      return `<button class="lesson ${d ? "done" : ""}" data-lesson="${id}" ${open ? "" : "disabled"}>
+        <span class="no">${i + 1}</span><span class="grow"><span class="t">${esc(l.title)}</span><br><span class="s">${esc(l.sub)}</span></span>
+        <span class="stars-got">${d ? "★".repeat(d.best) + "☆".repeat(3 - d.best) : ""}</span></button>`;
+    }).join("") : `<div class="sub">この棚の本はまだ書いているところ。</div>`}</div>`).join("");
+  app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => startLesson(b.dataset.lesson)));
+}
+
+/* ========== レッスンの進行 ========== */
+let L = null; // 今のレッスン
+function allWordsBefore(id){
+  const out = [];
+  for (const l of DATA.lessons) { out.push(...l.words); if (l.id === id) break; }
+  return out;
+}
+function makeQuestions(words, sentences, pool){
+  const qs = [];
+  const canListen = hasTTS;
+  for (const w of shuffle(words)) {
+    const r = Math.random();
+    if (canListen && r < .3) qs.push({ type: "listen", w });
+    else if (r < .65) qs.push({ type: "id2ja", w });
+    else qs.push({ type: "ja2id", w });
+  }
+  for (const s of shuffle(sentences || []).slice(0, 2)) qs.push({ type: "order", s });
+  const list = shuffle(qs).slice(0, 10);
+  for (const q of list) if (q.w) q.opts = shuffle([q.w, ...shuffle(pool.filter(p => p.w !== q.w.w && p.ja !== q.w.ja)).slice(0, 3)]);
+  return list;
+}
+function startLesson(id){
+  const l = LESSONS[id];
+  L = { id, lesson: l, step: "talk", talkI: 0, cardI: 0, qs: makeQuestions(l.words, l.sentences, allWordsBefore(id)), qI: 0, correct: 0, miss: [] };
+  document.body.classList.add("in-lesson");
+  renderLesson();
+}
+function startReview(){
+  const all = DATA.lessons.flatMap(l => l.words);
+  const words = all.filter(w => S.weak[w.w]).slice(0, 8);
+  const l = { id: "review", title: "復習の本", sub: "Ulangan", talk: ["……まちがえた単語、もう一回だけ見ておこう。"], words, sentences: [] };
+  L = { id: "review", lesson: l, step: "quiz", talkI: 0, cardI: 0, qs: makeQuestions(words, [], all), qI: 0, correct: 0, miss: [] };
+  document.body.classList.add("in-lesson");
+  renderLesson();
+}
+function exitLesson(){ L = null; document.body.classList.remove("in-lesson"); hideFeedback(); go("home"); }
+function progress(){
+  const total = L.lesson.talk.length + L.lesson.words.length + L.qs.length;
+  const now = L.step === "talk" ? L.talkI : L.step === "cards" ? L.lesson.talk.length + L.cardI : L.lesson.talk.length + L.lesson.words.length + L.qI;
+  return Math.round(now / total * 100);
+}
+function topbar(){
+  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">✕</button><div class="bar"><i style="width:${progress()}%"></i></div></div>`;
+}
+function renderLesson(){
+  scrollTo(0, 0);
+  if (L.step === "talk") return renderTalk();
+  if (L.step === "cards") return renderCard();
+  if (L.step === "quiz") return renderQuiz();
+  if (L.step === "result") return renderResult();
+}
+function bindX(){
+  $("#x").addEventListener("click", () => {
+    openModal(`<div class="h2">今日はここまでにする？</div><div class="sub">このレッスンの記録は残らないよ</div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" data-close>つづける</button><button class="btn" id="quit">やめる</button></div>`);
+    $("#quit").addEventListener("click", () => { $("#modal").classList.remove("show"); exitLesson(); });
+  });
+}
+function renderTalk(){
+  const l = L.lesson;
+  app.innerHTML = topbar() + `
+    <div class="h2" style="text-align:center;margin-top:10px">${esc(l.title)}<small>${esc(l.sub)}</small></div>
+    <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">${esc(l.talk[L.talkI])}</div></div>
+    <button class="btn" id="nx">${L.talkI < l.talk.length - 1 ? "うん" : "単語を見る"}</button>`;
+  mountBulan($("#t-bulan"), L.talkI === 0 ? "sleepy" : "happy");
+  bindX();
+  $("#nx").addEventListener("click", () => {
+    if (L.talkI < l.talk.length - 1) L.talkI++;
+    else L.step = l.words.length ? "cards" : "quiz";
+    renderLesson();
+  });
+}
+function renderCard(){
+  const w = L.lesson.words[L.cardI];
+  app.innerHTML = topbar() + `
+    <div class="sub" style="text-align:center">単語カード ${L.cardI + 1} / ${L.lesson.words.length}</div>
+    <div class="flash" id="flash"><div class="inner">
+      <div class="face front"><div class="w">${esc(w.w)}</div><div class="y">${esc(w.yomi)}</div>
+        <button class="speak" data-say="${esc(w.w)}" aria-label="発音を聞く">🔊</button>
+        <div class="hint" style="margin-top:14px">カードをタップすると意味が出るよ</div></div>
+      <div class="face back"><div class="m">${esc(w.ja)}</div>
+        <div class="ex"><b>${esc(w.ex)}</b><br>${esc(w.exJa)}</div>
+        <button class="speak sm" data-say="${esc(w.ex)}" aria-label="例文を聞く" style="margin-top:10px">🔊</button>
+        ${w.note ? `<div class="note">${esc(w.note)}</div>` : ""}</div>
+    </div></div>
+    <div class="row"><button class="btn ghost" id="slow">🐢 ゆっくり</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : "練習問題へ"}</button></div>
+    <p class="hint">カタカナは目安。🔊 で本物の音を聞いてね</p>`;
+  bindX();
+  $("#flash").addEventListener("click", e => { if (!e.target.closest("[data-say]")) $("#flash").classList.toggle("flip"); });
+  app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); speak(b.dataset.say); }));
+  $("#slow").addEventListener("click", () => speak(w.w, true));
+  speak(w.w);
+  $("#nx").addEventListener("click", () => {
+    if (L.cardI < L.lesson.words.length - 1) L.cardI++; else L.step = "quiz";
+    renderLesson();
+  });
+}
+function renderQuiz(){
+  const q = L.qs[L.qI];
+  if (!q) { L.step = "result"; return renderLesson(); }
+  let body = "";
+  if (q.type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
+      <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">🔊</button></div>
+      <div class="choices">${q.opts.map(o => `<button class="choice" data-v="${esc(o.w)}">${esc(o.ja)}</button>`).join("")}</div>`;
+  if (q.type === "ja2id") body = `<div class="q-title">インドネシア語でいうと？</div><div class="q-main">${esc(q.w.ja)}</div>
+      <div class="choices">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
+  if (q.type === "listen") body = `<div class="q-title">聞こえた言葉はどれ？</div>
+      <div style="text-align:center;margin:18px 0"><button class="speak" id="play" style="width:84px;height:84px;font-size:34px">🔊</button>
+      <div class="hint">もう一度聞くならタップ</div></div>
+      <div class="choices">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
+  if (q.type === "order") body = `<div class="q-title">ならべかえて文にしよう</div><div class="q-main" style="font-size:22px">${esc(q.s.ja)}</div>
+      <div class="tokens" id="ans"></div><div class="tokens" id="pool" style="border-style:solid">${shuffle(q.s.tokens.map((t, i) => ({ t, i }))).map(o => `<button class="tok" data-i="${o.i}">${esc(o.t)}</button>`).join("")}</div>
+      <div class="row"><button class="btn ghost" id="reset">やりなおす</button><button class="btn" id="check" disabled>こたえる</button></div>`;
+  app.innerHTML = topbar() + `<div class="sub" style="text-align:center">練習 ${L.qI + 1} / ${L.qs.length}</div>` + body;
+  bindX();
+  app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
+  if (q.type === "listen") { $("#play").addEventListener("click", () => speak(q.w.w)); setTimeout(() => speak(q.w.w), 300); }
+  app.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
+    if (app.querySelector(".choice.ok,.choice.ng")) return;
+    const ok = b.dataset.v === q.w.w;
+    b.classList.add(ok ? "ok" : "ng");
+    if (!ok) app.querySelector(`.choice[data-v="${CSS.escape(q.w.w)}"]`).classList.add("ok");
+    answer(ok, `${q.w.w}（${q.w.yomi}）＝ ${q.w.ja}`, q.w);
+  }));
+  if (q.type === "order") {
+    const picked = [];
+    const upd = () => { $("#ans").innerHTML = picked.map(i => `<span class="tok">${esc(q.s.tokens[i])}</span>`).join(""); $("#check").disabled = picked.length !== q.s.tokens.length; };
+    $("#pool").querySelectorAll(".tok").forEach(t => t.addEventListener("click", () => { picked.push(+t.dataset.i); t.classList.add("used"); upd(); }));
+    $("#reset").addEventListener("click", () => { picked.length = 0; $("#pool").querySelectorAll(".tok").forEach(t => t.classList.remove("used")); upd(); });
+    $("#check").addEventListener("click", () => {
+      const ok = picked.map(i => q.s.tokens[i]).join(" ") === q.s.tokens.join(" ");
+      $("#check").disabled = true;
+      answer(ok, q.s.tokens.join(" "), null, q.s.tokens.join(" "));
+    });
+  }
+}
+function answer(ok, ansText, w, sayText){
+  S.stats.answered++;
+  if (ok) { L.correct++; S.stats.correct++; if (w && S.weak[w.w]) { S.weak[w.w]--; if (S.weak[w.w] <= 0) delete S.weak[w.w]; } }
+  else if (w) { L.miss.push(w.w); S.weak[w.w] = (S.weak[w.w] || 0) + 1; }
+  const say = sayText || (w && w.w); if (say) speak(say);
+  const fb = $("#feedback");
+  fb.className = "feedback show " + (ok ? "ok" : "ng");
+  $("#fb-msg").textContent = ok ? ["Bagus!（いいね）", "Benar!（正解）", "Hebat!（すごい）"][Math.floor(Math.random() * 3)] : "おしい……";
+  $("#fb-ans").textContent = ansText;
+  $("#fb-next").onclick = () => { hideFeedback(); L.qI++; renderLesson(); };
+}
+function hideFeedback(){ $("#feedback").className = "feedback"; }
+function renderResult(){
+  const total = L.qs.length, c = L.correct, rate = total ? c / total : 1;
+  const starsN = rate === 1 ? 3 : rate >= .7 ? 2 : 1;
+  const isReview = L.id === "review";
+  const drops = (isReview ? 10 : 20) + c * 2 + (rate === 1 ? 15 : 0);
+  const exp = (isReview ? 10 : 20) + c * 3;
+  const lvBefore = levelOf(S.exp);
+  S.drops += drops; S.exp += exp; S.stats.lessons++;
+  if (rate === 1) S.stats.perfect++;
+  if (new Date().getHours() >= 21) S._owl = true;
+  if (!isReview) {
+    const prev = S.done[L.id];
+    S.done[L.id] = { best: Math.max(starsN, prev ? prev.best : 0), times: (prev ? prev.times : 0) + 1, at: today() };
+    for (const w of L.lesson.words) if (!L.miss.includes(w.w)) S.learned[w.w] = today();
+  }
+  save();
+  const lvUp = levelOf(S.exp) > lvBefore;
+  const got = checkBadges();
+  app.innerHTML = `
+    <div style="text-align:center;margin-top:20px">
+      <div class="sub">${isReview ? "復習おわり" : "本を1冊、読みおえた"}</div>
+      <div class="h2" style="font-size:22px">${esc(L.lesson.title)}</div>
+      <div style="font-size:40px;color:var(--moon);letter-spacing:6px">${"★".repeat(starsN)}<span style="color:var(--dim)">${"★".repeat(3 - starsN)}</span></div>
+      <div id="r-bulan" style="width:150px;margin:0 auto"></div>
+      <div class="card"><div class="stats">
+        <div class="stat"><b>${c}/${total}</b><span>正解</span></div>
+        <div class="stat"><b>+${drops}</b><span>月のしずく</span></div>
+        <div class="stat"><b>+${exp}</b><span>経験値</span></div></div>
+        ${lvUp ? `<p style="color:var(--moon);font-weight:700;margin:12px 0 0">Bulan のレベルが ${levelOf(S.exp)} に上がった！</p>` : ""}
+        ${L.miss.length ? `<p class="sub" style="margin:10px 0 0">まちがえた単語は「復習の本」に入れておいたよ：${L.miss.map(esc).join("、")}</p>` : ""}
+      </div>
+      <div class="bubble" style="margin:0 0 16px">${rate === 1 ? "……全部正解。すごいね、ちょっと目が覚めた。" : rate >= .7 ? "いい感じ。この調子で、またおいで。" : "むずかしかった？ 大丈夫、何回読んでもいいんだよ。"}</div>
+      <button class="btn" id="done">本棚にもどる</button>
+    </div>`;
+  mountBulan($("#r-bulan"), rate >= .7 ? "happy" : "wow");
+  $("#done").addEventListener("click", exitLesson);
+  showBadges(got);
+}
+
+/* ========== 画面：実績 ========== */
+function renderTrophies(){
+  const n = Object.keys(S.badges).length;
+  app.innerHTML = logo() + `<div class="card"><div class="h2">実績とトロフィー<small>Prestasi</small></div>
+    <div class="sub" style="margin-bottom:10px">${n} / ${BADGES.length} 解除　・　これまでの正解 ${S.stats.correct} 問　・　最長連続 ${S.streak.best} 日</div>
+    <div class="trophies">${BADGES.map(b => `<div class="trophy ${b.t} ${S.badges[b.id] ? "got" : ""}">
+      <div class="ic">${b.ic}</div><div class="n">${esc(b.n)}</div><div class="d">${esc(b.d)}</div>
+      <div class="d" style="color:var(--moon)">${S.badges[b.id] ? S.badges[b.id] : { gold: "金", silver: "銀", bronze: "銅" }[b.t]}</div></div>`).join("")}</div></div>`;
+}
+
+/* ========== 画面：きせかえ ========== */
+function renderDress(){
+  const lv = levelOf(S.exp);
+  const itemHtml = type => ITEMS.filter(i => i.type === type).map(i => {
+    const own = S.owned.includes(i.id);
+    const on = type === "hood" ? S.outfit.hood === i.id : S.outfit.acc.includes(i.id);
+    const lockLv = i.lv && lv < i.lv;
+    const lockBadge = i.badge && !S.badges[i.badge];
+    const lock = !own && (lockLv || lockBadge);
+    const sw = type === "hood" ? `<div class="sw" style="background:${i.color}"></div>` : `<div class="sw" style="display:grid;place-items:center;font-size:16px">${i.icon}</div>`;
+    const status = own ? (on ? "着ている" : "持っている") : lockLv ? `Lv.${i.lv}から` : lockBadge ? "実績でもらえる" : `💧${i.cost}`;
+    return `<button class="item ${on ? "on" : ""} ${lock ? "lock" : ""}" data-item="${i.id}">${sw}${esc(i.name)}<div class="cost">${status}</div></button>`;
+  }).join("");
+  app.innerHTML = logo() + `<div class="card"><div class="h2">きせかえ<small>Lemari</small></div>
+    <div class="dress"><div id="d-bulan"></div></div>
+    <div class="sub" style="text-align:center">月のしずく <b style="color:var(--moon)">${S.drops}</b>　・　Lv.${lv}</div></div>
+    <div class="card"><div class="h2">パーカー</div><div class="items">${itemHtml("hood")}</div></div>
+    <div class="card"><div class="h2">アクセサリー<small>いくつでも</small></div><div class="items">${itemHtml("acc")}</div></div>`;
+  mountBulan($("#d-bulan"), "happy");
+  app.querySelectorAll("[data-item]").forEach(b => b.addEventListener("click", () => tapItem(b.dataset.item)));
+}
+function tapItem(id){
+  const i = ITEMS.find(x => x.id === id), lv = levelOf(S.exp);
+  if (!S.owned.includes(id)) {
+    if (i.lv && lv < i.lv) return toast(`Bulan が Lv.${i.lv} になったら買えるよ`);
+    if (i.badge) return toast("実績「第1章 読了」でもらえるよ");
+    if (S.drops < i.cost) return toast(`月のしずくがあと ${i.cost - S.drops} 足りない`);
+    S.drops -= i.cost; S.owned.push(id); toast(`${i.name} を手に入れた`);
+  }
+  if (i.type === "hood") S.outfit.hood = id;
+  else S.outfit.acc = S.outfit.acc.includes(id) ? S.outfit.acc.filter(a => a !== id) : [...S.outfit.acc, id];
+  save();
+  const got = checkBadges();
+  renderDress();
+  showBadges(got);
+}
+
+/* ========== 画面：設定 ========== */
+function renderSettings(){
+  const voiceMsg = !hasTTS ? "この端末のブラウザは読み上げに対応していません。"
+    : ID_VOICE ? `インドネシア語の声：${esc(ID_VOICE.name)}`
+    : "インドネシア語の声が見つかりません。Android なら「設定 → システム → 言語と入力 → 読み上げ（テキスト読み上げの出力）→ Google の音声サービス の歯車 → 音声データをインストール → インドネシア語」を入れてね（端末によってメニュー名が少しちがいます）。";
+  app.innerHTML = logo() + `
+    <div class="card"><div class="h2">読み上げ<small>Suara</small></div>
+      <p class="sub" style="margin-top:0">${voiceMsg}</p>
+      <label class="set">読み上げの速さ <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
+      <button class="btn ghost" id="test" style="margin-top:12px">🔊 ためしに聞く（Selamat malam）</button></div>
+    <div class="card"><div class="h2">クラウド保存<small>Google Drive</small></div>
+      <p class="sub" style="margin-top:0">スマホとタブレットで同じ記録を使えるようにする機能。いま準備中だよ。それまでは下の「書き出し・読み込み」で記録を移せる。</p></div>
+    <div class="card"><div class="h2">記録の書き出し・読み込み</div>
+      <button class="btn ghost" id="exp">記録をコピーする</button>
+      <textarea id="imp" placeholder="ほかの端末でコピーした記録をここに貼りつける" style="margin-top:12px"></textarea>
+      <button class="btn ghost" id="impb" style="margin-top:8px">貼りつけた記録を読み込む</button>
+      <p class="sub">最終更新：${new Date(S.updated_at).toLocaleString("ja-JP")}</p></div>`;
+  $("#rate").addEventListener("input", e => { S.settings.rate = +e.target.value; save(); });
+  $("#test").addEventListener("click", () => speak("Selamat malam"));
+  $("#exp").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(S)); toast("コピーしたよ。ほかの端末で貼りつけてね"); }
+    catch (e) { $("#imp").value = JSON.stringify(S); toast("下の欄に出したので、手でコピーしてね"); }
+  });
+  $("#impb").addEventListener("click", () => {
+    try {
+      const d = JSON.parse($("#imp").value);
+      if (!d || d.v !== 1 || !d.streak) throw 0;
+      openModal(`<div class="h2">記録を読み込む？</div><div class="sub">この端末の記録は、貼りつけた記録に置きかわるよ<br>（貼りつけた記録の最終更新：${esc(new Date(d.updated_at).toLocaleString("ja-JP"))}）</div>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" data-close>やめる</button><button class="btn" id="imp-ok">読み込む</button></div>`);
+      $("#imp-ok").addEventListener("click", () => { S = Object.assign(freshState(), d); save(); $("#modal").classList.remove("show"); toast("読み込んだよ"); go("home"); });
+    } catch (e) { toast("記録の形がちがうみたい。全部コピーできているか確認してね"); }
+  });
+}
+
+/* ========== 画面切り替え ========== */
+const VIEWS = { home: renderHome, lessons: renderLessons, trophies: renderTrophies, dress: renderDress, settings: renderSettings };
+function go(v){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
+  VIEWS[v](); scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+stars();
+go("home");
+const bonus = loginBonus();
+const first = checkBadges();
+if (bonus) { renderHome(); showBonus(bonus, () => showBadges(first)); }
+else showBadges(first);
+</script>
+</body>
+</html>

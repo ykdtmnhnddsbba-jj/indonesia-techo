@@ -47,10 +47,10 @@ const XMAS_ART = {
 };
 // 家具（イベント限定。ショップには出ない）
 const CAMP_DECOR = [
-  { id: "decor-xm-wreath",   name: "月夜のリース",         cost: 0, art: "frame",  ev: "xmas2026", img: svgUri(XMAS_ART.wreath()) },
-  { id: "decor-xm-candles",  name: "聖夜のキャンドル",     cost: 0, art: "shelfx", ev: "xmas2026", img: svgUri(XMAS_ART.candles()) },
-  { id: "decor-xm-stocking", name: "星のくつした",         cost: 0, art: "tapestry", ev: "xmas2026", img: svgUri(XMAS_ART.stocking()) },
-  { id: "decor-xm-tree",     name: "三日月のツリー",       cost: 0, art: "plant",  ev: "xmas2026", img: svgUri(XMAS_ART.tree()) }
+  { id: "decor-xm-wreath",   name: "月夜のリース",         cost: 0, art: "frame", kind: "wall", ev: "xmas2026", img: svgUri(XMAS_ART.wreath()) },
+  { id: "decor-xm-candles",  name: "聖夜のキャンドル",     cost: 0, art: "shelfx", kind: "shelf", ev: "xmas2026", img: svgUri(XMAS_ART.candles()) },
+  { id: "decor-xm-stocking", name: "星のくつした",         cost: 0, art: "tapestry", kind: "wall", ev: "xmas2026", img: svgUri(XMAS_ART.stocking()) },
+  { id: "decor-xm-tree",     name: "三日月のツリー",       cost: 0, art: "plant", kind: "floor", ev: "xmas2026", img: svgUri(XMAS_ART.tree()) }
 ];
 if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 // しおり（イベント限定）

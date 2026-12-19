@@ -164,6 +164,15 @@ main{position:relative;z-index:1}
 .trophy.got .ic{filter:none}
 .trophy.got.gold{border-color:#d9b866} .trophy.got.silver{border-color:#b8b8c8} .trophy.got.bronze{border-color:#b58560}
 .trophy:not(.got){opacity:.6}
+.room{position:relative;width:100%;aspect-ratio:100/214;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.room .room-bg{position:absolute;inset:0;width:100%;height:100%}
+.rslot{position:absolute;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.rslot svg,.rslot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.rslot:not(.got){border:1.5px dashed rgba(239,220,174,.35);border-radius:8px;align-items:center;background:rgba(255,255,255,.02)}
+.rslot .q{color:rgba(239,220,174,.45);font-size:13px}
+.ritem-big{width:150px;height:150px;margin:6px auto}.ritem-big svg,.ritem-big img{width:100%;height:100%;object-fit:contain}
+.ritem-big.locked{filter:brightness(0) opacity(.45);outline:2px dashed rgba(239,220,174,.4);outline-offset:6px;border-radius:12px}
+.ritem-mini{width:70px;height:70px;margin:8px auto 2px}.ritem-mini svg,.ritem-mini img{width:100%;height:100%}
 .tbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin:6px 4px 2px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--accent)}
 .tcat{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.tcat span{color:var(--sub);font-size:13px}
 .tmedals{display:flex;gap:8px}.tmedals span{flex:1;text-align:center;padding:6px;border-radius:10px;border:1px solid var(--line);font-size:13px}
@@ -381,11 +390,13 @@ body.in-lesson .cloud-chip{display:none}
 <script src="data/bulan-lines.js?v=20261219d"></script>
 <script src="js/talk.js?v=20261219a"></script>
 <script src="js/learn.js?v=20261219k"></script>
-<script src="js/badges.js?v=20261219a"></script>
+<script src="js/badges.js?v=20261219b"></script>
+<script src="js/room-art.js?v=20261219a"></script>
+<script src="js/room.js?v=20261219b"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261219d"></script>
 <script src="bulan.js?v=20261219c"></script>
-<script src="js/shop.js?v=20261219a"></script>
+<script src="js/shop.js?v=20261219p"></script>
 <script>
 "use strict";
 /* ========== 保存 ========== */
@@ -584,20 +595,30 @@ function showBadges(list, then){
     <div style="font-size:30px;line-height:1.5;margin:10px 0;max-height:40vh;overflow:auto">${list.map(b => `<span title="${esc(b.n)}">${b.ic}</span>`).join(" ")}</div>
     <div class="sub">${list.slice(0, 6).map(b => esc(b.n)).join("、")}${list.length > 6 ? " ほか" : ""}</div>
     <div style="color:var(--moon);font-weight:700;margin-top:8px">月のしずく +${list.reduce((a, b) => a + (BADGE_DROPS[b.t] || 0), 0)}</div>
+    ${list.some(b => roomItemOfBadge(b.id)) ? `<div class="sub" style="color:var(--text)">飾り部屋に ${list.filter(b => roomItemOfBadge(b.id)).length} 個の飾りが届いた</div>` : ""}
     <div class="sub" style="margin-top:8px;color:var(--text)">${esc(Talk.say("badge"))}</div>
     <button class="btn" style="margin-top:16px" data-close>やった</button>`, () => then && then());
   const b = list[0];
   openModal(`<div class="sub">実績を解除</div><div style="font-size:56px;margin:8px 0">${b.ic}</div>
     <div class="h2">${esc(b.n)}</div><div class="sub">${esc(b.d)}</div>
+    ${roomItemOfBadge(b.id) ? `<div class="ritem-mini">${roomArt(roomItemOfBadge(b.id))}</div><div class="sub" style="color:var(--text)">飾り「${esc(roomItemOfBadge(b.id).name)}」が部屋に届いた</div>` : ""}
     <div style="color:var(--moon);font-weight:700;margin-top:6px">月のしずく +${BADGE_DROPS[b.t] || 0}</div>
     <div class="sub" style="margin-top:8px;color:var(--text)">${esc(Talk.say("badge"))}</div>
     <button class="btn" style="margin-top:16px" data-close>やった</button>`, () => showBadges(list.slice(1), then));
 }
 
 /* ========== 画面：実績 ========== */
+let TROPHY_VIEW = "room";
+const trophyTabs = () => `<div class="tabs"><button data-tview="room" class="${TROPHY_VIEW === "room" ? "on" : ""}">飾り部屋</button><button data-tview="list" class="${TROPHY_VIEW === "list" ? "on" : ""}">実績の一覧</button></div>`;
+function bindTrophyTabs(){ app.querySelectorAll("[data-tview]").forEach(b => b.addEventListener("click", () => { TROPHY_VIEW = b.dataset.tview; renderTrophies(); })); }
 function renderTrophies(){
+  if (TROPHY_VIEW === "room") {
+    app.innerHTML = logo() + `<div class="h2" style="margin:4px 4px 0">実績とトロフィー<small>Prestasi</small></div>${trophyTabs()}${renderRoom()}`;
+    bindTrophyTabs(); bindRoom();
+    return;
+  }
   const n = Object.keys(S.badges).length;
-  app.innerHTML = logo() + `<div class="card"><div class="h2">実績とトロフィー<small>Prestasi</small></div>
+  app.innerHTML = logo() + `<div class="h2" style="margin:4px 4px 0">実績とトロフィー<small>Prestasi</small></div>${trophyTabs()}<div class="card">
     <div class="sub" style="margin-bottom:10px">${n} / ${BADGES.length} 解除　・　これまでの正解 ${S.stats.correct} 問　・　最長連続 ${S.streak.best} 日</div>
     <div class="tmedals">${["gold", "silver", "bronze"].map(t => `<span class="${t}">${{ gold: "金", silver: "銀", bronze: "銅" }[t]} ${BADGES.filter(b => b.t === t && S.badges[b.id]).length}/${BADGES.filter(b => b.t === t).length}</span>`).join("")}</div>
     <div class="chips" style="margin-top:10px">${[["all", "すべて"], ["near", "もうすぐ"], ...BADGE_CATS].map(([id, name]) => `<button data-tcat="${id}" class="${TROPHY_CAT === id ? "on" : ""}">${esc(name)}</button>`).join("")}</div></div>
@@ -610,6 +631,7 @@ function renderTrophies(){
       return `<div class="card"><div class="tcat"><b>${esc(name)}</b><span>${got} / ${list.length}</span></div><div class="trophies">${list.map(trophyHtml).join("")}</div></div>`;
     }).join("")}`;
   app.querySelectorAll("[data-tcat]").forEach(b => b.addEventListener("click", () => { TROPHY_CAT = b.dataset.tcat; renderTrophies(); }));
+  bindTrophyTabs();
 }
 let TROPHY_CAT = "all";
 function trophyHtml(b){

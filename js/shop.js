@@ -9,11 +9,11 @@
 const THEMES = [
   { id: "theme-night",  name: "真夜中の図書室", cost: 0,    fx: "",       sw: ["#0e0b16", "#2a2136", "#a68bd6"], d: "いつもの夜。黒とくすんだ紫" },
   { id: "theme-stars",  name: "満天の星",       cost: 800,  fx: "stars",  sw: ["#070b1e", "#1b2550", "#9fb6ff"], d: "星がまたたいて、ときどき流れ星" },
-  { id: "theme-rain",   name: "雨の夜",         cost: 1200, fx: "rain",   sw: ["#0b1118", "#1c2a36", "#8fb3c9"], d: "窓の外は静かな雨" },
-  { id: "theme-candle", name: "ろうそくの書斎", cost: 1600, fx: "embers", sw: ["#140d08", "#2e2016", "#e0a96a"], d: "あたたかい灯りと、舞う火の粉" },
-  { id: "theme-silver", name: "銀の月あかり",   cost: 2200, fx: "dust",   sw: ["#0f1016", "#262833", "#d7dcea"], d: "満月の光で、部屋が銀色に" },
-  { id: "theme-sakura", name: "夜桜",           cost: 3000, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
-  { id: "theme-dawn",   name: "夜明け前",       cost: 4000, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
+  { id: "theme-rain",   name: "雨の夜",         cost: 1000, fx: "rain",   sw: ["#0b1118", "#1c2a36", "#8fb3c9"], d: "窓の外は静かな雨" },
+  { id: "theme-candle", name: "ろうそくの書斎", cost: 1500, fx: "embers", sw: ["#140d08", "#2e2016", "#e0a96a"], d: "あたたかい灯りと、舞う火の粉" },
+  { id: "theme-silver", name: "銀の月あかり",   cost: 2000, fx: "dust",   sw: ["#0f1016", "#262833", "#d7dcea"], d: "満月の光で、部屋が銀色に" },
+  { id: "theme-sakura", name: "夜桜",           cost: 3200, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
+  { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
 ];
 // ペット（絵はたろうさんが用意。届いたらここに足す）
 // 例: { id: "pet-kucing", name: "黒猫のクチン", cost: 2000 }

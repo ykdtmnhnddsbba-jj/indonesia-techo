@@ -60,6 +60,9 @@ function moreBadges(){
       : [[5, "bronze", "5語"], [Math.ceil(n / 2), "silver", "はんぶん"], [n, "gold", "ぜんぶ"]];
     tiers.forEach(([k, t, label]) => add(`gen-${g.id}-${t}`, g.ic, `${g.name}：${label}`, `「${g.name}」の単語を${k}個おぼえる（全${n}語）`, t, "genre", s => [got(s), k]));
   }
+  const genGolds = s => (DATA.genres || []).filter(g => s.badges[`gen-${g.id}-gold`]).length;
+  add("genreGold5", "🏅", "ジャンル制覇・5", "5つのジャンルで単語をぜんぶおぼえる", "silver", "genre", s => [genGolds(s), 5]);
+  add("genreGoldAll", "🎖️", "ジャンル完全制覇", `全${(DATA.genres || []).length}ジャンルの単語をぜんぶおぼえる`, "gold", "genre", s => [genGolds(s), (DATA.genres || []).length]);
   // つづける
   [[14, "🌗", "二週間", "silver"], [50, "🌘", "五十夜", "gold"], [100, "🌙", "百夜の司書", "gold"]]
     .forEach(([n, ic, name, t]) => add("streak" + n, ic, name, `${n}日連続で来る`, t, "habit", s => [s.streak.best, n]));

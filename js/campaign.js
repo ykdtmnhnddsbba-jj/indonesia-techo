@@ -85,6 +85,31 @@ CAMP_DECOR.push(
   { id: "decor-ny-mochi",     name: "鏡もち",           cost: 0, art: "shelfx", kind: "shelf", ev: "ny2027", img: svgUri(NY_ART.mochi()) },
   { id: "decor-ny-shime",     name: "三日月のしめかざり", cost: 0, art: "frame", kind: "wall", ev: "ny2027", img: svgUri(NY_ART.shime()) }
 );
+/* ---------- バレンタインの家具 ---------- */
+const VD_ART = {
+  garland: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+    <path d="M4 10q46 34 92 0" stroke="#d9b86a" stroke-width="1.6" fill="none"/>
+    ${[[14, 18, "#c43a4c"], [30, 27, "#f0a0b4"], [50, 30, "#7a2a3e"], [70, 27, "#f0a0b4"], [86, 18, "#c43a4c"]].map(([x, y, c]) => `<path d="M${x} ${y + 16}c-10-7-12-14-7-17c3-2 6-1 7 2c1-3 4-4 7-2c5 3 3 10-7 17Z" fill="${c}"/><path d="M${x} ${y}v3" stroke="#d9b86a" stroke-width="1.2"/>`).join("")}
+    <path d="M56 6a5 5 0 1 1-3.5-5.5a4 4 0 1 0 3.5 5.5Z" fill="#f6e2a8"/></svg>`,
+  choco: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+    <radialGradient id="g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffc0cc" stop-opacity=".3"/><stop offset="1" stop-color="#ffc0cc" stop-opacity="0"/></radialGradient>
+    <ellipse cx="50" cy="44" rx="48" ry="34" fill="url(#g)"/>
+    <path d="M50 74c-26-14-34-30-24-40c8-7 18-4 24 4c6-8 16-11 24-4c10 10 2 26-24 40Z" fill="#7a2a3e"/>
+    <path d="M50 68c-20-11-26-23-18-31c6-5 13-3 18 3c5-6 12-8 18-3c8 8 2 20-18 31Z" fill="#4a2418"/>
+    ${[[40, 44], [58, 44], [49, 56], [36, 54], [62, 54]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${i % 2 ? "#6a3a24" : "#5a2e1c"}"/><circle cx="${x - 1.4}" cy="${y - 1.6}" r="1.2" fill="#c98a6a"/>`).join("")}
+    <path d="M30 30q20 10 40 0" stroke="#f0a0b4" stroke-width="3" fill="none"/><path d="M50 32c-8-8-14-6-12-1c2 4 8 3 12 1c4 2 10 3 12-1c2-5-4-7-12 1Z" fill="#f0a0b4"/></svg>`,
+  roses: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+    <ellipse cx="50" cy="104" rx="24" ry="4" fill="#000" opacity=".3"/>
+    <path d="M38 60h24l4 40q-16 6-32 0Z" fill="#b8c4e8" opacity=".55"/><path d="M40 60h20" stroke="#e8eeff" stroke-width="2"/>
+    ${[[50, 60, 50, 20], [50, 60, 34, 28], [50, 60, 66, 26], [50, 60, 40, 40], [50, 60, 62, 42]].map(([a, b, x, y]) => `<path d="M${a} ${b}Q${(a + x) / 2} ${(b + y) / 2 + 6} ${x} ${y}" stroke="#2f5a44" stroke-width="2" fill="none"/>`).join("")}
+    ${[[50, 20, "#c43a4c"], [34, 28, "#e0607a"], [66, 26, "#c43a4c"], [40, 40, "#f0a0b4"], [62, 42, "#e0607a"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><path d="M${x - 3} ${y}a3 3 0 1 1 6 0a4.5 4.5 0 1 1-9 0" stroke="#5a1626" stroke-width="1" fill="none" opacity=".6"/>`).join("")}
+    ${[[28, 50], [72, 50]].map(([x, y]) => `<path d="M${x} ${y}q6-6 10 0q-6 4-10 0Z" fill="#3a6b50"/>`).join("")}</svg>`
+};
+CAMP_DECOR.push(
+  { id: "decor-vd-garland", name: "ハートのガーランド",   cost: 0, art: "frame", kind: "wall", ev: "vd2027", img: svgUri(VD_ART.garland()) },
+  { id: "decor-vd-choco",   name: "月夜のチョコレート箱", cost: 0, art: "shelfx", kind: "shelf", ev: "vd2027", img: svgUri(VD_ART.choco()) },
+  { id: "decor-vd-roses",   name: "バラの花びん",         cost: 0, art: "plant", kind: "floor", ev: "vd2027", img: svgUri(VD_ART.roses()) }
+);
 if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 // しおり（イベント限定）
 if (typeof BOOKMARKS !== "undefined") {
@@ -93,7 +118,9 @@ if (typeof BOOKMARKS !== "undefined") {
     { id: "bm-xm-candle", name: "聖夜のキャンドル", bg: ["#3a1420", "#140810"], m: "candle", mc: "#ffd59a", kind: "campaign", how: "クリスマスキャンペーン（2026）" },
     { id: "bm-xm-holly",  name: "ヒイラギと雪",     bg: ["#1d3326", "#0b160f"], m: "snow",   mc: "#e8f2ff", kind: "campaign", how: "クリスマスキャンペーン（2026）" },
     { id: "bm-ny-ume",    name: "紅白の梅",         bg: ["#5a1626", "#24070e"], m: "flower",  mc: "#fff2f4", kind: "campaign", how: "お正月キャンペーン（2027）" },
-    { id: "bm-ny-sun",    name: "月と初日の出",     bg: ["#2a2350", "#c0606a"], m: "sunrise", mc: "#f6e2a8", kind: "campaign", how: "お正月キャンペーン（2027）" }
+    { id: "bm-ny-sun",    name: "月と初日の出",     bg: ["#2a2350", "#c0606a"], m: "sunrise", mc: "#f6e2a8", kind: "campaign", how: "お正月キャンペーン（2027）" },
+    { id: "bm-vd-heart",  name: "ハートとリボン",   bg: ["#5a2236", "#200a12"], m: "heart",   mc: "#ffc0cc", kind: "campaign", how: "バレンタインキャンペーン（2027）" },
+    { id: "bm-vd-choco",  name: "いちごショコラ",   bg: ["#4a2418", "#1e0e08"], m: "ribbon",  mc: "#f0a0b4", kind: "campaign", how: "バレンタインキャンペーン（2027）" }
   );
 }
 
@@ -101,7 +128,8 @@ if (typeof BOOKMARKS !== "undefined") {
 // 衣装: ready が false のあいだは「まだ秘密」。絵（img/bulan/<id>.webp と _happy/_wow）を置いたら ready: true にする
 const CAMP_OUTFITS = [
   { id: "coord-xmas", name: "聖夜のサンタケープ", cost: 0, ev: "xmas2026", ready: true },
-  { id: "coord-newyear", name: "月夜の晴れ着", cost: 0, ev: "ny2027", ready: true }
+  { id: "coord-newyear", name: "月夜の晴れ着", cost: 0, ev: "ny2027", ready: true },
+  { id: "coord-valentine", name: "ショコラのワンピース", cost: 0, ev: "vd2027", ready: true }
 ];
 const CAMPAIGNS = [
   { id: "xmas2026", name: "月夜のクリスマス", en: "Selamat Natal", start: "2026-12-18", day: "2026-12-25", until: "2026-12-31",
@@ -126,6 +154,18 @@ const CAMPAIGNS = [
       { decor: "decor-ny-mochi", bm: "bm-ny-sun" },
       { decor: "decor-ny-kadomatsu" },
       { coord: "coord-newyear", drops: 300 }
+    ] },
+  { id: "vd2027", name: "月夜のバレンタイン", en: "Hari Valentine", start: "2027-02-07", day: "2027-02-14", until: "2027-02-21",
+    ic: "💝", cls: "vd", talk: "camp.vd", claimTalk: "camp.vdclaim", finalTalk: "camp.vdfinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-vd-heart" },
+      { decor: "decor-vd-garland" },
+      { drops: 200, label: "月のしずく" },
+      { decor: "decor-vd-choco" },
+      { bm: "bm-vd-choco" },
+      { decor: "decor-vd-roses" },
+      { coord: "coord-valentine", drops: 300 }
     ] }
 ];
 

@@ -52,20 +52,56 @@ const CAMP_DECOR = [
   { id: "decor-xm-stocking", name: "星のくつした",         cost: 0, art: "tapestry", kind: "wall", ev: "xmas2026", img: svgUri(XMAS_ART.stocking()) },
   { id: "decor-xm-tree",     name: "三日月のツリー",       cost: 0, art: "plant", kind: "floor", ev: "xmas2026", img: svgUri(XMAS_ART.tree()) }
 ];
+/* ---------- お正月の家具 ---------- */
+const NY_ART = {
+  kadomatsu: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+    <ellipse cx="50" cy="104" rx="32" ry="5" fill="#000" opacity=".3"/>
+    ${[[38, 14, 0], [50, 6, 0], [62, 18, 0]].map(([x, y]) => `<path d="M${x - 6} 80V${y + 10}L${x + 6} ${y}V80Z" fill="#4f8a5a"/><path d="M${x - 6} ${y + 10}L${x + 6} ${y}" stroke="#d7efc8" stroke-width="1.6"/><path d="M${x - 2} 80V${y + 8}" stroke="#3a6b46" stroke-width="2"/>`).join("")}
+    <path d="M22 54q-10-12 0-24M78 54q10-12 0-24" stroke="#2f5a44" stroke-width="3" fill="none"/>
+    ${[[18, 34], [24, 44], [16, 50], [82, 34], [76, 44], [84, 50]].map(([x, y]) => `<path d="M${x} ${y}l-6-3M${x} ${y}l-6 3M${x} ${y}l6-3M${x} ${y}l6 3" stroke="#3a6b50" stroke-width="2" stroke-linecap="round"/>`).join("")}
+    ${[[26, 58], [74, 58], [30, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#e8f0ff"/><circle cx="${x}" cy="${y}" r="1" fill="#d9b86a"/>`).join("")}
+    <path d="M24 72h52l-4 30H28Z" fill="#b8924a"/><path d="M24 72h52" stroke="#8a6a34" stroke-width="3"/>
+    ${[78, 86, 94].map(y => `<path d="M26 ${y}h48" stroke="#8a6a34" stroke-width="1.6"/>`).join("")}
+    <path d="M24 82h52" stroke="#c43a4c" stroke-width="2.4"/></svg>`,
+  mochi: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+    <radialGradient id="g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#f6e2a8" stop-opacity=".3"/><stop offset="1" stop-color="#f6e2a8" stop-opacity="0"/></radialGradient>
+    <ellipse cx="50" cy="44" rx="48" ry="34" fill="url(#g)"/>
+    <path d="M22 62h56l-6 14H28Z" fill="#c43a4c"/><rect x="18" y="58" width="64" height="6" rx="2" fill="#d9b86a"/>
+    <path d="M24 58l26-6 26 6Z" fill="#fff" opacity=".9"/>
+    <ellipse cx="50" cy="48" rx="26" ry="11" fill="#f7f2e8"/><ellipse cx="50" cy="45" rx="24" ry="8" fill="#fffaf0"/>
+    <ellipse cx="50" cy="34" rx="18" ry="9" fill="#f7f2e8"/><ellipse cx="50" cy="31" rx="16" ry="6" fill="#fffaf0"/>
+    <path d="M44 24q6-6 12 0" stroke="#3a6b50" stroke-width="2.4" fill="none"/><circle cx="50" cy="20" r="7" fill="#f0a032"/><circle cx="48" cy="18" r="2" fill="#ffd08a"/></svg>`,
+  shime: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M18 30q32-18 64 0q-32 10-64 0Z" fill="#d9c08a"/><path d="M22 30q28-12 56 0" stroke="#b8924a" stroke-width="1.6" fill="none"/>
+    ${[30, 42, 54, 66].map(x => `<path d="M${x} 32l3 8-3 8 3 8" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="bevel"/>`).join("")}
+    <path d="M50 34q-18 20-12 52M50 34q18 20 12 52" stroke="#d9c08a" stroke-width="3" fill="none"/>
+    <path d="M44 40h12v16H44Z" fill="#fff"/><path d="M50 44v8" stroke="#c43a4c" stroke-width="2"/>
+    <path d="M38 26q-6-14 4-18q4 8-4 18ZM62 26q6-14-4-18q-4 8 4 18Z" fill="#3a6b50"/>
+    <circle cx="50" cy="26" r="6" fill="#f0a032"/>
+    <path d="M60 10a7 7 0 1 1-5-8a5.5 5.5 0 1 0 5 8Z" fill="#f6e2a8"/></svg>`
+};
+CAMP_DECOR.push(
+  { id: "decor-ny-kadomatsu", name: "月夜の門松",       cost: 0, art: "plant", kind: "floor", ev: "ny2027", img: svgUri(NY_ART.kadomatsu()) },
+  { id: "decor-ny-mochi",     name: "鏡もち",           cost: 0, art: "shelfx", kind: "shelf", ev: "ny2027", img: svgUri(NY_ART.mochi()) },
+  { id: "decor-ny-shime",     name: "三日月のしめかざり", cost: 0, art: "frame", kind: "wall", ev: "ny2027", img: svgUri(NY_ART.shime()) }
+);
 if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 // しおり（イベント限定）
 if (typeof BOOKMARKS !== "undefined") {
   BM_KIND.campaign = "イベント限定";
   BOOKMARKS.push(
     { id: "bm-xm-candle", name: "聖夜のキャンドル", bg: ["#3a1420", "#140810"], m: "candle", mc: "#ffd59a", kind: "campaign", how: "クリスマスキャンペーン（2026）" },
-    { id: "bm-xm-holly",  name: "ヒイラギと雪",     bg: ["#1d3326", "#0b160f"], m: "snow",   mc: "#e8f2ff", kind: "campaign", how: "クリスマスキャンペーン（2026）" }
+    { id: "bm-xm-holly",  name: "ヒイラギと雪",     bg: ["#1d3326", "#0b160f"], m: "snow",   mc: "#e8f2ff", kind: "campaign", how: "クリスマスキャンペーン（2026）" },
+    { id: "bm-ny-ume",    name: "紅白の梅",         bg: ["#5a1626", "#24070e"], m: "flower",  mc: "#fff2f4", kind: "campaign", how: "お正月キャンペーン（2027）" },
+    { id: "bm-ny-sun",    name: "月と初日の出",     bg: ["#2a2350", "#c0606a"], m: "sunrise", mc: "#f6e2a8", kind: "campaign", how: "お正月キャンペーン（2027）" }
   );
 }
 
 /* ---------- キャンペーンの一覧 ---------- */
 // 衣装: ready が false のあいだは「まだ秘密」。絵（img/bulan/<id>.webp と _happy/_wow）を置いたら ready: true にする
 const CAMP_OUTFITS = [
-  { id: "coord-xmas", name: "聖夜のサンタケープ", cost: 0, ev: "xmas2026", ready: true }
+  { id: "coord-xmas", name: "聖夜のサンタケープ", cost: 0, ev: "xmas2026", ready: true },
+  { id: "coord-newyear", name: "月夜の晴れ着", cost: 0, ev: "ny2027", ready: true }
 ];
 const CAMPAIGNS = [
   { id: "xmas2026", name: "月夜のクリスマス", en: "Selamat Natal", start: "2026-12-18", day: "2026-12-25", until: "2026-12-31",
@@ -79,6 +115,17 @@ const CAMPAIGNS = [
       { decor: "decor-xm-stocking", bm: "bm-xm-holly" },
       { decor: "decor-xm-tree" },
       { coord: "coord-xmas", drops: 300 }
+    ] },
+  { id: "ny2027", name: "月夜のお正月", en: "Selamat Tahun Baru", start: "2026-12-26", day: "2027-01-01", until: "2027-01-07",
+    ic: "🎍", cls: "ny", talk: "camp.ny", claimTalk: "camp.nyclaim", finalTalk: "camp.nyfinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-ny-ume" },
+      { decor: "decor-ny-shime" },
+      { drops: 200, label: "月のしずく" },
+      { decor: "decor-ny-mochi", bm: "bm-ny-sun" },
+      { decor: "decor-ny-kadomatsu" },
+      { coord: "coord-newyear", drops: 300 }
     ] }
 ];
 
@@ -87,9 +134,14 @@ const campDay = s => new Date(s + "T00:00");
 const campToday = () => campDay(today());
 const campDiff = (a, b) => Math.round((b - a) / 864e5);
 // いま開催中のキャンペーン（最終日のあとも until までは受けとれる）
-function campNow(){
+// いくつか重なることもある（クリスマスの受けとり期間とお正月の開催など）
+function campActive(){
   const t = campToday();
-  return CAMPAIGNS.find(c => t >= campDay(c.start) && t <= campDay(c.until || c.day)) || null;
+  return CAMPAIGNS.filter(c => t >= campDay(c.start) && t <= campDay(c.until || c.day));
+}
+function campNow(id){
+  const a = campActive();
+  return (id && a.find(c => c.id === id)) || a.find(c => campClaimable(c).length) || a[0] || null;
 }
 function campState(c){
   S.camp = S.camp || {};
@@ -153,19 +205,21 @@ function campOutfitsSync(){
 /* ---------- ホームのバナー ---------- */
 function campCountdown(c){
   const left = campDiff(campToday(), campDay(c.day));
-  return left > 0 ? `${c.ic} 当日まで あと <b>${left}</b> 日` : left === 0 ? `${c.ic} 今日が当日！` : "受けとりは今月いっぱいまで";
+  return left > 0 ? `${c.ic} 当日まで あと <b>${left}</b> 日` : left === 0 ? `${c.ic} 今日が当日！` : `受けとりは ${+(c.until || c.day).slice(5, 7)}/${+(c.until || c.day).slice(8)} まで`;
 }
 function campBannerHtml(){
-  const c = campNow(); if (!c) return "";
+  return campActive().map(campBanner1).join("");
+}
+function campBanner1(c){
   const st = campState(c), can = campClaimable(c).length;
   const dots = c.rewards.map((r, i) => `<i class="${st.got.includes(i) ? "got" : i < campOpenN(c) ? "open" : ""} ${i === c.rewards.length - 1 ? "last" : ""}"></i>`).join("");
-  return `<button class="camp-banner ${c.cls}" id="camp-open">
+  return `<button class="camp-banner ${c.cls}" data-camp="${c.id}">
     <div class="cb-t"><span class="cb-n">${esc(c.name)}</span><span class="cb-en">${esc(c.en)}</span></div>
     <div class="cb-c">${campCountdown(c)}　・　${+c.start.slice(5, 7)}/${+c.start.slice(8)}〜${+c.day.slice(5, 7)}/${+c.day.slice(8)}</div>
     <div class="cb-dots">${dots}</div>
     ${can ? `<span class="cb-badge">受けとれる ${can}</span>` : `<span class="cb-badge ok">また明日</span>`}</button>`;
 }
-function campBindBanner(){ const b = document.getElementById("camp-open"); b && b.addEventListener("click", () => campShow()); }
+function campBindBanner(){ app.querySelectorAll("[data-camp]").forEach(b => b.addEventListener("click", () => campShow(null, b.dataset.camp))); }
 // ホームにバナーを差しこむ（ホームの中身は learn.js / home.js）
 if (typeof renderHome === "function") {
   const _renderHome = renderHome;
@@ -174,14 +228,15 @@ if (typeof renderHome === "function") {
     const html = campBannerHtml(); if (!html) return;
     const logoEl = app.querySelector(".logo");
     const box = document.createElement("div"); box.innerHTML = html;
-    logoEl ? logoEl.after(box.firstElementChild) : app.prepend(box.firstElementChild);
+    const els = [...box.children];
+    logoEl ? logoEl.after(...els) : app.prepend(...els);
     campBindBanner();
   };
 }
 
 /* ---------- スタンプカード ---------- */
-function campShow(then){
-  const c = campNow(); if (!c) return then && then();
+function campShow(then, id){
+  const c = campNow(id); if (!c) return then && then();
   const st = campState(c), open = campOpenN(c), can = campClaimable(c);
   const cells = c.rewards.map((r, i) => {
     const got = st.got.includes(i), last = i === c.rewards.length - 1;
@@ -212,8 +267,8 @@ function campShow(then){
     openModal(`<div class="camp-card ${c.cls}"><div class="sub">${c.ic} ${esc(c.name)}</div>
       <div class="h2" style="margin:6px 0">受けとった！</div>
       <div class="crs got-list">${list.map(i => `<div class="cr got">${rewardIcon(c.rewards[i], false)}<div class="cr-n">${esc(rewardName(c.rewards[i]))}</div></div>`).join("")}</div>
-      <div class="sub" style="font-size:12px;margin-top:6px">${list.some(i => c.rewards[i].decor) ? "家具は、ホームの「模様がえ」で置けるよ。" : ""}${list.some(i => c.rewards[i].bm) ? "しおりは「実績」のしおり帳に。" : ""}${finalGot ? (campOutfit("coord-xmas").ready ? "衣装は、きせかえに届いたよ。" : "衣装は、できあがったらきせかえに届くよ。") : ""}</div>
-      <div class="bubble" style="margin:10px 0 0;text-align:left">${esc(Talk.say(finalGot ? "camp.final" : "camp.claim", "……どうぞ。"))}</div>
+      <div class="sub" style="font-size:12px;margin-top:6px">${list.some(i => c.rewards[i].decor) ? "家具は、ホームの「模様がえ」で置けるよ。" : ""}${list.some(i => c.rewards[i].bm) ? "しおりは「実績」のしおり帳に。" : ""}${finalGot ? ((campOutfit(c.rewards[c.rewards.length - 1].coord) || {}).ready ? "衣装は、きせかえに届いたよ。" : "衣装は、できあがったらきせかえに届くよ。") : ""}</div>
+      <div class="bubble" style="margin:10px 0 0;text-align:left">${esc(Talk.say(finalGot ? (c.finalTalk || "camp.final") : (c.claimTalk || "camp.claim"), "……どうぞ。"))}</div>
       <button class="btn" style="margin-top:12px" data-close>やった</button></div>`, () => {
         const got = checkBadges();
         showBadges(got, () => { if (CUR_VIEW === "home") renderHome(); then && then(); });
@@ -223,9 +278,8 @@ function campShow(then){
 }
 // 起動したときに、受けとれるものがあれば1日1回だけ見せる
 function campAuto(then){
-  const c = campNow(); if (!c) return then && then();
-  const st = campState(c);
-  if (!campClaimable(c).length || st.shown === today()) return then && then();
-  st.shown = today(); save();
-  campShow(then);
+  const c = campActive().find(c => campClaimable(c).length && campState(c).shown !== today());
+  if (!c) return then && then();
+  campState(c).shown = today(); save();
+  campShow(() => campAuto(then), c.id);
 }

@@ -1,23 +1,35 @@
 /* 月下図書室 ホーム（Bulan の家）
    ・部屋は4つ（HOME_ROOMS）。レベルでひらく。部屋ごとに雰囲気がちがい、テーマの色（CSS 変数）でも変わる
-   ・部屋の作り（壁紙・床・カーテン・窓枠・照明・ラグ）は HOME_LAYERS から1つずつ選ぶ
-   ・置き場所（壁・棚・床・ペット）には、その場所に合う飾りだけ置ける
+   ・部屋の作り（天井・壁紙・床・カーテン・窓枠・照明・ラグ・棚）は HOME_LAYERS から1つずつ選ぶ
+   ・置き場所（天井2・壁2・3段棚の上中下・床2・ペット）には、その場所に合う飾りだけ置ける
+     場所の種類は decorKind(d)：d.kind があればそれ、なければ art で決める（HANG_ART は天井）
      飾り = 実績で届いた飾り（js/room.js）＋ ショップで買ったインテリア（HOME_DECOR）
    ・保存: S.home = { cur: 部屋ID, rooms: { 部屋ID: { layers: { wall: ID, … }, slots: { w0: 飾りID, … } } } }
      買ったものは S.owned に "decor-…" / "hl-…" で入る */
 "use strict";
 const HOME_ROOMS = [
   { id: "study",  name: "月の書斎",       lv: 1,  d: "Bulan のいつもの部屋",
-    def: { wall: "hl-wall-stripe", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-arch", light: "hl-light-none", rug: "hl-rug-oval" }, tint: null },
+    def: { ceiling: "hl-ceil-plain", shelf: "hl-shelf-wood", wall: "hl-wall-stripe", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-arch", light: "hl-light-none", rug: "hl-rug-oval" }, tint: null },
   { id: "nook",   name: "陽だまりの読書室", lv: 4,  d: "本に囲まれた、あたたかい小部屋",
-    def: { wall: "hl-wall-books", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-square", light: "hl-light-pendant0", rug: "hl-rug-rect0" }, tint: ["#ffb060", .10] },
+    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-books", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-square", light: "hl-light-pendant0", rug: "hl-rug-rect0" }, tint: ["#ffb060", .10] },
   { id: "attic",  name: "星見の屋根裏",   lv: 7,  d: "天窓から星が見える2階",
-    def: { wall: "hl-wall-wood", floor: "hl-floor-plank", curtain: "hl-cur-none", window: "hl-win-round", light: "hl-light-none", rug: "hl-rug-none" }, tint: ["#5a7cff", .12], roof: true },
+    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-wood", floor: "hl-floor-plank", curtain: "hl-cur-none", window: "hl-win-round", light: "hl-light-none", rug: "hl-rug-none" }, tint: ["#5a7cff", .12], roof: true },
   { id: "vault",  name: "ろうそくの地下書庫", lv: 10, d: "古い本が眠る、ひんやりした地下",
-    def: { wall: "hl-wall-brick", floor: "hl-floor-stone", curtain: "hl-cur-none", window: "hl-win-small", light: "hl-light-lantern0", rug: "hl-rug-none" }, tint: ["#ff8a3a", .08], dark: true }
+    def: { ceiling: "hl-ceil-vault", shelf: "hl-shelf-wood", wall: "hl-wall-brick", floor: "hl-floor-stone", curtain: "hl-cur-none", window: "hl-win-small", light: "hl-light-lantern0", rug: "hl-rug-none" }, tint: ["#ff8a3a", .08], dark: true }
 ];
 /* 部屋の作り。cost 0 ははじめから持っている */
 const HOME_LAYERS = [
+  // 天井
+  { id: "hl-ceil-plain", cat: "ceiling", name: "しっくいの天井", cost: 0 },
+  { id: "hl-ceil-beam",  cat: "ceiling", name: "木の梁の天井", cost: 0 },
+  { id: "hl-ceil-vault", cat: "ceiling", name: "石のアーチ天井", cost: 0 },
+  { id: "hl-ceil-coffer",cat: "ceiling", name: "金ぶちの格天井", cost: 600 },
+  { id: "hl-ceil-stars", cat: "ceiling", name: "星空の天井", cost: 900 },
+  { id: "hl-ceil-fresco",cat: "ceiling", name: "月と雲の天井画", cost: 1500 },
+  // 棚
+  { id: "hl-shelf-wood",   cat: "shelf", name: "木の3段棚", cost: 0 },
+  { id: "hl-shelf-white",  cat: "shelf", name: "白い3段棚", cost: 500 },
+  { id: "hl-shelf-gothic", cat: "shelf", name: "金ぶちのアーチ棚", cost: 1000 },
   // 壁紙
   { id: "hl-wall-stripe", cat: "wall", name: "しずかな縦じま", cost: 0 },
   { id: "hl-wall-books",  cat: "wall", name: "本棚の壁", cost: 0 },
@@ -60,7 +72,7 @@ const HOME_LAYERS = [
   { id: "hl-rug-star",  cat: "rug", name: "星のラグ", cost: 500 },
   { id: "hl-rug-moon",  cat: "rug", name: "三日月のラグ", cost: 1000 }
 ];
-const LAYER_CATS = [["wall", "壁紙"], ["floor", "床"], ["curtain", "カーテン"], ["window", "窓枠"], ["light", "照明"], ["rug", "ラグ"]];
+const LAYER_CATS = [["ceiling", "天井"], ["wall", "壁紙"], ["floor", "床"], ["curtain", "カーテン"], ["window", "窓枠"], ["light", "照明"], ["rug", "ラグ"], ["shelf", "棚"]];
 /* 置き物（ショップ） */
 const HOME_DECOR = [
   { id: "decor-books",   name: "積みあげた本",         cost: 200,  art: "bookstack" },
@@ -77,24 +89,54 @@ const HOME_DECOR = [
   { id: "decor-crystal", name: "すみれ色の水晶",       cost: 2000, art: "crystal" },
   { id: "decor-lamp2",   name: "星のフロアランプ",     cost: 900,  art: "floorlamp", o: { cloth: "night" } },
   { id: "decor-map",     name: "星図の額（小）",       cost: 600,  art: "frame", o: { emblem: "map", cloth: "ink" } },
-  { id: "decor-books2",  name: "古い魔導書の山",       cost: 500,  art: "bookstack" }
+  { id: "decor-books2",  name: "古い魔導書の山",       cost: 500,  art: "bookstack" },
+  // 天井から吊るすもの
+  { id: "decor-h-plant",  name: "つり下げのアイビー",   cost: 400,  art: "h-plant", kind: "ceiling" },
+  { id: "decor-h-mobile", name: "三日月のモビール",     cost: 500,  art: "h-mobile", kind: "ceiling" },
+  { id: "decor-h-chime",  name: "星のウィンドチャイム", cost: 600,  art: "h-chime", kind: "ceiling" },
+  { id: "decor-h-dream",  name: "ドリームキャッチャー", cost: 700,  art: "h-dream", kind: "ceiling" },
+  { id: "decor-h-lantern",name: "星のランタン",         cost: 800,  art: "h-lantern", kind: "ceiling" },
+  { id: "decor-h-cage",   name: "鳥かごのランプ",       cost: 1100, art: "h-cage", kind: "ceiling" },
+  // 棚の小物
+  { id: "decor-teacup",   name: "月のティーカップ",     cost: 300,  art: "teacup", kind: "shelf" },
+  { id: "decor-candle",   name: "金の燭台",             cost: 400,  art: "candle", kind: "shelf" },
+  { id: "decor-hourglass",name: "星の砂時計",           cost: 600,  art: "hourglass", kind: "shelf" },
+  { id: "decor-starjar",  name: "星くずのびん",         cost: 700,  art: "starjar", kind: "shelf" },
+  { id: "decor-musicbox", name: "ばら色のオルゴール",   cost: 1000, art: "musicbox", kind: "shelf" }
 ];
+/* 天井から吊るすものの絵（上から糸で下がる。viewBox 60×100） */
+const HANG_ART = {
+  "h-plant": () => `<path d="M30 0V30" stroke="#8a7a6a" stroke-width="1"/><path d="M30 30L16 42M30 30L44 42M30 30V42" stroke="#8a7a6a" stroke-width=".8"/><path d="M14 42h32l-4 14h-24Z" fill="#5b3d82"/><rect x="13" y="41" width="34" height="3" rx="1" style="fill:var(--moon)" opacity=".8"/>${[[18, 58, 74], [24, 60, 88], [36, 60, 92], [43, 57, 70], [30, 58, 82]].map(([x, y, l]) => `<path d="M${x} ${y}q${x < 30 ? -6 : 6} ${(l - y) / 2} 0 ${l - y}" stroke="#4d6b66" stroke-width="1.4" fill="none"/>${[0, 1, 2, 3].map(i => `<ellipse cx="${x + (x < 30 ? -3 : 3) * Math.sin(i)}" cy="${y + (l - y) * (i + 1) / 4.2}" rx="3" ry="2" fill="#6f9089" transform="rotate(${i * 40} ${x} ${y + (l - y) * (i + 1) / 4.2})"/>`).join("")}`).join("")}`,
+  "h-mobile": () => `<path d="M30 0V22" stroke="#cbbde0" stroke-width=".8"/><path d="M8 24Q30 18 52 24" stroke="url(#hgm)" stroke-width="1.6" fill="none"/><path d="M8 24V50M30 21V64M52 24V44" stroke="#cbbde0" stroke-width=".6"/><path d="M33 60a8 8 0 1 0 5 13a6.4 6.4 0 1 1 -5 -13Z" fill="url(#hgm)"/>${[[8, 54], [52, 48]].map(([x, y]) => `<path d="M${x} ${y - 5}L${x + 1.5} ${y - 1.5}L${x + 5} ${y - 1}L${x + 2.3} ${y + 1.3}L${x + 3} ${y + 5}L${x} ${y + 3}L${x - 3} ${y + 5}L${x - 2.3} ${y + 1.3}L${x - 5} ${y - 1}L${x - 1.5} ${y - 1.5}Z" fill="#f1e4b8"/>`).join("")}<circle cx="18" cy="40" r="2" fill="#b190e0"/><path d="M18 23V38" stroke="#cbbde0" stroke-width=".5"/><circle cx="42" cy="36" r="1.6" fill="#f1e4b8"/><path d="M42 22V34" stroke="#cbbde0" stroke-width=".5"/>`,
+  "h-chime": () => `<path d="M30 0V16" stroke="#cbbde0" stroke-width=".8"/><path d="M14 22q16-10 32 0Z" fill="url(#hgm)"/>${[16, 23, 30, 37, 44].map((x, i) => `<path d="M${x} 22V${30 + i % 2 * 4}" stroke="#cbbde0" stroke-width=".5"/><rect x="${x - 1.2}" y="${30 + i % 2 * 4}" width="2.4" height="${20 + (i === 2 ? 8 : i % 2 * 4)}" rx="1.2" fill="#d3d3e2"/>`).join("")}<path d="M30 22V66" stroke="#cbbde0" stroke-width=".5"/><path d="M30 66L32 71L37 71.5L33 74.5L34.5 80L30 77L25.5 80L27 74.5L23 71.5L28 71Z" fill="#f1e4b8"/><path d="M30 80V90" stroke="#cbbde0" stroke-width=".5"/><path d="M26 90h8l-2 6h-4Z" fill="#b190e0"/>`,
+  "h-dream": () => `<path d="M30 0V12" stroke="#cbbde0" stroke-width=".8"/><circle cx="30" cy="30" r="17" fill="none" stroke="url(#hgm)" stroke-width="2.4"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, b = (i + 3) * Math.PI / 4; return `<path d="M${30 + 17 * Math.cos(a)} ${30 + 17 * Math.sin(a)}L${30 + 17 * Math.cos(b)} ${30 + 17 * Math.sin(b)}" stroke="#cbbde0" stroke-width=".4"/>`; }).join("")}<circle cx="30" cy="30" r="3" fill="#b190e0"/>${[[16, 78], [30, 90], [44, 78]].map(([x, l]) => `<path d="M${x} ${x === 30 ? 47 : 42}V${l - 12}" stroke="#cbbde0" stroke-width=".5"/><circle cx="${x}" cy="${l - 13}" r="1.5" fill="#b190e0"/><path d="M${x} ${l - 11}q-4 6 0 12q4-6 0-12Z" fill="#efe6d8"/>`).join("")}`,
+  "h-lantern": () => `<path d="M30 0V18" stroke="#8a7a6a" stroke-width="1"/><circle cx="30" cy="44" r="22" fill="#ffd77a" opacity=".16"/><path d="M22 22h16l-2-4h-12Z" fill="url(#hgm)"/><path d="M30 22L14 40L30 64L46 40Z" fill="#2b2238" stroke="url(#hgm)" stroke-width="1.4"/><path d="M30 28L20 40L30 56L40 40Z" fill="#ffd77a" opacity=".85"/><path d="M30 32L31.6 37.4L37 38L32.6 41L34 46.6L30 43.4L26 46.6L27.4 41L23 38L28.4 37.4Z" fill="#fff6d6"/><path d="M30 64V72" stroke="url(#hgm)" stroke-width="1.4"/><path d="M27 72h6l-3 6Z" fill="url(#hgm)"/>`,
+  "h-cage": () => `<path d="M30 0V12" stroke="url(#hgm)" stroke-width="1"/><circle cx="30" cy="15" r="3" fill="none" stroke="url(#hgm)" stroke-width="1.2"/><circle cx="30" cy="48" r="24" fill="#ffd77a" opacity=".14"/><path d="M12 70V40q0-22 18-22q18 0 18 22V70Z" fill="none" stroke="url(#hgm)" stroke-width="1.4"/>${[18, 24, 30, 36, 42].map(x => `<path d="M${x} ${x === 30 ? 18 : 22 + Math.abs(30 - x) / 2}V70" stroke="url(#hgm)" stroke-width=".6"/>`).join("")}<path d="M12 44H48" stroke="url(#hgm)" stroke-width=".8"/><rect x="10" y="68" width="40" height="4" rx="1" fill="url(#hgm)"/><rect x="26" y="52" width="8" height="15" rx="1" fill="#efe6d8"/><path d="M30 52q4-6 0-11q-4 5 0 11Z" fill="#ffd77a"/><path d="M24 72l-4 6h20l-4-6" fill="url(#hgm)" opacity=".7"/>`
+};
+const hangSvg = (d) => `<svg viewBox="0 0 60 100" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset=".5" stop-color="#e6c274"/><stop offset="1" stop-color="#a47a30"/></linearGradient></defs>${HANG_ART[d.art]()}</svg>`;
 /* 置き場所の種類 */
 const WALL_ARTS = ["tapestry", "frame", "clock", "mirror"];
 const FLOOR_ARTS = ["plant", "catbed", "telescope", "lantern", "floorlamp", "cushion", "globe"];
-const decorKind = d => WALL_ARTS.includes(d.art) ? "wall" : FLOOR_ARTS.includes(d.art) ? "floor" : "shelf";
-const KIND_NAMES = { wall: "壁にかける", shelf: "棚に置く", floor: "床に置く", pet: "ペット" };
+const decorKind = d => d.kind || (HANG_ART[d.art] ? "ceiling" : WALL_ARTS.includes(d.art) ? "wall" : FLOOR_ARTS.includes(d.art) ? "floor" : "shelf");
+const KIND_NAMES = { ceiling: "天井から吊るす", wall: "壁にかける", shelf: "棚に置く", floor: "床に置く", pet: "ペット" };
+/* 置き場所。at = [左, 上, 幅, 高さ]（部屋の絵の 100×120 の座標） */
 const HOME_SPOTS = {
-  w0: { k: "wall", at: [3, 9, 21, 24], n: "左のかべ" }, w1: { k: "wall", at: [76, 9, 21, 24], n: "右のかべ" },
-  s0: { k: "shelf", at: [5, 42, 15, 15], n: "左のたな" }, s1: { k: "shelf", at: [80, 42, 15, 15], n: "右のたな" },
-  f0: { k: "floor", at: [1, 70, 24, 26], n: "左のゆか" }, f1: { k: "floor", at: [75, 70, 24, 26], n: "右のゆか" },
-  p0: { k: "pet", at: [20, 92, 20, 20], n: "ペットの場所" }
+  c0: { k: "ceiling", at: [23, 9, 15, 24], n: "天井（左）" }, c1: { k: "ceiling", at: [62, 9, 15, 24], n: "天井（右）" },
+  w0: { k: "wall", at: [78, 13, 19, 22], n: "かべ（上）" }, w1: { k: "wall", at: [79, 39, 17, 19], n: "かべ（下）" },
+  s0: { k: "shelf", at: [4, 26, 18, 12], n: "棚の上段" }, s1: { k: "shelf", at: [4, 42, 18, 12], n: "棚の中段" }, s2: { k: "shelf", at: [4, 58, 18, 13], n: "棚の下段" },
+  f0: { k: "floor", at: [1, 77, 22, 24], n: "左のゆか" }, f1: { k: "floor", at: [76, 70, 23, 27], n: "右のゆか" },
+  p0: { k: "pet", at: [21, 94, 18, 18], n: "ペットの場所" }
 };
 const layerOf = id => HOME_LAYERS.find(l => l.id === id);
 const decorOf = id => HOME_DECOR.find(d => d.id === id) || ROOM_ITEMS.find(i => i.id === id);
 const decorOwned = id => HOME_DECOR.some(d => d.id === id) ? S.owned.includes(id) : !!(ROOM_ITEMS.find(i => i.id === id) && S.badges[ROOM_ITEMS.find(i => i.id === id).badge]);
 const layerOwned = id => { const l = layerOf(id); return !!l && (l.cost === 0 || S.owned.includes(id)); };
-const decorArt = d => d.img ? `<img src="${d.img}" alt="">` : roomArtSvg(Object.assign({}, d, { id: "h" + d.id }));
+const decorArt = (d, k) => {
+  if (d.img) return `<img src="${d.img}" alt="">`;
+  if (HANG_ART[d.art]) return hangSvg(d);
+  const svg = roomArtSvg(Object.assign({}, d, { id: "h" + d.id }));
+  return k === "shelf" || k === "floor" ? svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMax meet" ') : svg;
+};
 const roomOpen = r => levelOf(S.exp) >= r.lv;
 let HOME_EDIT = false;
 
@@ -164,7 +206,7 @@ function lightSvg(id){
     case "hl-light-pendant0": return `<path d="M50 0V9" style="stroke:var(--line)" stroke-width=".6"/><circle cx="50" cy="13" r="9" style="fill:var(--moon)" opacity=".12"/><path d="M45 13h10l-2-4h-6Z" style="fill:var(--accent2)"/><circle cx="50" cy="13.6" r="1.4" style="fill:var(--moon)"/>`;
     case "hl-light-lantern0": return [26, 50, 74].map((x, i) => `<path d="M${x} 0V${5 + i % 2 * 3}" style="stroke:var(--line)" stroke-width=".5"/><circle cx="${x}" cy="${9 + i % 2 * 3}" r="6" fill="#ffb060" opacity=".14"/><rect x="${x - 2}" y="${6 + i % 2 * 3}" width="4" height="6" rx=".6" fill="#3a2a20"/><rect x="${x - 1.3}" y="${7 + i % 2 * 3}" width="2.6" height="4" fill="#ffd77a"/>`).join("");
     case "hl-light-garland": return `<path d="M0 3Q25 12 50 5Q75 12 100 3" fill="none" style="stroke:var(--line)" stroke-width=".5"/>${[8, 18, 29, 40, 60, 71, 82, 92].map((x, i) => { const y = 5.5 + Math.sin(i * 1.3) * 1.5 + (x < 50 ? (x / 50) * 3 : ((100 - x) / 50) * 3); return `<circle cx="${x}" cy="${y + 1}" r="2.4" style="fill:var(--moon)" opacity=".18"/><path d="M${x} ${y - 1.4}L${x + .5} ${y + .5}L${x + 1.4} ${y + .6}L${x + .6} ${y + 1.2}L${x + .9} ${y + 2.4}L${x} ${y + 1.6}L${x - .9} ${y + 2.4}L${x - .6} ${y + 1.2}L${x - 1.4} ${y + .6}L${x - .5} ${y + .5}Z" style="fill:var(--moon)"/>`; }).join("")}`;
-    case "hl-light-moon": return [[24, 22], [76, 18]].map(([x, y]) => `<path d="M${x} 0V${y - 6}" style="stroke:var(--line)" stroke-width=".5"/><circle cx="${x}" cy="${y}" r="8" style="fill:var(--moon)" opacity=".15"/><path d="M${x + 1.5} ${y - 5}a5 5 0 1 0 3.3 8.3a4 4 0 1 1 -3.3 -8.3Z" style="fill:var(--moon)"/><circle cx="${x - 4}" cy="${y + 3}" r=".6" fill="#fff"/>`).join("");
+    case "hl-light-moon": return [[46, 19]].map(([x, y]) => `<path d="M${x} 0V${y - 6}" style="stroke:var(--line)" stroke-width=".5"/><circle cx="${x}" cy="${y}" r="8" style="fill:var(--moon)" opacity=".15"/><path d="M${x + 1.5} ${y - 5}a5 5 0 1 0 3.3 8.3a4 4 0 1 1 -3.3 -8.3Z" style="fill:var(--moon)"/><circle cx="${x - 4}" cy="${y + 3}" r=".6" fill="#fff"/>`).join("");
     case "hl-light-chandelier": return `<path d="M50 0V6" style="stroke:var(--moon)" stroke-width=".6"/><ellipse cx="50" cy="12" rx="18" ry="8" fill="#ffd77a" opacity=".12"/><path d="M38 10q12 6 24 0" fill="none" style="stroke:var(--moon)" stroke-width=".9"/><path d="M50 6v8" style="stroke:var(--moon)" stroke-width="1"/>${[38, 44, 50, 56, 62].map(x => `<rect x="${x - .6}" y="${x === 50 ? 5.5 : 7.5}" width="1.2" height="3" fill="#efe6d8"/><circle cx="${x}" cy="${x === 50 ? 4.6 : 6.6}" r=".8" fill="#ffd77a"/>`).join("")}<circle cx="50" cy="15" r="1.2" style="fill:var(--moon)"/>`;
     default: return "";
   }
@@ -178,9 +220,33 @@ function rugSvg(id){
     default: return `<ellipse cx="50" cy="104" rx="38" ry="9" style="fill:var(--accent2)" opacity=".35"/><ellipse cx="50" cy="104" rx="32" ry="6.5" fill="none" style="stroke:var(--moon)" stroke-width=".5" stroke-dasharray="1.5 1.5" opacity=".5"/>`;
   }
 }
+function ceilPattern(id){
+  const k = (id || "hl-ceil-plain").slice(8), pid = "pc-" + k;
+  switch (k) {
+    case "beam": return `<pattern id="${pid}" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" style="fill:var(--bg)"/><rect width="12" height="9" style="fill:var(--card)" opacity=".5"/><rect x="0" width="4" height="9" fill="#3a2a20"/><rect x="0" width="1" height="9" fill="#000" opacity=".3"/><path d="M0 9L4 7.6V0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".4"/></pattern>`;
+    case "vault": return `<pattern id="${pid}" width="25" height="9" patternUnits="userSpaceOnUse"><rect width="25" height="9" style="fill:var(--card2)"/><path d="M0 9Q12.5 -2 25 9V0H0Z" style="fill:var(--bg)" opacity=".85"/><path d="M0 9Q12.5 -2 25 9" fill="none" style="stroke:var(--line)" stroke-width="1"/><path d="M0 6H25" style="stroke:var(--bg)" stroke-width=".3" opacity=".5"/></pattern>`;
+    case "coffer": return `<pattern id="${pid}" width="10" height="9" patternUnits="userSpaceOnUse"><rect width="10" height="9" style="fill:var(--card)"/><rect x="1.2" y="1.2" width="7.6" height="6.6" style="fill:var(--bg)" opacity=".8"/><rect x="2.2" y="2.2" width="5.6" height="4.6" fill="none" style="stroke:var(--moon)" stroke-width=".35" opacity=".7"/><circle cx="5" cy="4.5" r=".5" style="fill:var(--moon)" opacity=".7"/></pattern>`;
+    case "stars": return `<pattern id="${pid}" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#141a38"/><circle cx="3" cy="3" r=".45" fill="#fff" opacity=".8"/><circle cx="11" cy="6" r=".35" fill="#fff" opacity=".6"/><circle cx="7" cy="9.5" r=".3" fill="#fff" opacity=".7"/><path d="M13 1.5L13.4 2.6L14.5 3L13.4 3.4L13 4.5L12.6 3.4L11.5 3L12.6 2.6Z" style="fill:var(--moon)" opacity=".8"/></pattern>`;
+    case "fresco": return `<pattern id="${pid}" width="50" height="34" patternUnits="userSpaceOnUse"><rect width="50" height="34" fill="#2a2450"/><rect width="50" height="34" style="fill:var(--accent2)" opacity=".35"/><path d="M0 7q6-4 12 0q5-3 10 0h-22ZM28 4q5-3 10 0q4-2 8 0h-18Z" fill="#efe6f8" opacity=".35"/><path d="M26 0.8a3.2 3.2 0 1 0 2.4 5.3a2.6 2.6 0 1 1 -2.4 -5.3Z" style="fill:var(--moon)"/><circle cx="8" cy="2.5" r=".4" fill="#fff"/><circle cx="42" cy="7.5" r=".4" fill="#fff"/><circle cx="17" cy="20" r=".5" fill="#fff" opacity=".7"/><path d="M5 22q6-4 12 0h-12ZM33 26q5-3 10 0h-10Z" fill="#efe6f8" opacity=".3"/></pattern>`;
+    default: return `<pattern id="${pid}" width="20" height="9" patternUnits="userSpaceOnUse"><rect width="20" height="9" style="fill:var(--bg)"/><rect width="20" height="9" style="fill:var(--card)" opacity=".25"/><path d="M0 7.6H20" style="stroke:var(--line)" stroke-width=".5" opacity=".7"/></pattern>`;
+  }
+}
+/* 左の3段棚（板の高さ: 上 38・中 54・下 72） */
+function shelfSvg(id){
+  const k = (id || "hl-shelf-wood").slice(9);
+  const c = { wood: ["#4a3426", "#2a1d16", "#5e4432"], white: ["#e6dfe9", "#b9afc4", "#f4eff6"], gothic: ["#2a2030", "#17111c", "#3a2c42"] }[k] || ["#4a3426", "#2a1d16", "#5e4432"];
+  const trim = k === "gothic" ? `style="fill:var(--moon)"` : `fill="${c[2]}"`;
+  const top = k === "gothic" ? `<path d="M2 23Q2 14 13 11Q24 14 24 23Z" fill="${c[0]}"/><path d="M4 23Q4 16 13 13Q22 16 22 23" fill="none" style="stroke:var(--moon)" stroke-width=".5"/><circle cx="13" cy="18.5" r="1.6" style="fill:var(--moon)"/>` : `<rect x="1.2" y="21.6" width="23.6" height="1.8" rx=".5" ${trim}/>`;
+  return `<g class="shelf">${top}
+    <rect x="2" y="23" width="22" height="50" fill="${c[0]}"/>
+    ${[[23.6, 38], [39.6, 54], [55.6, 71]].map(([a, b]) => `<rect x="3.6" y="${a}" width="18.8" height="${b - a}" fill="${c[1]}"/><rect x="3.6" y="${a}" width="18.8" height="${b - a}" fill="url(#hbShade)" opacity=".7" transform="rotate(180 13 ${(a + b) / 2})"/>`).join("")}
+    ${[38, 54, 71].map(y => `<rect x="2" y="${y}" width="22" height="1.6" ${trim}/>`).join("")}
+    ${k === "gothic" ? `<path d="M2 23V73M24 23V73" style="stroke:var(--moon)" stroke-width=".5"/>` : ""}
+    <rect x="2" y="72.6" width="22" height="1.4" fill="#000" opacity=".3"/></g>`;
+}
 function homeBg(rid, L){
   const r = roomDef(rid) || HOME_ROOMS[0], W = WINDOWS[L.window] || WINDOWS["hl-win-arch"], [x0, y0, x1, y1] = W.box;
-  const wpid = WALL_PID[L.wall] || "pw-stripe", fpid = FLOOR_PID[L.floor] || "pf-plank";
+  const wpid = WALL_PID[L.wall] || "pw-stripe", fpid = FLOOR_PID[L.floor] || "pf-plank", cpid = "pc-" + (L.ceiling || "hl-ceil-plain").slice(8);
   const cid = "hc" + rid + L.window.replace(/\W/g, "");
   const sky = W.stained
     ? `<g clip-path="url(#${cid})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#2b2350"/>${[["#6b4f8f", 0], ["#2f4a6e", 1], ["#8a4a6e", 2], ["#3f5a4c", 3]].map(([c, i]) => `<path d="M50 30L${i % 2 ? x1 : x0} ${i < 2 ? y0 : y1}L${i % 2 ? x1 : x0} 30Z" fill="${c}" opacity=".85"/>`).join("")}<circle cx="50" cy="28" r="7" style="fill:var(--moon)"/></g>`
@@ -191,20 +257,20 @@ function homeBg(rid, L){
     <radialGradient id="hbGlow" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--moon)" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--moon)" stop-opacity="0"/></radialGradient>
     <linearGradient id="hbShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
     <radialGradient id="hbLight" cx=".5" cy=".15" r=".75"><stop offset="0" style="stop-color:var(--accent)" stop-opacity=".2"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></radialGradient>
-    ${wallPattern(L.wall)}${floorPattern(L.floor)}
+    ${wallPattern(L.wall)}${floorPattern(L.floor)}${ceilPattern(L.ceiling)}
     <clipPath id="${cid}"><path d="${W.d}"/></clipPath>
   </defs>
   <rect width="100" height="74" fill="url(#${wpid})"/>
   <rect width="100" height="74" fill="url(#hbLight)"/>
   <rect width="100" height="74" fill="url(#hbShade)" opacity=".6"/>
-  ${r.roof ? `<path d="M0 0H34L0 34Z" style="fill:var(--bg)" opacity=".92"/><path d="M100 0H66L100 34Z" style="fill:var(--bg)" opacity=".92"/><path d="M0 34L34 0M100 34L66 0" style="stroke:var(--line)" stroke-width="1.6"/><path d="M0 22L22 0M100 22L78 0" style="stroke:var(--line)" stroke-width=".7" opacity=".7"/>` : `<rect width="100" height="5" style="fill:var(--bg)" opacity=".7"/><rect y="5" width="100" height=".8" style="fill:var(--line)"/>`}
+  ${r.roof ? `<path d="M0 0H34L0 34Z" fill="url(#${cpid})"/><path d="M100 0H66L100 34Z" fill="url(#${cpid})"/><path d="M0 0H34L0 34ZM100 0H66L100 34Z" fill="#000" opacity=".25"/><path d="M0 34L34 0M100 34L66 0" style="stroke:var(--line)" stroke-width="1.6"/><path d="M0 22L22 0M100 22L78 0" style="stroke:var(--line)" stroke-width=".7" opacity=".7"/>` : `<rect width="100" height="9" fill="url(#${cpid})"/><rect width="100" height="9" fill="url(#hbShade)" opacity=".5" transform="rotate(180 50 4.5)"/><rect y="8.4" width="100" height="1.2" style="fill:var(--line)"/><rect y="9.6" width="100" height=".5" style="fill:var(--moon)" opacity=".18"/>`}
   ${sky}
   <path d="${W.d}" fill="none" style="stroke:${W.stained ? "var(--moon)" : "var(--line)"}" stroke-width="1.4"/>
   <path d="${W.bars}" fill="none" style="stroke:${W.stained ? "var(--moon)" : "var(--line)"}" stroke-width=".8" clip-path="url(#${cid})"/>
   <rect x="${x0 - 2}" y="${y1}" width="${x1 - x0 + 4}" height="2" rx=".6" style="fill:var(--line)"/>
   ${curtainSvg(L.curtain, W.box)}
-  <rect x="3" y="57" width="19" height="1.8" rx=".5" style="fill:var(--line)"/><rect x="78" y="57" width="19" height="1.8" rx=".5" style="fill:var(--line)"/>
   ${r.dark ? `<path d="M0 74V18q0-6 6-6V74ZM100 74V18q0-6 -6-6V74Z" style="fill:var(--bg)" opacity=".75"/>` : ""}
+  ${shelfSvg(L.shelf)}
   <rect x="0" y="72" width="100" height="2" style="fill:var(--line)"/>
   <rect x="0" y="74" width="100" height="46" fill="url(#${fpid})"/>
   <rect x="0" y="74" width="100" height="46" fill="url(#hbShade)" opacity=".5"/>
@@ -225,7 +291,7 @@ function renderHomeRoom(){
     const v = st.slots[k];
     let inner = "";
     if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" src="${petImg(v)[0]}" alt="">`; }
-    else { const d = v && decorOwned(v) && decorOf(v); if (d) inner = decorArt(d); }
+    else { const d = v && decorOwned(v) && decorOf(v); if (d) inner = decorArt(d, sp.k); }
     if (!inner && !HOME_EDIT) return "";
     return `<button class="hslot ${inner ? "has" : ""} ${HOME_EDIT ? "edit" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${y / 1.2}%;width:${w}%;height:${hh / 1.2}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? "🐾" : "＋"}</span>`}</button>`;
   }).join("");
@@ -233,7 +299,7 @@ function renderHomeRoom(){
     <div id="h-bulan" class="who"></div>
     <div class="h-chip lv">Lv.${lv}</div><div class="h-chip drops">💧 ${S.drops}</div>
     <button class="h-chip edit-btn" id="h-edit">${HOME_EDIT ? "できた" : "模様がえ"}</button>
-  </div>${HOME_EDIT ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="h-layers" style="flex:1">🪟 部屋の作りをかえる<small style="display:block;font-weight:400;font-size:11px;opacity:.8">壁紙・床・カーテン・窓枠・照明・ラグ</small></button></div><div class="sub" style="text-align:center;margin-top:4px">点線の場所をタップすると、そこに置けるものだけ出てくるよ</div>` : ""}`;
+  </div>${HOME_EDIT ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="h-layers" style="flex:1">🪟 部屋の作りをかえる<small style="display:block;font-weight:400;font-size:11px;opacity:.8">天井・壁紙・床・カーテン・窓枠・照明・ラグ・棚</small></button></div><div class="sub" style="text-align:center;margin-top:4px">点線の場所をタップすると、そこに置けるものだけ出てくるよ</div>` : ""}`;
 }
 function drawHomeBulan(mood){
   const el = $("#h-bulan"); if (!el) return;
@@ -280,8 +346,8 @@ function pickDecor(slot, rerender){
 /* 部屋の作り（壁紙・床など）を選ぶ */
 let LAYER_CAT = "wall";
 function layerThumb(rid, cat, id){
-  const L = Object.assign(roomLayers(rid), { [cat]: id });
-  const vb = { wall: "0 6 100 66", floor: "0 74 100 46", curtain: "14 0 72 58", window: "18 4 64 52", light: "14 0 72 30", rug: "10 92 80 24" }[cat];
+  const L = Object.assign(roomLayers(rid), { [cat]: id }, cat === "ceiling" ? { light: "hl-light-none", curtain: "hl-cur-none" } : {});
+  const vb = { ceiling: "0 0 100 16", shelf: "0 10 30 64", wall: "0 6 100 66", floor: "0 74 100 46", curtain: "14 0 72 58", window: "18 4 64 52", light: "14 0 72 30", rug: "10 92 80 24" }[cat];
   return homeBg(rid, L).replace('viewBox="0 0 100 120" preserveAspectRatio="none"', `viewBox="${vb}" preserveAspectRatio="xMidYMid slice"`);
 }
 function pickLayer(rerender){
@@ -302,7 +368,7 @@ function pickLayer(rerender){
 
 /* ---------- ショップの「インテリア」タブ ---------- */
 let DECOR_CAT = "wall";
-const DECOR_TABS = [...LAYER_CATS, ["o-wall", "壁かざり"], ["o-shelf", "棚の小物"], ["o-floor", "床の置き物"]];
+const DECOR_TABS = [...LAYER_CATS, ["o-ceiling", "吊るすもの"], ["o-wall", "壁かざり"], ["o-shelf", "棚の小物"], ["o-floor", "床の置き物"]];
 function shopDecorHtml(){
   const cat = DECOR_CAT;
   let cards;

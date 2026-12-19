@@ -99,7 +99,9 @@ function renderHome(){
       </div>
       <div class="row" style="margin-top:12px"><span class="sub">Bulan の Lv.<b style="color:var(--moon);font-size:18px">${lv}</b></span>
         <div class="bar grow"><i style="width:${pct}%"></i></div></div>
+      ${homeWeekMoons()}
     </div>
+    ${missionCard()}
     <button class="btn" id="go-study">📚 本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>`;
   bindHomeRoom(renderHome);
   $("#h-bulan").addEventListener("click", () => {
@@ -109,6 +111,8 @@ function renderHome(){
   });
   $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
   $("#go-study").addEventListener("click", () => go("lessons"));
+  $("#h-record").addEventListener("click", () => { REC_TAB = "cal"; REC_MONTH = null; go("record"); });
+  bindMission(app);
 }
 /* 本棚の上の部分（つづきボタン・特訓・本棚） */
 function studyHead(){
@@ -420,7 +424,7 @@ const norm = s => String(s).toLowerCase().replace(/[.,!?¿¡"'’]/g, "").replac
 function renderQuiz(){
   const q = L.qs[L.qI];
   if (!q) { L.step = "result"; return renderLesson(); }
-  const label = L.mode === "test" ? "テスト" : L.mode === "note" ? "特訓" : "練習";
+  const label = L.mode === "test" ? "テスト" : L.mission ? "ミッション" : L.mode === "note" ? "特訓" : "練習";
   let body = "";
   if (q.type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
       <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">🔊</button></div>
@@ -482,6 +486,7 @@ function renderQuiz(){
 }
 function answer(ok, q, ansText, sayText){
   S.stats.answered++;
+  if (typeof recAnswer === "function") recAnswer(ok);
   const w = q.w;
   if (ok) {
     L.correct++; S.stats.correct++;
@@ -503,8 +508,9 @@ function answer(ok, q, ansText, sayText){
   $("#fb-ans").textContent = ansText;
   let mk = $("#fb-mark");
   if (!mk) { mk = document.createElement("div"); mk.id = "fb-mark"; mk.style.margin = "0 0 10px"; $("#fb-next").before(mk); }
-  mk.innerHTML = (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
+  mk.innerHTML = (sayText ? `<button class="speak sm fb-say" id="fb-say" aria-label="もう一度きく">🔊 もう一度きく</button> ` : "") + (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
   bindMarks(mk);
+  const rs = $("#fb-say"); if (rs) rs.onclick = () => speak(sayText);
   $("#fb-next").onclick = () => { hideFeedback(); L.qI++; renderLesson(); };
 }
 function hideFeedback(){ $("#feedback").className = "feedback"; }
@@ -555,6 +561,16 @@ function renderResult(){
       : `${Talk.say("test.fail")} まちがえた問題が多かった本を「読み直し」にしたよ：${redoIds.map(id => LESSONS[id].title).join("、")}。クリアし直したら、もう一度テストに挑戦できる。`;
     buttons = `<button class="btn" id="done">本棚にもどる</button>`;
     mood = pass ? "happy" : "wow";
+  } else if (L.mission) {
+    /* 5分ミッション: 3問だけ。やれば今日の月が灯る（1日1回目だけしずく多め） */
+    const first = !missionDone();
+    drops = (first ? 20 : 5) + c * 3; exp = 5 + c;
+    recDay().m = 1;
+    if (first) S.stats.missions = (S.stats.missions || 0) + 1;
+    head = first ? "ミッション達成" : "ミッションもう一回、おわり";
+    line = first ? "今日の月、ちゃんと灯ったよ。……つかれてるのに、来てくれてありがと。" : Talk.say(rate === 1 ? "note.perfect" : "note.ok");
+    buttons = `<button class="btn" id="cal">カレンダーを見る</button><button class="btn ghost" id="done" style="margin-top:10px">ホームにもどる</button>`;
+    mood = "happy";
   } else {
     drops = 10 + c * 2 + (rate === 1 ? 10 : 0); exp = 5 + c;
     const isBook = L.lesson.title === "単語帳テスト";
@@ -566,6 +582,7 @@ function renderResult(){
   }
   drops += L.bonusDrops || 0;
   S.drops += drops; S.exp += exp;
+  if (typeof recScore === "function") recScore(L.mission ? "mission" : L.mode, L.lesson.title, pct);
   if (L.mode !== "note" && rate === 1) S.stats.perfect++;
   if (new Date().getHours() >= 21) S._owl = true;
   save();
@@ -593,6 +610,7 @@ function renderResult(){
   $("#done").addEventListener("click", exitLesson);
   $("#retry") && $("#retry").addEventListener("click", () => { hideFeedback(); startLesson(id, true); });
   $("#note") && $("#note").addEventListener("click", () => { exitLesson(); go("notebook"); });
+  $("#cal") && $("#cal").addEventListener("click", () => { exitLesson(); REC_TAB = "cal"; go("record"); });
   if (typeof collectAfterResult === "function") { collectAfterResult(L, rate, pass); showBadges(got, () => collectShowNew()); } else showBadges(got);
 }
 

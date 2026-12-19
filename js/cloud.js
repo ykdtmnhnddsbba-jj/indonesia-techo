@@ -18,7 +18,7 @@ function setCloudConf(patch){ const c = Object.assign(cloudConf(), patch); local
    ・クリア・実績・覚えた単語・持っているきせかえは、どちらかにあれば残す
    ・苦手の印は、新しくつけた／外した方
    ・それ以外は、最後に保存した方 */
-const COUNTERS = [["drops"], ["exp"], ["stats", "answered"], ["stats", "correct"], ["stats", "perfect"], ["stats", "lessons"], ["stats", "drills"], ["stats", "bookTests"], ["stats", "conquer"]];
+const COUNTERS = [["drops"], ["exp"], ["stats", "answered"], ["stats", "correct"], ["stats", "perfect"], ["stats", "lessons"], ["stats", "drills"], ["stats", "bookTests"], ["stats", "conquer"], ["stats", "missions"]];
 const getP = (o, p) => p.reduce((a, k) => (a && a[k] != null ? a[k] : 0), o);
 function setP(o, p, v){ let a = o; for (const k of p.slice(0, -1)) a = a[k] = a[k] || {}; a[p[p.length - 1]] = v; }
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -67,6 +67,16 @@ function mergeState(L, R, B){
     const cur = out.marks[kind][key];
     if (cur == null || markTime(v) > markTime(cur)) out.marks[kind][key] = v;
   }
+  // きろく: 日ごとに大きい方／点数は両方（同じ時刻は1つ）／日記は両方
+  out.hist = {};
+  for (const src of [L.hist || {}, R.hist || {}]) for (const [d, h] of Object.entries(src)) {
+    const cur = out.hist[d] || {};
+    out.hist[d] = { t: Math.max(cur.t || 0, h.t || 0), q: Math.max(cur.q || 0, h.q || 0), c: Math.max(cur.c || 0, h.c || 0) };
+    if (cur.m || h.m) out.hist[d].m = 1;
+  }
+  const seenSc = new Set();
+  out.scores = [...(L.scores || []), ...(R.scores || [])].filter(x => { const k = x.at + "|" + x.n; if (seenSc.has(k)) return false; seenSc.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 300);
+  out.diary = Object.assign({}, R.diary || {}, L.diary || {});
   out.updated_at = new Date().toISOString();
   return out;
 }

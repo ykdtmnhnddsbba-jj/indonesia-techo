@@ -175,6 +175,37 @@ main{position:relative;z-index:1}
 .h-chip{position:absolute;top:8px;z-index:4;font-size:12px;color:var(--moon);background:rgba(14,11,22,.72);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
 .h-chip.lv{left:8px}.h-chip.drops{left:64px}.h-chip.edit-btn{right:8px;cursor:pointer}
 .home-room.editing .h-chip.edit-btn{background:var(--moon);color:#140f1c}
+/* きろく */
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}
+.mw{text-align:center;font-size:11px;color:var(--sub)}
+.mc{position:relative;aspect-ratio:1/1.15;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2px 0 4px;color:var(--dim);font:inherit}
+.mc{color:var(--sub)}.mc.empty{background:none}.mc.fut{opacity:.35}
+.mc.today{border-color:var(--moon)}
+.mcd{position:absolute;top:2px;left:5px;font-size:10px}
+.mvis{position:absolute;bottom:3px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--dim)}
+.mmis{position:absolute;top:1px;right:4px;font-style:normal;font-size:9px;color:var(--moon)}
+.mleg{display:flex;justify-content:space-between;margin-top:12px;gap:2px}
+.mleg span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--text);gap:2px}
+.mleg small{font-size:9px;color:var(--dim)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.gh span{font-size:12px;color:var(--dim)}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .cg{stroke:var(--line);stroke-width:.6;opacity:.6}.chart .cbase{stroke:var(--line);stroke-width:1}
+.chart .cpass{stroke:var(--dim);stroke-width:1;stroke-dasharray:3 3}
+.chart .ct{font-size:9px;fill:var(--sub)}.chart .ct.hi{fill:var(--moon);font-weight:700}
+.chart .cbar{cursor:pointer}.chart .cbar.on path{opacity:1}.chart .cbar.on rect:first-child{fill:rgba(255,255,255,.05)}
+.ctip{font-size:12px;color:var(--text);min-height:1.4em;text-align:center;margin-top:2px}
+.diary .dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.diary .dhead span{font-size:12px;color:var(--dim)}
+.dstrip{display:flex;justify-content:space-between;margin:8px 0 2px;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,.03)}
+.dstrip span,.hweek span{display:flex;flex-direction:column;align-items:center;gap:1px}.dstrip small,.hweek small{font-size:9px;color:var(--dim)}
+.dtext{font-size:14px;line-height:1.85;margin:10px 2px 4px;white-space:normal}
+.dsign{text-align:right;font-size:12px;color:var(--moon);font-style:italic}
+.diary.now{border-style:dashed}
+.hweek{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;padding:6px 6px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);font:inherit;color:inherit;cursor:pointer}
+.hweek span.today small{color:var(--moon);font-weight:700}.hweek em{font-style:normal;font-size:12px;color:var(--moon);white-space:nowrap;margin-left:4px}
+.mission{border-color:color-mix(in srgb,var(--moon) 45%,var(--line))}.mission.done{opacity:.8}
+.mission .mi{flex:none}
+.speak.sm.fb-say{width:auto;height:auto;padding:6px 12px;border-radius:99px;font-size:13px;margin:0 6px 6px 0}
+.btn.sm{width:auto;padding:8px 14px;font-size:14px;margin:0}
 .room-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 6px}
 .room-tabs button{font:inherit;font-size:11px;line-height:1.25;color:var(--sub,#b9aecb);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:5px 2px;cursor:pointer}
 .room-tabs button.on{color:#140f1c;background:var(--moon);border-color:var(--moon);font-weight:700}
@@ -448,13 +479,14 @@ body.in-lesson .cloud-chip{display:none}
 <script src="data/lessons.js?v=20261219i"></script>
 <script src="data/bulan-lines.js?v=20261219e"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261219n"></script>
+<script src="js/learn.js?v=20261219o"></script>
 <script src="js/badges.js?v=20261219b"></script>
 <script src="js/room-art.js?v=20261219b"></script>
 <script src="js/room.js?v=20261219c"></script>
 <script src="js/home.js?v=20261219b"></script>
+<script src="js/record.js?v=20261219a"></script>
 <script src="../portal/lib/techo-google.js"></script>
-<script src="js/cloud.js?v=20261219e"></script>
+<script src="js/cloud.js?v=20261219f"></script>
 <script src="bulan.js?v=20261219c"></script>
 <script src="js/shop.js?v=20261219p"></script>
 <script src="js/collect.js?v=20261219a"></script>
@@ -817,7 +849,7 @@ function renderSettings(){
 }
 
 /* ========== 画面切り替え ========== */
-const VIEWS = { home: renderHome, lessons: renderLessons, notebook: renderNotebook, trophies: renderTrophies, dress: renderDress, settings: renderSettings };
+const VIEWS = { record: renderRecord, home: renderHome, lessons: renderLessons, notebook: renderNotebook, trophies: renderTrophies, dress: renderDress, settings: renderSettings };
 let CUR_VIEW = "home";
 function go(v){
   CUR_VIEW = v;

@@ -72,7 +72,7 @@
     A(["saya tidak suka pelajaran *"], ["Tidak apa-apa. Tidak semua orang suka.", "大丈夫。みんなが好きなわけじゃないよ。"]),
     A(["saya (ada|punya) ujian (besok)", "besok saya ada ujian", "besok ada ujian"], ["Semangat! Belajar yang rajin, ya.", "がんばって。……ちゃんと寝てね。"]),
     A(["saya (ada|punya) (banyak) pekerjaan rumah", "saya banyak pekerjaan rumah"], ["Kerjakan dulu. Saya tunggu.", "先に終わらせて。待ってる。"]),
-    { p: ["saya (mau|ingin) belajar *"], r: c => ({ id: "Bagus. Ayo, pelan-pelan.", ja: `${chCapJa(c[0])}を勉強したいんだ。えらい。` }) },
+    { p: ["saya [mau|ingin] belajar *"], r: c => ({ id: "Bagus. Ayo, pelan-pelan.", ja: `${chCapJa(c[0])}を勉強したいんだ。えらい。` }) },
     { p: ["saya ikut klub *"], r: c => ({ id: "Wah, keren.", ja: `${chCapJa(c[0])}クラブなんだ。いいね。` }) },
     A(["saya pergi ke sekolah naik [sepeda|bus|kereta]", "saya naik [sepeda|bus|kereta] ke sekolah"], ["Hati-hati di jalan.", "気をつけてね。"]),
 
@@ -83,8 +83,8 @@
     A(["kamu suka makan apa", "makanan favorit kamu apa", "apa makanan favorit kamu"], ["Saya suka roti dan teh.", "パンとお茶が好き。図書室のおやつ。"]),
     A(["kamu suka minum apa", "minuman favorit kamu apa", "apa minuman favorit kamu"], ["Saya suka teh hangat.", "あたたかいお茶が好き。"]),
     M(["kamu mau [makan|minum] apa"], { makan: ["Roti saja.", "パンでいい。"], minum: ["Teh hangat, ya.", "あたたかいお茶がいい。"] }, ["Teh hangat.", "お茶。"]),
-    { p: ["saya (mau|ingin) makan *"], r: c => ({ id: "Enak, ya. Selamat makan!", ja: `${chCapJa(c[0])}を食べたいんだ。いいね。` }) },
-    { p: ["saya (mau|ingin) minum *"], r: c => ({ id: "Silakan.", ja: `${chCapJa(c[0])}、どうぞ。` }) },
+    { p: ["saya [mau|ingin] makan *"], r: c => ({ id: "Enak, ya. Selamat makan!", ja: `${chCapJa(c[0])}を食べたいんだ。いいね。` }) },
+    { p: ["saya [mau|ingin] minum *"], r: c => ({ id: "Silakan.", ja: `${chCapJa(c[0])}、どうぞ。` }) },
     A(["(ini) enak sekali", "enak sekali", "ini enak", "enak"], ["Syukurlah.", "……よかった。"]),
     A(["selamat makan"], ["Selamat makan.", "めしあがれ。"]),
     A(["saya (sudah) kenyang"], ["Syukurlah.", "よかった。たくさん食べた？"]),
@@ -118,8 +118,8 @@
     A(["kamu (sedang) sedih", "kamu sedih"], ["Tidak. Saya hanya tenang.", "ううん。ただ、静かなだけ。"]),
 
     /* ---- 日常の行動 ---- */
-    M(["saya (mau|ingin) [pulang|tidur|makan|minum|belajar|membaca|pergi|mandi]"], { pulang: ["Hati-hati di jalan.", "気をつけて帰ってね。"], tidur: ["Selamat tidur. Mimpi indah.", "おやすみ。いい夢を。……わたしは本を読んでる。"], makan: ["Selamat makan!", "いってらっしゃい、ごはん。"], minum: ["Silakan.", "どうぞ。"], belajar: ["Semangat belajar!", "えらい。がんばって。"], membaca: ["Bagus. Baca yang banyak.", "いいね。たくさん読んで。"], pergi: ["Hati-hati.", "気をつけてね。"], mandi: ["Silakan. Jangan terlalu lama.", "いってらっしゃい。ながすぎないでね。"] }, ["Oke.", "うん。"]),
-    { p: ["saya (mau|ingin) pergi ke *", "saya pergi ke *"], r: c => ({ id: "Hati-hati di jalan.", ja: `${chCapJa(c[0])}に行くんだね。いってらっしゃい。` }) },
+    M(["saya [mau|ingin] [pulang|tidur|makan|minum|belajar|membaca|pergi|mandi]"], { pulang: ["Hati-hati di jalan.", "気をつけて帰ってね。"], tidur: ["Selamat tidur. Mimpi indah.", "おやすみ。いい夢を。……わたしは本を読んでる。"], makan: ["Selamat makan!", "いってらっしゃい、ごはん。"], minum: ["Silakan.", "どうぞ。"], belajar: ["Semangat belajar!", "えらい。がんばって。"], membaca: ["Bagus. Baca yang banyak.", "いいね。たくさん読んで。"], pergi: ["Hati-hati.", "気をつけてね。"], mandi: ["Silakan. Jangan terlalu lama.", "いってらっしゃい。ながすぎないでね。"] }, ["Oke.", "うん。"]),
+    { p: ["saya [mau|ingin] pergi ke *", "saya pergi ke *"], r: c => ({ id: "Hati-hati di jalan.", ja: `${chCapJa(c[0])}に行くんだね。いってらっしゃい。` }) },
     A(["saya (sudah) mandi"], ["Bagus. Segar, ya.", "えらい。さっぱりしたね。"]),
 
     /* ---- 相づち・返事 ---- */

@@ -204,6 +204,10 @@ function chDb(){
   for (const sc of CHAT_SCENES) for (const t of sc.turns) { chTok(t.b).forEach(w => addV(w)); (t.ok || []).forEach(o => chLits(chParse(o.p)).forEach(w => addV(w))); }
   for (const it of CHAT_INTENTS) it.p.forEach(p => chLits(chParse(p)).forEach(w => addV(w)));
   [...CH_NUM_W, ...Object.keys(CH_MONTH), ...CH_WD, ...Object.keys(CH_COLOR).flatMap(c => c.split(" "))].forEach(w => addV(w));
+  // 会話用の辞書（data/chat-dict.js）と、Bulan に教えてもらった言葉
+  (window.CHAT_DICT || []).forEach(([w, ja]) => { addV(w, ja); w.split(" ").forEach(x => addV(x)); });
+  const learned = (S.chat && S.chat.mem && S.chat.mem.learned) || {};
+  Object.keys(learned).forEach(w => addV(w, learned[w]));
   Object.keys(CH_MONTH).forEach(m => caseOf[m] = m[0].toUpperCase() + m.slice(1));
   CH_WD.forEach(m => caseOf[m] = m[0].toUpperCase() + m.slice(1));
   Object.assign(caseOf, { bulan: "Bulan", jepang: "Jepang", indonesia: "Indonesia", bali: "Bali", tokyo: "Tokyo", osaka: "Osaka", inggris: "Inggris", smp: "SMP", hp: "HP", pr: "PR" });
@@ -865,7 +869,7 @@ function chNotUnderstood(raw, t){
   const near = chGuess(raw, [...models, ...[...chDb().pool.values()]], 3);
   const list = near.length ? near : models;
   const say = CH.tries >= 2 ? "……むずかしい？ こういうことかな。" : near.length ? "……こういう意味？" : "……うーん、ちょっとわからなかった。";
-  chBulan({ id: "", ja: say }, `${unk.length ? `<div class="ch-fix-w">「${unk.map(esc).join("、")}」は、まだ図書室の本にない言葉かも。</div>` : ""}
+  chBulan({ id: "", ja: say }, `${unk.length ? `<div class="ch-fix-w">「${unk.map(esc).join("、")}」は、まだ知らない言葉。意味を日本語で教えてくれたら覚えるよ。</div>` : ""}
     ${chCands(list)}<div class="ch-jaonly">${list === models || CH.tries >= 2 ? `お手本をまねして打ってみて。こまったら「› とばす」でもいいよ。` : "タップすると入力欄に入るよ。"}</div>`);
 }
 function chCands(list){
@@ -921,6 +925,8 @@ function chFinishScene(){
 /* ---------- 自由におしゃべり ---------- */
 function chAnswerFree(raw){
   chatState();
+  if (CH.pending && chJa(raw)) { if (chLearn(raw)) return; }
+  CH.pending = null;
   if (chJa(raw)) return chJaHelp(raw, null);
   const res = chJudge(raw, chIntentTargets(), { pool: true });
   if (res) {
@@ -947,13 +953,34 @@ function chAnswerFree(raw){
   }
   // わからなかった → 近い文をさがす
   const unk = chUnknown(raw);
+  const mean = chMeaningQ(raw); if (mean) return chBulan(mean);
   const near = chGuess(raw, [...chDb().pool.values(), ...chIntentCands()], 3);
+  if (unk.length) CH.pending = unk[0];
   // 知っている言葉だけなら、1語ずつの意味を見せる（本にない文でも、正しいことがあるから）
   const toks = chSpell(chCanon(chTok(raw)).toks).toks;
   const gloss = !unk.length && toks.length > 1 ? `<div class="ch-gloss">${toks.map(w => `<span><b>${esc(chDb().caseOf[w] || w)}</b>${esc(chWordJa(w) || "")}</span>`).join("")}</div>
     <div class="ch-jaonly">ぜんぶ知ってる言葉。本にある文とはちがうけど、通じるかも。似た文とくらべてみて。</div>` : "";
   if (near.length) chBulan({ id: "", ja: gloss ? "……1つずつ見ると、こういう言葉。" : "……こういう意味？" }, `${gloss}${unk.length ? `<div class="ch-fix-w">「${unk.map(esc).join("、")}」は、まだ図書室の本にない言葉かも。</div>` : ""}${chCands(near)}<div class="ch-jaonly">タップすると入力欄に入るよ。</div>`);
-  else chBulan({ id: "", ja: unk.length ? `……「${unk.join("、")}」は、まだ知らない言葉。本で習った言葉で話してみて。` : "……ごめん、まだうまく答えられない。下のボタンの文から話してみて。" });
+  else chBulan({ id: "", ja: unk.length ? `……「${unk[0]}」って、どういう意味？日本語で教えて。そしたら覚えるよ。` : "……ごめん、まだうまく答えられない。下のボタンの文から話してみて。" });
+}
+// 教えてもらった意味を覚える（S.chat.mem.learned。Drive 同期の対象）
+function chLearn(raw){
+  const w = CH.pending; let ja = raw.trim().replace(/[。！!？?\s]+$/g, "").replace(/(という意味|って意味|の意味|だよ|です|だ)$/, "");
+  if (!w || !ja || ja.length > 30 || /[？?]/.test(raw)) return false;
+  const m = (chatState().mem = chatState().mem || { likes: [], name: "" });
+  m.learned = m.learned || {}; m.learned[w] = ja;
+  const ks = Object.keys(m.learned); if (ks.length > 200) delete m.learned[ks[0]];
+  const v = chDb().vocab.get(w) || { ja: null, n: 0 }; v.ja = ja; v.n++; chDb().vocab.set(w, v); CH_SPELL_MEMO.delete(w);
+  CH.pending = null; save();
+  chBulan({ id: w, ja: pickOne(["なるほど、「" + w + "」は「" + ja + "」なんだ。覚えた。", "「" + w + "」＝「" + ja + "」。……ありがと、ひとつ賢くなった。", "そっか、「" + ja + "」のことね。覚えておく。"]) });
+  return true;
+}
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+// 「X itu apa?」「apa arti X?」（辞書・教えてもらった言葉）
+function chMeaningQ(raw){
+  const t = chTok(raw).join(" "); let m = t.match(/^(?:apa itu|apa arti|apa artinya|arti) (.+)$/) || t.match(/^(.+) (?:itu apa|artinya apa|apa artinya|arti(?:nya)? apa)$/);
+  if (!m) return null; const w = m[1], ja = chWordJa(w); if (!ja) return null;
+  return { id: w, ja: pickOne(["「" + w + "」は「" + ja + "」だよ。", w + "……「" + ja + "」のこと。", "それは「" + ja + "」。"]) };
 }
 // 自由会話の「こういう意味？」に出すお手本（Bulan が答えられる質問）
 const CH_INTENT_EX = [["Apa kabar?", "元気？"], ["Siapa nama kamu?", "あなたの名前は？"], ["Kamu dari mana?", "どこの出身？"], ["Kamu tinggal di mana?", "どこに住んでるの？"], ["Berapa umur kamu?", "何歳？"],

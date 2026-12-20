@@ -30,7 +30,7 @@ const chNoTime = a => a.join(" ").replace(CH_TIME2, " ").split(/\s+/).filter(x =
 const CH_LIGHT = new Set(["saya", "kamu", "dia", "ini", "itu", "di", "ke", "dari", "ya", "yang", "dan", "apa", "juga"]);
 
 function chTok(s){
-  let t = String(s).toLowerCase().replace(/[’'`]/g, "").replace(/[〜～~]/g, " ").replace(/[^a-z0-9\-\s]/g, " ")
+  let t = String(s).normalize("NFKC").toLowerCase().replace(/[\u2010-\u2015\u2212\u2043\uFE63\u30FB]/g, "-").replace(/([a-z])\u30FC(?=[a-z])/g, "$1-").replace(/[’‘‛′´'`"“”]/g, "").replace(/[〜～~]/g, " ").replace(/[^a-z0-9\-\s]/g, " ")
     .replace(/\s*-\s*/g, m => /\s/.test(m) ? " " : "-");
   return t.split(/\s+/).map(w => w.replace(/^-+|-+$/g, "")).filter(Boolean);
 }

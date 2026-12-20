@@ -447,7 +447,10 @@ function renderGrammar(){
 }
 
 /* ========== 問題の表示と答え合わせ ========== */
-const norm = s => String(s).toLowerCase().replace(/[.,!?¿¡"'’]/g, "").replace(/\s+/g, " ").trim();
+const norm = s => String(s).normalize("NFKC").toLowerCase().replace(/[\u2010-\u2015\u2212\u2043\uFE63]/g, "-").replace(/([a-z])\u30FC(?=[a-z])/g, "$1-")
+  .replace(/[.,!?¿¡。、！？"“”‘’'`´]/g, "").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
+// 重複語は「buku-buku」「buku buku」「bukubuku」のどれでも正解にする
+const normLoose = s => norm(s).replace(/[-\s]/g, "");
 function renderQuiz(){
   const q = L.qs[L.qI];
   if (!q) { L.step = "result"; return renderLesson(); }
@@ -492,7 +495,7 @@ function renderQuiz(){
     const go2 = () => {
       if (!inp.value.trim() || $("#check").disabled) return;
       $("#check").disabled = true; inp.disabled = true;
-      const ok = norm(inp.value) === norm(q.w.w);
+      const ok = normLoose(inp.value) === normLoose(q.w.w);
       inp.classList.add(ok ? "ok" : "ng");
       answer(ok, q, `${q.w.w}（${q.w.yomi}）＝ ${q.w.ja}${ok ? "" : `　あなたの答え：${inp.value}`}`, q.w.w);
     };

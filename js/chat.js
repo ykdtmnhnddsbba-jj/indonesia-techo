@@ -552,6 +552,9 @@ const CHAT_INTENTS = [
   { p: ["apa kabar (kamu)", "kamu apa kabar", "bagaimana kabar (kamu)"], r: () => ({ id: "Baik, terima kasih.", ja: "元気だよ、ありがとう。……ちょっとねむいけど。" }) },
   { p: ["(saya) baik (terima kasih)", "baik baik saja"], r: () => ({ id: "", ja: "……よかった。" }) },
   { p: ["terima kasih (banyak)"], r: () => ({ id: "Sama-sama.", ja: "どういたしまして。" }) },
+  { p: ["sama-sama", "terima kasih kembali", "kembali", "sama-sama kembali"], r: () => ({ id: "Sama-sama.", ja: "どういたしまして。……お互いさま、だね。" }) },
+  { p: ["selamat (datang)", "selamat [ulang tahun|tahun baru|makan|jalan|istirahat]"], r: (c, t) => ({ id: "Terima kasih.", ja: "……ありがと。" }) },
+  { p: ["sampai nanti", "sampai ketemu lagi", "selamat tinggal", "dah"], r: () => ({ id: "Sampai jumpa lagi!", ja: "またね。……待ってる。" }) },
   { p: ["maaf", "maaf saya *"], r: () => ({ id: "Tidak apa-apa.", ja: "大丈夫だよ。" }) },
   { p: ["permisi"], r: () => ({ id: "Silakan.", ja: "どうぞ。" }) },
   { p: ["siapa nama kamu", "nama kamu siapa", "kamu siapa"], r: () => ({ id: "Nama saya Bulan.", ja: "わたしの名前は Bulan。月って意味。" }) },
@@ -644,7 +647,15 @@ function startChat(sc){
   CH = { mode: sc ? "scene" : "free", sc, ti: 0, log: [], tries: 0, hint: 0, ok: 0, perfect: 0, fixes: [], name: null, end: false, lines: 0 };
   renderChat();
   if (sc) chBulanTurn();
-  else chBulan({ id: `Selamat ${chGreetNow()}!`, ja: "……いらっしゃい。なにか話して。下のボタンから選んでもいいよ。" });
+  else {
+    const h = chatState().hist || [];
+    if (h.length) {
+      CH.restoring = true;
+      h.forEach(m => m.w === "me" ? chPush(`<div class="ch-u">${esc(m.t)}</div>`, "me") : chBulan({ id: m.id, ja: m.ja, noRec: true }));
+      CH.restoring = false;
+      chPush(`<div class="ch-hist-sep">── ここまでが前の会話 ──</div>`, "sep");
+    } else chBulan({ id: `Selamat ${chGreetNow()}!`, ja: "……いらっしゃい。なにか話して。下のボタンから選んでもいいよ。" });
+  }
 }
 
 const CH_STARTERS = ["Halo!", "Apa kabar?", "Siapa nama kamu?", "Nama saya ", "Kamu dari mana?", "Hari ini hari apa?", "Jam berapa sekarang?", "Kamu suka apa?", "Saya suka ", "Hobi kamu apa?", "Kamu sedang apa?", "Terima kasih!", "Sampai jumpa!"];
@@ -658,13 +669,14 @@ function renderChat(){
     <div id="c-log" class="ch-log ${S.settings.chatJa ? "" : "noja"}"></div>
     <div class="ch-input" id="c-input">
       <div class="ch-tools" id="c-tools"></div>
-      <form id="c-form" class="ch-form" autocomplete="off"><input id="c-text" type="text" inputmode="text" autocapitalize="sentences" spellcheck="false" placeholder="インドネシア語で入力" enterkeyhint="send" maxlength="120">
+      <form id="c-form" class="ch-form" autocomplete="off"><textarea id="c-text" rows="1" autocapitalize="sentences" spellcheck="false" placeholder="インドネシア語で入力（改行できるよ）" maxlength="300"></textarea>
         <button class="btn" id="c-send" type="submit">送る</button></form>
     </div>`;
   $("#x").addEventListener("click", () => { if (CH.mode === "scene" && !CH.end && CH.ti > 0) chQuitAsk(); else renderChatMenu(); });
   $("#c-ja").addEventListener("click", () => { S.settings.chatJa = !S.settings.chatJa; save(); $("#c-ja").classList.toggle("on", S.settings.chatJa); $("#c-log").classList.toggle("noja", !S.settings.chatJa); });
   $("#c-voice").addEventListener("click", () => { S.settings.chatVoice = !S.settings.chatVoice; save(); $("#c-voice").classList.toggle("on", S.settings.chatVoice); });
   $("#c-form").addEventListener("submit", e => { e.preventDefault(); chSend(); });
+  const ta = $("#c-text"); ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; });
   $("#c-log").addEventListener("click", chLogClick);
   chTools();
 }
@@ -677,7 +689,8 @@ function chTools(){
   const el = $("#c-tools"); if (!el) return;
   if (CH.end) { el.innerHTML = ""; $("#c-form").hidden = true; return; }
   if (CH.mode === "free") {
-    el.innerHTML = `<div class="ch-chips">${CH_STARTERS.map(s => `<button type="button" class="ch-chip" data-fill="${esc(s)}">${esc(s.trim())}${/ $/.test(s) ? "…" : ""}</button>`).join("")}</div>`;
+    el.innerHTML = `<div class="ch-chips">${CH_STARTERS.map(s => `<button type="button" class="ch-chip" data-fill="${esc(s)}">${esc(s.trim())}${/ $/.test(s) ? "…" : ""}</button>`).join("")}${(S.chat.hist || []).length ? `<button type="button" class="ch-chip" id="c-clr">🗑 履歴を消す</button>` : ""}</div>`;
+    const clr = el.querySelector("#c-clr"); if (clr) clr.addEventListener("click", chClearHist);
   } else {
     const t = CH.sc.turns[CH.ti];
     el.innerHTML = `<div class="ch-ask">${esc(t.ask)}</div><div class="ch-btns">
@@ -699,11 +712,24 @@ function chPush(html, cls){
 // Bulan の吹き出し { id, ja, note }
 function chBulan(r, extra){
   if (!r) return;
+  if (!r.noRec) chRec({ w: "b", id: r.id || "", ja: r.ja || "" });
   const idPart = r.id ? `<div class="ch-id"><button class="speak sm" data-say="${esc(r.id)}" aria-label="読み上げ">🔊</button><span>${esc(r.id)}</span></div>` : "";
   const jaPart = r.ja ? `<div class="${r.id ? "ch-ja" : "ch-jaonly"}">${esc(r.ja)}</div>` : "";
   const d = chPush(`<div class="ch-face"></div><div class="ch-b">${idPart}${jaPart}${extra || ""}</div>`, "bulan");
   if (d && typeof drawBulan === "function") { migrateOutfit(S); drawBulan(d.querySelector(".ch-face"), S.outfit.coord, r.mood || "happy", "face"); }
-  if (r.id && S.settings.chatVoice) speak(r.id);
+  if (r.id && S.settings.chatVoice && !r.noRec) speak(r.id);
+}
+// 自由おしゃべりの履歴（S.chat.hist。Drive同期の対象）
+function chRec(m){
+  if (!CH || CH.mode !== "free" || CH.restoring) return;
+  const h = chatState().hist = chatState().hist || [];
+  h.push(m); if (h.length > 60) h.splice(0, h.length - 60);
+  save();
+}
+function chClearHist(){
+  openModal(`<div class="h2">おしゃべりの履歴を消す？</div><div class="sub">自由おしゃべりの、これまでの会話が消えるよ</div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" data-close>やめる</button><button class="btn" id="hist-del">消す</button></div>`);
+  $("#hist-del").addEventListener("click", () => { chatState().hist = []; save(); $("#modal").classList.remove("show"); startChat(null); });
 }
 function chBulanTurn(){
   const t = CH.sc.turns[CH.ti];
@@ -724,7 +750,8 @@ function chLogClick(e){
 function chSend(){
   const inp = $("#c-text"); const raw = inp.value.trim();
   if (!raw || CH.end) return;
-  inp.value = "";
+  inp.value = ""; inp.style.height = "auto";
+  chRec({ w: "me", t: raw });
   chPush(`<div class="ch-u">${esc(raw)}</div>`, "me");
   setTimeout(() => CH.mode === "scene" ? chAnswerScene(raw) : chAnswerFree(raw), 380);
 }

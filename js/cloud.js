@@ -74,6 +74,8 @@ function mergeState(L, R, B){
     const cur = out.camp[id] || { got: [] };
     out.camp[id] = { got: [...new Set([...(cur.got || []), ...((v && v.got) || [])])].sort((a, b) => a - b), shown: (v && v.shown) > (cur.shown || "") ? v.shown : cur.shown };
   }
+  // 実績とショップのそっくりさん（返金ずみの印）: どちらかにあれば残す
+  if (L.twin || R.twin) out.twin = Object.assign({}, R.twin, L.twin);
   // Bulan とおしゃべり: 終えた話題はどちらかにあれば残す
   if (L.chat || R.chat) out.chat = Object.assign({}, newer.chat || L.chat || R.chat, { done: Object.assign({}, (R.chat || {}).done, (L.chat || {}).done) });
   out.hist = {};

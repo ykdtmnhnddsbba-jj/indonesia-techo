@@ -331,7 +331,7 @@ function pickDecor(slot, rerender){
     list = (typeof PETS !== "undefined" ? PETS : []).filter(p => S.owned.includes(p.id)).map(p => ({ id: p.id, name: p.name, pet: true }));
     empty = (typeof PETS !== "undefined" && PETS.length) ? "まだペットがいないよ。きせかえの「ペット」でお迎えできる。" : "ペットは準備中。お迎えできるようになったら、ここに置けるよ。";
   } else {
-    list = [...HOME_DECOR.filter(d => S.owned.includes(d.id)), ...ROOM_ITEMS.filter(i => S.badges[i.badge])].filter(d => decorKind(d) === sp.k);
+    list = [...HOME_DECOR.filter(d => S.owned.includes(d.id) && !(S.twin && S.twin[d.id])), ...ROOM_ITEMS.filter(i => S.badges[i.badge])].filter(d => decorKind(d) === sp.k);
     empty = `まだ${KIND_NAMES[sp.k]}ものがないよ。実績をとると飾りが届くし、きせかえの「インテリア」でも買える。`;
   }
   const used = Object.values(h.rooms).flatMap(r => Object.entries(r.slots).filter(([k]) => !(r === st && k === slot)).map(([, v]) => v));
@@ -374,7 +374,7 @@ function shopDecorHtml(){
   let cards;
   if (cat.startsWith("o-")) {
     const k = cat.slice(2);
-    cards = HOME_DECOR.filter(d => decorKind(d) === k && (!d.ev || S.owned.includes(d.id))).map(d => `<button class="item" data-decor="${d.id}"><div class="thumb decor-thumb">${decorArt(d)}</div>${esc(d.name)}<div class="cost">${S.owned.includes(d.id) ? "持っている" : `💧${d.cost}`}</div></button>`).join("");
+    cards = HOME_DECOR.filter(d => decorKind(d) === k && (!d.ev || S.owned.includes(d.id))).map(d => `<button class="item" data-decor="${d.id}"><div class="thumb decor-thumb">${decorArt(d)}</div>${esc(d.name)}<div class="cost">${S.twin && S.twin[d.id] ? "実績でもらった" : S.owned.includes(d.id) ? "持っている" : `💧${d.cost}`}</div></button>`).join("");
   } else {
     const rid = homeState().cur;
     cards = HOME_LAYERS.filter(l => l.cat === cat && l.cost > 0).map(l => `<button class="item" data-hlayer="${l.id}"><div class="thumb decor-thumb lthumb">${layerThumb(rid, cat, l.id)}</div>${esc(l.name)}<div class="cost">${S.owned.includes(l.id) ? "持っている" : `💧${l.cost}`}</div></button>`).join("");
@@ -386,7 +386,7 @@ function shopDecorHtml(){
 function bindShopDecor(rerender){
   app.querySelectorAll("[data-dcat]").forEach(b => b.addEventListener("click", () => { DECOR_CAT = b.dataset.dcat; rerender(); }));
   const buy = (it, art) => {
-    if (S.owned.includes(it.id)) { toast("ホームの「模様がえ」で使えるよ"); return; }
+    if (S.owned.includes(it.id)) { toast(S.twin && S.twin[it.id] ? "実績でもらった飾りと同じだよ。ホームの「模様がえ」で使えるよ" : "ホームの「模様がえ」で使えるよ"); return; }
     if (S.drops < it.cost) { toast(`月のしずくがあと ${it.cost - S.drops} 足りない`); return; }
     openModal(`<div class="ritem-big ${art.layer ? "lthumb" : ""}">${art.html}</div><div class="h2" style="font-size:18px">${esc(it.name)}</div><div class="sub">💧${it.cost} で買う？（いま ${S.drops}）</div>
       <div class="row" style="margin-top:14px"><button class="btn ghost" data-close>やめる</button><button class="btn" id="decor-buy">買う</button></div>`);

@@ -226,7 +226,11 @@ function rewardName(r){
 }
 function giveReward(c, r){
   if (r.drops) S.drops += r.drops;
-  if (r.decor && !S.owned.includes(r.decor)) S.owned.push(r.decor);
+  if (r.decor) {
+    const d = HOME_DECOR.find(x => x.id === r.decor);
+    if (!S.owned.includes(r.decor)) S.owned.push(r.decor);
+    else if (d && d.cost) S.drops += d.cost;   // ショップで買っていたら、値段ぶんのしずくを返す
+  }
   if (r.bm) { ensureCollect(); if (!S.bm[r.bm]) S.bm[r.bm] = today(); }
   // 衣装はキャンペーンの記録で持つ（絵ができたら ITEMS に入り、きせかえに出る）
 }

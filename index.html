@@ -573,14 +573,15 @@ body.in-lesson .cloud-chip{display:none}
 <script src="js/badges.js?v=20261219b"></script>
 <script src="js/room-art.js?v=20261219b"></script>
 <script src="js/room.js?v=20261219c"></script>
-<script src="js/home.js?v=20261219c"></script>
+<script src="js/home.js?v=20261220t"></script>
 <script src="js/record.js?v=20261219a"></script>
 <script src="../portal/lib/techo-google.js"></script>
-<script src="js/cloud.js?v=20261220a"></script>
+<script src="js/cloud.js?v=20261220t"></script>
 <script src="bulan.js?v=20261219c"></script>
 <script src="js/shop.js?v=20261219p"></script>
 <script src="js/collect.js?v=20261219a"></script>
-<script src="js/campaign.js?v=20261220b"></script>
+<script src="js/campaign.js?v=20261220c"></script>
+<script src="js/twins.js?v=20261220a"></script>
 <script>
 "use strict";
 /* ========== 保存 ========== */
@@ -701,7 +702,9 @@ function checkBadges(){
   const got = [];
   for (const b of BADGES) if (!S.badges[b.id] && b.ok(S)) { S.badges[b.id] = today(); S.drops += BADGE_DROPS[b.t] || 0; got.push(b); }
   if (S.badges.chapter1 && !S.owned.includes("coord-cape")) S.owned.push("coord-cape");
-  if (got.length) save();
+  const refunds = typeof twinSync === "function" ? twinSync() : [];   // 先に買った飾りは、しずくを返す
+  if (got.length || refunds.length) save();
+  if (refunds.length) twinNotice(refunds);
   return got;
 }
 

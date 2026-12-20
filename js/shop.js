@@ -15,9 +15,14 @@ const THEMES = [
   { id: "theme-sakura", name: "夜桜",           cost: 3200, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
   { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
 ];
-// ペット（絵はたろうさんが用意。届いたらここに足す）
-// 例: { id: "pet-kucing", name: "黒猫のクチン", cost: 2000 }
-const PETS = [];
+// ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり。絵は img/pets/<ID>.webp ＋ _happy）
+const PETS = [
+  { id: "pet-malam", name: "黒猫マラム",       cost: 1800 },
+  { id: "pet-madu",  name: "茶トラマドゥ", cost: 2000 },
+  { id: "pet-awan",  name: "白猫アワン",       cost: 2200 },
+  { id: "pet-senja", name: "三毛センジャ", cost: 2400 },
+  { id: "pet-kabut", name: "青灰カブット",   cost: 2600 }
+];
 const PET_SOON = ["？？？", "？？？", "？？？"];
 
 const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];

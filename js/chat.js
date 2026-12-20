@@ -595,8 +595,8 @@ let CH_INTENT_T = null;
 function chIntentTargets(){
   if (CH_INTENT_T) return CH_INTENT_T;
   CH_INTENT_T = CHAT_INTENTS.flatMap((it, i) => it.p.map(p => ({ nodes: chParse(p), intent: i, src: p, wild: p.includes("*") })));
-  const ban = new Set(); CH_INTENT_T.forEach(tg => chLits(tg.nodes, ban));
-  CH_INTENT_T.forEach(tg => tg.ban = ban);
+  // * に入れない言葉は、そのパターン自身の言葉だけ（パターンが増えても * がせまくならないように）
+  CH_INTENT_T.forEach(tg => tg.ban = chLits(tg.nodes));
   return CH_INTENT_T;
 }
 

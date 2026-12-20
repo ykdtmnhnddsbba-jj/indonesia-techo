@@ -326,13 +326,13 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);borde
 .bimg.bust{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 @media (prefers-reduced-motion:reduce){.book.next{animation:none!important}}
 /* きせかえ部屋 */
-.stage{position:relative;height:min(92vw,420px);border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:4px 0 10px;background:#120e1c}
+.stage{position:sticky;top:6px;z-index:6;box-shadow:0 6px 14px rgba(0,0,0,.5);height:min(80vw,340px);border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:4px 0 10px;background:#120e1c}
 .stage .bg,.stage .bg svg{position:absolute;inset:0;width:100%;height:100%}
 .stage .who{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(78%,300px)}
 .stage .lv{position:absolute;left:10px;top:10px;font-size:12px;color:var(--moon);background:rgba(14,11,22,.7);border:1px solid var(--line);padding:2px 10px;border-radius:99px}
 .stage .drops{position:absolute;right:10px;top:10px;font-size:13px;color:var(--moon);background:rgba(14,11,22,.7);border:1px solid var(--line);padding:2px 10px;border-radius:99px}
 .stage .say{position:absolute;left:10px;right:10px;bottom:10px;font-size:13px;line-height:1.5;color:var(--text);background:rgba(14,11,22,.78);border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center}
-.tryon{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--moon);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.tryon{position:sticky;top:calc(min(80vw,340px) + 14px);z-index:5;box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--moon);border-radius:14px;padding:10px 12px;margin:0 0 10px}
 .tryon .t{flex:1;font-size:14px;line-height:1.4}
 .tryon .t small{display:block;color:var(--sub);font-size:12px}
 .tryon button{padding:9px 14px;border-radius:99px;font-weight:700;font-size:14px}
@@ -578,7 +578,7 @@ body.in-lesson .cloud-chip{display:none}
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261220t"></script>
 <script src="bulan.js?v=20261219c"></script>
-<script src="js/shop.js?v=20261220r"></script>
+<script src="js/shop.js?v=20261220s"></script>
 <script src="js/collect.js?v=20261219a"></script>
 <script src="js/campaign.js?v=20261220d"></script>
 <script src="js/twins.js?v=20261220d"></script>
@@ -889,7 +889,7 @@ function renderDress(){
       <div class="say">${esc(DRESS.say || (DRESS.say = Talk.say("dress.enter")))}</div></div>
     ${tabs}${body}</div>`;
   drawBulan($("#d-bulan"), shownId, "sleepy", "full");
-  if (S.pet) drawPet($(".stage"), S.pet);
+  { const showPet = tab === "pet" && SHOP.tryPet ? SHOP.tryPet : S.pet; if (showPet) drawPet($(".stage"), showPet); }
   app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { DRESS.tab = b.dataset.tab; DRESS.tryId = null; endThemeTry(); renderDress(); }));
   if (tab === "theme") bindShopTheme(renderDress);
   if (tab === "pet") bindShopPet(renderDress);
@@ -966,7 +966,7 @@ const VIEWS = { record: renderRecord, home: renderHome, lessons: renderLessons, 
 let CUR_VIEW = "home";
 function go(v){
   CUR_VIEW = v;
-  if (v === "dress") { DRESS.say = ""; DRESS.tryId = null; DRESS.tab = "coord"; }
+  if (v === "dress") { DRESS.say = ""; DRESS.tryId = null; SHOP.tryPet = null; DRESS.tab = "coord"; }
   if (v !== "dress" && typeof endThemeTry === "function") endThemeTry();
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
   VIEWS[v](); scrollTo(0, 0);

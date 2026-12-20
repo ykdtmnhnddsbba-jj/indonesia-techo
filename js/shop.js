@@ -27,7 +27,7 @@ const PET_SOON = ["？？？", "？？？", "？？？"];
 
 const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
 const petOf = id => PETS.find(p => p.id === id) || null;
-const SHOP = { tryTheme: null };
+const SHOP = { tryTheme: null, tryPet: null };
 
 /* ---------- テーマを画面に反映 ---------- */
 function applyTheme(id){
@@ -111,7 +111,7 @@ function bindShopTheme(rerender){
   no && no.addEventListener("click", () => { SHOP.tryTheme = null; applyTheme(); rerender(); });
 }
 // 売り場を出るときはお試しをやめる
-function endThemeTry(){ if (SHOP.tryTheme) { SHOP.tryTheme = null; applyTheme(); } }
+function endThemeTry(){ SHOP.tryPet = null; if (SHOP.tryTheme) { SHOP.tryTheme = null; applyTheme(); } }
 
 /* ---------- 売り場：ペット ---------- */
 function shopPetHtml(){
@@ -123,20 +123,36 @@ function shopPetHtml(){
   }
   const cards = PETS.map(p => {
     const own = S.owned.includes(p.id), on = S.pet === p.id;
-    const st = own ? (on ? "いっしょにいる" : "持っている") : S.drops >= p.cost ? `💧${p.cost}` : `💧${p.cost}`;
-    return `<button class="item ${on ? "on" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="img/pets/${p.id}.webp" alt=""></div>${esc(p.name)}<div class="cost">${st}</div></button>`;
+    const st = own ? (on ? "いっしょにいる" : "持っている") : `💧${p.cost}`;
+    return `<button class="item ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="img/pets/${p.id}.webp" alt=""></div>${esc(p.name)}<div class="cost">${st}</div></button>`;
   }).join("");
-  return `<div class="items">${cards}</div>
-    <p class="sub" style="font-size:12px;margin:10px 0 0">持っているペットをもう一度タップすると、おうちに帰るよ。</p>`;
+  const tp = SHOP.tryPet && petOf(SHOP.tryPet);
+  let bar = "";
+  if (tp) {
+    const short = tp.cost - S.drops;
+    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `💧${tp.cost} で迎えられるよ`}</small></div>
+      ${short <= 0 ? `<button class="buy" id="pet-buy">お迎えする</button>` : ""}<button class="no" id="pet-no">もどす</button></div>`;
+  }
+  return `${bar}<div class="items">${cards}</div>
+    <p class="sub" style="font-size:12px;margin:10px 0 0">まだいない子をタップすると、Bulan のとなりで見られるよ。持っている子をもう一度タップすると、おうちに帰るよ。</p>`;
 }
 function bindShopPet(rerender){
   app.querySelectorAll("[data-pet-id]").forEach(b => b.addEventListener("click", () => {
     const p = petOf(b.dataset.petId); if (!p) return;
-    if (S.owned.includes(p.id)) { S.pet = S.pet === p.id ? null : p.id; DRESS.say = Talk.say("shop.pet", "……かわいいね。"); save(); return rerender(); }
+    if (S.owned.includes(p.id)) { SHOP.tryPet = null; S.pet = S.pet === p.id ? null : p.id; DRESS.say = Talk.say("shop.pet", "……かわいいね。"); save(); return rerender(); }
+    SHOP.tryPet = SHOP.tryPet === p.id ? null : p.id;
+    if (SHOP.tryPet) DRESS.say = Talk.say("shop.pet", "……かわいいね。");
+    rerender();
+  }));
+  const buy = $("#pet-buy"), no = $("#pet-no");
+  no && no.addEventListener("click", () => { SHOP.tryPet = null; rerender(); });
+  buy && buy.addEventListener("click", () => {
+    const p = petOf(SHOP.tryPet);
+    if (!p || S.owned.includes(p.id)) return;
     if (S.drops < p.cost) { toast(`月のしずくがあと ${p.cost - S.drops} 足りない`); return; }
-    S.drops -= p.cost; S.owned.push(p.id); S.pet = p.id;
+    S.drops -= p.cost; S.owned.push(p.id); S.pet = p.id; SHOP.tryPet = null;
     DRESS.say = Talk.say("shop.petbuy", "ようこそ、月下図書室へ。……新しい友だち。");
     save(); toast(`${p.name} が来てくれた`);
     const got = checkBadges(); rerender(); showBadges(got);
-  }));
+  });
 }

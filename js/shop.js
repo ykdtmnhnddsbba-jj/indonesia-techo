@@ -18,21 +18,24 @@ const THEMES = [
 // ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月 hening=静けさ bisik=ささやき rembulan=月。絵は img/pets/<ID>.webp ＋ _happy）
 // sz = 表示の大きさの倍率（省略は1）。例: サモエドなら sz: 1.25
 const PETS = [
-  { id: "pet-malam", name: "黒猫マラム",       cost: 1800 },
-  { id: "pet-madu",  name: "茶トラマドゥ", cost: 2000 },
-  { id: "pet-awan",  name: "白猫アワン",       cost: 2200 },
-  { id: "pet-senja", name: "三毛センジャ", cost: 2400 },
-  { id: "pet-kabut", name: "青灰カブット",   cost: 2600 },
-  { id: "pet-fajar",   name: "狐ファジャル", cost: 2800 },
-  { id: "pet-salju",   name: "サモエドサルジュ",     cost: 3000, sz: 1.25 },
-  { id: "pet-purnama", name: "狼プルナマ",         cost: 3200, sz: 1.15 },
-  { id: "pet-hening",  name: "フクロウのヘニン",     cost: 2400 },
-  { id: "pet-bisik",   name: "ゆうれいビシク",       cost: 2600, sz: 0.9 },
-  { id: "pet-rembulan", name: "月の精ルンブラン",    cost: 3400, sz: 0.9 }
+  { id: "pet-malam", name: "マラム", kind: "黒猫", mean: "夜",       cost: 1800 },
+  { id: "pet-madu",  name: "マドゥ", kind: "茶トラ猫", mean: "はちみつ", cost: 2000 },
+  { id: "pet-awan",  name: "アワン", kind: "白猫", mean: "雲",       cost: 2200 },
+  { id: "pet-senja", name: "センジャ", kind: "三毛猫", mean: "夕ぐれ", cost: 2400 },
+  { id: "pet-kabut", name: "カブット", kind: "青灰猫", mean: "きり",   cost: 2600 },
+  { id: "pet-fajar",   name: "ファジャル", kind: "狐", mean: "夜明け", cost: 2800 },
+  { id: "pet-salju",   name: "サルジュ", kind: "サモエド", mean: "雪",     cost: 3000, sz: 1.25 },
+  { id: "pet-purnama", name: "プルナマ", kind: "オオカミ", mean: "満月",         cost: 3200, sz: 1.15 },
+  { id: "pet-hening",  name: "ヘニン", kind: "フクロウ", mean: "静けさ",     cost: 2400 },
+  { id: "pet-bisik",   name: "ビシク", kind: "ゆうれい", mean: "ささやき",       cost: 2600, sz: 0.9 },
+  { id: "pet-rembulan", name: "ルンブラン", kind: "月の精", mean: "月",    cost: 3400, sz: 0.9 }
 ];
 const PET_SOON = ["？？？", "？？？", "？？？"];
 
 const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
+// 名前（name）は大きく1行目、種類（kind）と意味（mean）は小さく2行目に分けて出す
+const petKind = p => `${p.kind}・${p.mean}`;
+const petNameHtml = p => `<span class="pn">${esc(p.name)}</span><span class="pk">${esc(petKind(p))}</span>`;
 const petOf = id => PETS.find(p => p.id === id) || null;
 const SHOP = { tryTheme: null, tryPet: null };
 
@@ -127,7 +130,7 @@ function shopPetBar(){
   let bar = "";
   if (tp) {
     const short = tp.cost - S.drops;
-    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `💧${tp.cost} で迎えられるよ`}</small></div>
+    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}（${esc(petKind(tp))}）<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `💧${tp.cost} で迎えられるよ`}</small></div>
       ${short <= 0 ? `<button class="buy" id="pet-buy">お迎えする</button>` : ""}<button class="no" id="pet-no">もどす</button></div>`;
   }
   return bar;
@@ -142,7 +145,7 @@ function shopPetHtml(){
   const cards = PETS.map(p => {
     const own = S.owned.includes(p.id), on = S.pet === p.id;
     const st = own ? (on ? "いっしょにいる" : "持っている") : `💧${p.cost}`;
-    return `<button class="item ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="img/pets/${p.id}.webp" alt=""></div>${esc(p.name)}<div class="cost">${st}</div></button>`;
+    return `<button class="item ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="img/pets/${p.id}.webp" alt=""></div>${petNameHtml(p)}<div class="cost">${st}</div></button>`;
   }).join("");
   return `<div class="items">${cards}</div>
     <p class="sub" style="font-size:12px;margin:10px 0 0">まだいない子をタップすると、Bulan のとなりで見られるよ。持っている子をもう一度タップすると、おうちに帰るよ。</p>`;
@@ -163,7 +166,7 @@ function bindShopPet(rerender){
     if (S.drops < p.cost) { toast(`月のしずくがあと ${p.cost - S.drops} 足りない`); return; }
     S.drops -= p.cost; S.owned.push(p.id); S.pet = p.id; SHOP.tryPet = null;
     DRESS.say = Talk.say("shop.petbuy", "ようこそ、月下図書室へ。……新しい友だち。");
-    save(); toast(`${p.name} が来てくれた`);
+    save(); toast(`${p.name}（${p.kind}）が来てくれた`);
     const got = checkBadges(); rerender(); showBadges(got);
   });
 }

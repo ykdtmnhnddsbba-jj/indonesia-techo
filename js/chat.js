@@ -32,7 +32,10 @@ const CH_LIGHT = new Set(["saya", "kamu", "dia", "ini", "itu", "di", "ke", "dari
 function chTok(s){
   let t = String(s).normalize("NFKC").toLowerCase().replace(/[\u2010-\u2015\u2212\u2043\uFE63\u30FB]/g, "-").replace(/([a-z])\u30FC(?=[a-z])/g, "$1-").replace(/[’‘‛′´'`"“”]/g, "").replace(/[〜～~]/g, " ").replace(/[^a-z0-9\-\s]/g, " ")
     .replace(/\s*-\s*/g, m => /\s/.test(m) ? " " : "-");
-  return t.split(/\s+/).map(w => w.replace(/^-+|-+$/g, "")).filter(Boolean);
+  const a = t.split(/\s+/).map(w => w.replace(/^-+|-+$/g, "")).filter(Boolean);
+  // 「buku buku」のように空白で入力された重複語も、辞書に buku-buku があれば同じ扱いにする
+  if (typeof CH_DB !== "undefined" && CH_DB) for (let i = a.length - 2; i >= 0; i--) if (a[i] === a[i + 1] && CH_DB.vocab.has(a[i] + "-" + a[i])) a.splice(i, 2, a[i] + "-" + a[i]);
+  return a;
 }
 // 照合用: 同じ意味の言い方をそろえる（くだけた言い方は別に記録する）
 function chCanon(toks){

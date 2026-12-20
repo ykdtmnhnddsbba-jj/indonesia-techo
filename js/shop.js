@@ -15,7 +15,7 @@ const THEMES = [
   { id: "theme-sakura", name: "夜桜",           cost: 3200, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
   { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
 ];
-// ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月 hening=静けさ。絵は img/pets/<ID>.webp ＋ _happy）
+// ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月 hening=静けさ bisik=ささやき rembulan=月。絵は img/pets/<ID>.webp ＋ _happy）
 // sz = 表示の大きさの倍率（省略は1）。例: サモエドなら sz: 1.25
 const PETS = [
   { id: "pet-malam", name: "黒猫マラム",       cost: 1800 },
@@ -26,7 +26,9 @@ const PETS = [
   { id: "pet-fajar",   name: "狐ファジャル", cost: 2800 },
   { id: "pet-salju",   name: "サモエドサルジュ",     cost: 3000, sz: 1.25 },
   { id: "pet-purnama", name: "狼プルナマ",         cost: 3200, sz: 1.15 },
-  { id: "pet-hening",  name: "フクロウのヘニン",     cost: 2400 }
+  { id: "pet-hening",  name: "フクロウのヘニン",     cost: 2400 },
+  { id: "pet-bisik",   name: "ゆうれいビシク",       cost: 2600, sz: 0.9 },
+  { id: "pet-rembulan", name: "月の精ルンブラン",    cost: 3400, sz: 0.9 }
 ];
 const PET_SOON = ["？？？", "？？？", "？？？"];
 

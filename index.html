@@ -566,7 +566,7 @@ body.in-lesson .cloud-chip{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="data/lessons.js?v=20261219j"></script>
-<script src="data/bulan-lines.js?v=20261220d"></script>
+<script src="data/bulan-lines.js?v=20261220e"></script>
 <script src="js/talk.js?v=20261219a"></script>
 <script src="js/learn.js?v=20261220d"></script>
 <script src="js/chat.js?v=20261220d"></script>
@@ -619,12 +619,24 @@ const ITEMS = [
   /* 値段: シンプル 300〜600、少しおしゃれ 1200〜1800、かわいい・派手 2800〜、いちばん華やか 4500〜（しずくの稼ぎは README） */
   { id: "coord-cardigan", name: "司書のカーディガン",     cost: 300 },
   { id: "coord-zip",      name: "夜ふかしジップパーカー", cost: 600, lv: 2 },
+  { id: "coord-pajama",   name: "ゆめかわパジャマ",       cost: 600, lv: 2 },
+  { id: "coord-sporty",   name: "青いジャージ",           cost: 600, lv: 2 },
+  { id: "coord-summer",   name: "麦わら帽子と白ワンピース", cost: 600, lv: 2 },
   { id: "coord-turtle",   name: "月白ニットとベレー帽",   cost: 1200 },
+  { id: "coord-tennis",   name: "白のテニスウェア",       cost: 1200 },
   { id: "coord-sailor",   name: "紺のセーラー服",         cost: 1500, lv: 3 },
   { id: "coord-blazer",   name: "キャメルのブレザー",     cost: 1500, lv: 3 },
   { id: "coord-street",   name: "古着ミックスのストリート", cost: 1500, lv: 3 },
+  { id: "coord-cafe",     name: "カフェの店員さん",       cost: 1500, lv: 3 },
+  { id: "coord-subcul",   name: "月の図書室ロゴT",        cost: 1500, lv: 3 },
+  { id: "coord-grunge",   name: "古着グランジ",           cost: 1500, lv: 3 },
   { id: "coord-winter",   name: "星空マフラーの冬",       cost: 1800, lv: 3 },
+  { id: "coord-winter2",  name: "もこもこダッフルコート", cost: 1800, lv: 3 },
   { id: "coord-cat",      name: "黒猫カチューシャ",       cost: 2800, lv: 4 },
+  { id: "coord-y2k",      name: "Y2Kのカラフルカーデ",    cost: 2800, lv: 4 },
+  { id: "coord-jirai",    name: "ピンクと黒の地雷系",     cost: 2800, lv: 4 },
+  { id: "coord-yukata",   name: "朝顔の浴衣",             cost: 3200, lv: 4 },
+  { id: "coord-miko",     name: "巫女の装束",             cost: 3200, lv: 4 },
   { id: "coord-gothic",   name: "黒日傘のゴシックドレス", cost: 4500, lv: 5 },
   { id: "coord-cape",     name: "月夜のケープ",           cost: 0, badge: "chapter1" }
 ];
@@ -645,7 +657,7 @@ function bulanImg(id, mood){
   const names = mood && mood !== "sleepy" ? [`${id}_${mood}`, id] : [id];
   return names.map(n => `img/bulan/${n}.webp?v=${IMG_VER}`);
 }
-const IMG_VER = "4";
+const IMG_VER = "5";
 // 先に読みこんでおく（表示のときに待たないように）
 function preloadBulan(id){
   for (const m of ["sleepy", "happy", "wow"]) for (const u of bulanImg(id, m)) {

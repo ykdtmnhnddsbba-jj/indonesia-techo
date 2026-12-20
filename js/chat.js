@@ -1004,8 +1004,8 @@ function chWikt(w){
     .then(j => {
       const out = [], tmp = document.createElement("div");
       ((j && j.id) || []).forEach(u => (u.definitions || []).forEach(d => {
-        tmp.innerHTML = d.definition || ""; const t = (tmp.textContent || "").trim().replace(/\s+/g, " ");
-        if (t && out.length < 3) out.push(t.length > 90 ? t.slice(0, 88) + "…" : t);
+        tmp.innerHTML = d.definition || ""; const t = (tmp.textContent || "").trim().split("\n")[0].replace(/\s+/g, " ").replace(/:$/, "");
+        if (t && !/^(ellipsis|alternative|informal|obsolete|misspelling|clipping|abbreviation|synonym|nonstandard|dated)\b/i.test(t) && out.length < 3) out.push(t.length > 90 ? t.slice(0, 88) + "…" : t);
       }));
       return out.length ? out : null;
     }).catch(() => "err").then(r => { if (to) clearTimeout(to); return r; });

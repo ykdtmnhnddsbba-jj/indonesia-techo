@@ -207,7 +207,7 @@ function chDb(){
   // 会話用の辞書（data/chat-dict.js）と、Bulan に教えてもらった言葉
   (window.CHAT_DICT || []).forEach(([w, ja]) => { addV(w, ja); w.split(" ").forEach(x => addV(x)); });
   const learned = (S.chat && S.chat.mem && S.chat.mem.learned) || {};
-  Object.keys(learned).forEach(w => addV(w, learned[w]));
+  Object.keys(learned).forEach(w => addV(w, chLrnJa(learned[w])));
   Object.keys(CH_MONTH).forEach(m => caseOf[m] = m[0].toUpperCase() + m.slice(1));
   CH_WD.forEach(m => caseOf[m] = m[0].toUpperCase() + m.slice(1));
   Object.assign(caseOf, { bulan: "Bulan", jepang: "Jepang", indonesia: "Indonesia", bali: "Bali", tokyo: "Tokyo", osaka: "Osaka", inggris: "Inggris", smp: "SMP", hp: "HP", pr: "PR" });
@@ -625,6 +625,15 @@ function openChat(){
   renderChatMenu();
 }
 function exitChat(){ CH = null; document.body.classList.remove("in-lesson", "in-chat"); if (hasTTS) speechSynthesis.cancel(); go("home"); }
+// 教えた言葉の「未確認メモ」一覧（辞書で確かめて、合ってたら正式に覚える）
+function chLrnCard(){
+  const L = (chatState().mem || {}).learned || {}, ws = Object.keys(L).filter(w => !chLrnOk(L[w]));
+  if (!ws.length) return "";
+  return `<div class="card"><div class="h2">教えた言葉の確認<small>Belum dicek</small></div>
+    <p class="sub" style="margin-top:0">Bulan に教えた言葉は、まだ「たぶん」で覚えてるよ。辞書で確かめて、合ってたら押してね。</p>
+    ${ws.map(w => `<div style="margin:10px 0"><b>${esc(w)}</b> ＝ ${esc(chLrnJa(L[w]))}${chLrnBtns(w)}</div>`).join("")}
+    <button class="ch-chip" id="c-lcopy" type="button">📋 未確認メモをコピー</button></div>`;
+}
 function renderChatMenu(){
   chatState();
   const items = CHAT_SCENES.map(sc => {
@@ -639,8 +648,11 @@ function renderChatMenu(){
     <button class="btn" id="c-free">💬 自由におしゃべり<small style="display:block;font-weight:400;font-size:12px;opacity:.85">好きな文を打つと、Bulan が答える・直す</small></button>
     <div class="card"><div class="h2">話題をえらぶ<small>Topik</small></div>
       <p class="sub" style="margin-top:0">Bulan の質問に答える練習。本を読むと話題がふえるよ。</p>${items}</div>
+    ${chLrnCard()}
     <p class="hint">入力した文は、この端末の中だけでチェックしてるよ（どこにも送らない）</p>`;
   mountBulan($("#c-bulan"), "happy");
+  app.querySelectorAll("[data-lok],[data-lng]").forEach(b => b.addEventListener("click", () => { chLrnSet(b.dataset.lok || b.dataset.lng, !!b.dataset.lok); renderChatMenu(); }));
+  const cp = $("#c-lcopy"); if (cp) cp.addEventListener("click", () => { const L = chatState().mem.learned, t = Object.keys(L).filter(w => !chLrnOk(L[w])).map(w => w + "\t" + chLrnJa(L[w])).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("コピーしたよ"), () => toast("コピーできなかった")); });
   $("#x").addEventListener("click", exitChat);
   $("#c-free").addEventListener("click", () => startChat(null));
   app.querySelectorAll("[data-scene]").forEach(b => b.addEventListener("click", () => startChat(CHAT_SCENES.find(s => s.id === b.dataset.scene))));
@@ -746,6 +758,8 @@ function chLogClick(e){
   const s = e.target.closest("[data-say]"); if (s) return speak(s.dataset.say);
   const u = e.target.closest("[data-use]");
   if (u) { const i = $("#c-text"); if (i) { i.value = u.dataset.use; i.focus(); } return; }
+  const lk = e.target.closest("[data-lok],[data-lng]");
+  if (lk) { const ok = !!lk.dataset.lok; chLrnSet(lk.dataset.lok || lk.dataset.lng, ok); lk.parentNode.innerHTML = `<span class="sub">${ok ? "✓ 確認ずみ。ちゃんと覚えたよ" : "✗ 忘れたよ。また教えてね"}</span>`; return; }
   const m = e.target.closest("[data-gmark]");
   if (m) { if (!isMarkedG(m.dataset.gmark)) toggleMark("g", m.dataset.gmark); m.disabled = true; m.textContent = "★ 苦手ノートに入れた"; }
 }
@@ -968,18 +982,34 @@ function chLearn(raw){
   const w = CH.pending; let ja = raw.trim().replace(/[。！!？?\s]+$/g, "").replace(/(という意味|って意味|の意味|だよ|です|だ)$/, "");
   if (!w || !ja || ja.length > 30 || /[？?]/.test(raw)) return false;
   const m = (chatState().mem = chatState().mem || { likes: [], name: "" });
-  m.learned = m.learned || {}; m.learned[w] = ja;
-  const ks = Object.keys(m.learned); if (ks.length > 200) delete m.learned[ks[0]];
+  m.learned = m.learned || {}; m.learned[w] = { ja, ok: false, d: today() };   // ok:false = 未確認メモ（本人が辞書で確かめて「合ってた」を押すと true）
+  const ks = Object.keys(m.learned); if (ks.length > 200) delete m.learned[ks.find(k => !m.learned[k].ok) || ks[0]];
   const v = chDb().vocab.get(w) || { ja: null, n: 0 }; v.ja = ja; v.n++; chDb().vocab.set(w, v); CH_SPELL_MEMO.delete(w);
   CH.pending = null; save();
-  chBulan({ id: w, ja: pickOne(["なるほど、「" + w + "」は「" + ja + "」なんだ。覚えた。", "「" + w + "」＝「" + ja + "」。……ありがと、ひとつ賢くなった。", "そっか、「" + ja + "」のことね。覚えておく。"]) });
+  chBulan({ id: w, ja: pickOne(["「" + w + "」は「" + ja + "」って意味なんだね、たぶん。", "「" + ja + "」のことかな。……教えてくれてありがと。"]) + "まだ「未確認メモ」。辞書で確かめて、合ってたら教えて。" }, chLrnBtns(w));
   return true;
+}
+const chLrnJa = x => typeof x === "string" ? x : x && x.ja;
+const chLrnOk = x => !!(x && typeof x === "object" && x.ok);
+// 辞書で確かめるリンクと「合ってた／ちがった」ボタン
+function chLrnBtns(w){
+  const e = encodeURIComponent(w);
+  return `<div class="ch-btns" style="margin-top:8px"><a class="ch-chip" target="_blank" rel="noopener" href="https://kbbi.kemdikbud.go.id/entri/${e}">📖 辞書(KBBI)で調べる</a>
+    <a class="ch-chip" target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/${e}#Indonesian">🌐 Wiktionary</a>
+    <button type="button" class="ch-chip" data-lok="${esc(w)}">✓ 合ってた</button><button type="button" class="ch-chip" data-lng="${esc(w)}">✗ ちがった</button></div>`;
+}
+function chLrnSet(w, ok){
+  const m = chatState().mem, L = m && m.learned; if (!L || !L[w]) return;
+  if (ok) { if (typeof L[w] === "string") L[w] = { ja: L[w], d: today() }; L[w].ok = true; }
+  else { delete L[w]; const v = chDb().vocab.get(w); if (v) { v.ja = null; } CH_SPELL_MEMO.delete(w); }
+  save();
 }
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 // 「X itu apa?」「apa arti X?」（辞書・教えてもらった言葉）
 function chMeaningQ(raw){
-  const t = chTok(raw).join(" "); let m = t.match(/^(?:apa itu|apa arti|apa artinya|arti) (.+)$/) || t.match(/^(.+) (?:itu apa|artinya apa|apa artinya|arti(?:nya)? apa)$/);
+  const t = chTok(raw).join(" "); const Lr = (chatState().mem || {}).learned || {}; let m = t.match(/^(?:apa itu|apa arti|apa artinya|arti) (.+)$/) || t.match(/^(.+) (?:itu apa|artinya apa|apa artinya|arti(?:nya)? apa)$/);
   if (!m) return null; const w = m[1], ja = chWordJa(w); if (!ja) return null;
+  if (Lr[w] && !chLrnOk(Lr[w])) return { id: w, ja: "「" + w + "」は「" + ja + "」って教えてもらったよ、たぶん。まだ辞書で確かめてないけど。" };
   return { id: w, ja: pickOne(["「" + w + "」は「" + ja + "」だよ。", w + "……「" + ja + "」のこと。", "それは「" + ja + "」。"]) };
 }
 // 自由会話の「こういう意味？」に出すお手本（Bulan が答えられる質問）

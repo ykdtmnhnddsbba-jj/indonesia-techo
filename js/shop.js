@@ -15,14 +15,17 @@ const THEMES = [
   { id: "theme-sakura", name: "夜桜",           cost: 3200, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
   { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
 ];
-// ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり。絵は img/pets/<ID>.webp ＋ _happy）
+// ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月。絵は img/pets/<ID>.webp ＋ _happy）
 // sz = 表示の大きさの倍率（省略は1）。例: サモエドなら sz: 1.25
 const PETS = [
   { id: "pet-malam", name: "黒猫マラム",       cost: 1800 },
   { id: "pet-madu",  name: "茶トラマドゥ", cost: 2000 },
   { id: "pet-awan",  name: "白猫アワン",       cost: 2200 },
   { id: "pet-senja", name: "三毛センジャ", cost: 2400 },
-  { id: "pet-kabut", name: "青灰カブット",   cost: 2600 }
+  { id: "pet-kabut", name: "青灰カブット",   cost: 2600 },
+  { id: "pet-fajar",   name: "狐ファジャル", cost: 2800 },
+  { id: "pet-salju",   name: "サモエドサルジュ",     cost: 3000, sz: 1.25 },
+  { id: "pet-purnama", name: "狼プルナマ",         cost: 3200, sz: 1.15 }
 ];
 const PET_SOON = ["？？？", "？？？", "？？？"];
 

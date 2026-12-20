@@ -9,9 +9,9 @@
 "use strict";
 const HOME_ROOMS = [
   { id: "study",  name: "月の書斎",       lv: 1,  d: "Bulan のいつもの部屋",
-    def: { ceiling: "hl-ceil-plain", shelf: "hl-shelf-wood", wall: "hl-wall-stripe", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-arch", light: "hl-light-none", rug: "hl-rug-oval" }, tint: null },
+    def: { ceiling: "hl-ceil-plain", shelf: "hl-shelf-wood", wall: "hl-wall-stripe", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-arch", light: "hl-light-none", rug: "hl-rug-persia" }, tint: null },
   { id: "nook",   name: "陽だまりの読書室", lv: 4,  d: "本に囲まれた、あたたかい小部屋",
-    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-books", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-square", light: "hl-light-pendant0", rug: "hl-rug-rect0" }, tint: ["#ffb060", .10] },
+    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-books", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-square", light: "hl-light-pendant0", rug: "hl-rug-geo" }, tint: ["#ffb060", .10] },
   { id: "attic",  name: "星見の屋根裏",   lv: 7,  d: "天窓から星が見える2階",
     def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-wood", floor: "hl-floor-plank", curtain: "hl-cur-none", window: "hl-win-round", light: "hl-light-none", rug: "hl-rug-none" }, tint: ["#5a7cff", .12], roof: true },
   { id: "vault",  name: "ろうそくの地下書庫", lv: 10, d: "古い本が眠る、ひんやりした地下",
@@ -66,11 +66,12 @@ const HOME_LAYERS = [
   { id: "hl-light-moon",     cat: "light", name: "三日月のつりランプ", cost: 1200 },
   { id: "hl-light-chandelier", cat: "light", name: "ろうそくのシャンデリア", cost: 2200 },
   // ラグ
-  { id: "hl-rug-oval",  cat: "rug", name: "まるいラグ", cost: 0 },
-  { id: "hl-rug-rect0", cat: "rug", name: "四角いラグ", cost: 0 },
-  { id: "hl-rug-none",  cat: "rug", name: "ラグなし", cost: 0 },
-  { id: "hl-rug-star",  cat: "rug", name: "星のラグ", cost: 500 },
-  { id: "hl-rug-moon",  cat: "rug", name: "三日月のラグ", cost: 1000 }
+  { id: "hl-rug-none",     cat: "rug", name: "ラグなし", cost: 0 },
+  { id: "hl-rug-persia",   cat: "rug", name: "ペルシャ風のすみれ紋ラグ", cost: 0 },
+  { id: "hl-rug-geo",      cat: "rug", name: "金ふちの幾何学ラグ", cost: 0 },
+  { id: "hl-rug-moonstar", cat: "rug", name: "月と星の円形ラグ", cost: 600 },
+  { id: "hl-rug-phases",   cat: "rug", name: "月の満ち欠けラグ", cost: 900 },
+  { id: "hl-rug-chart",    cat: "rug", name: "星座の天球儀ラグ", cost: 1200 }
 ];
 const LAYER_CATS = [["ceiling", "天井"], ["wall", "壁紙"], ["floor", "床"], ["curtain", "カーテン"], ["window", "窓枠"], ["light", "照明"], ["rug", "ラグ"], ["shelf", "棚"]];
 /* 置き物（ショップ） */
@@ -140,7 +141,25 @@ const decorArt = (d, k) => {
 const roomOpen = r => levelOf(S.exp) >= r.lv;
 let HOME_EDIT = false;
 
+/* 前の版のラグ（まるい・四角い・星・三日月）は新しいラグにかえた。
+   買っていた分は値段ぶんのしずくを返す（S.twin["rug:ID"] が返金ずみの印。端末どうしの同期でも二重に返さない）。
+   置いていたラグは、その部屋のはじめのラグにもどる */
+const OLD_RUGS = { "hl-rug-oval": 0, "hl-rug-rect0": 0, "hl-rug-star": 500, "hl-rug-moon": 1000 };
+function rugMigrate(){
+  let back = 0, changed = false;
+  S.twin = S.twin || {};
+  for (const [id, cost] of Object.entries(OLD_RUGS)) {
+    const i = S.owned.indexOf(id);
+    if (i >= 0) { S.owned.splice(i, 1); changed = true; if (cost && !S.twin["rug:" + id]) { S.drops += cost; back += cost; } }
+    if (cost && i >= 0) S.twin["rug:" + id] = "refund";
+  }
+  const rooms = (S.home && S.home.rooms) || {};
+  for (const r of Object.values(rooms)) if (r.layers && OLD_RUGS[r.layers.rug] != null) { delete r.layers.rug; changed = true; }
+  if (changed && typeof save === "function") save();
+  if (back && typeof toast === "function") setTimeout(() => toast(`ラグが新しくなったよ。買っていた分の 💧${back} を返したよ`), 800);
+}
 function homeState(){
+  rugMigrate();
   let h = S.home || {};
   if (!h.rooms) { const old = h; h = { cur: "study", rooms: { study: { layers: {}, slots: {} } } }; // 前の版（h0〜h5）を直す
     const map = { h0: "w0", h1: "w1", h2: "s0", h3: "s1", h4: "f0", h5: "f1" };
@@ -211,13 +230,75 @@ function lightSvg(id){
     default: return "";
   }
 }
+/* ラグ（床のじゅうたん）。床の上にななめから見た形で、ゆがませて描く（横はそのまま、たては SY ばい）。
+   色は「月下図書室」の黒×くすんだ紫×金で固定（テーマを変えても模様がくずれない） */
+const RUG_SY = .29, RUG_GOLD = "#e6c274", RUG_CREAM = "#efe6d8";
 function rugSvg(id){
+  const SY = RUG_SY, X = x => +(50 + x).toFixed(2), Y = y => +(104 + y * SY).toFixed(2), n = v => +v.toFixed(2);
+  const rc = (x0, y0, x1, y1, a) => `<rect x="${X(x0)}" y="${Y(y0)}" width="${n(x1 - x0)}" height="${n((y1 - y0) * SY)}" ${a}/>`;
+  const el = (cx, cy, rx, ry, a) => `<ellipse cx="${X(cx)}" cy="${Y(cy)}" rx="${n(rx)}" ry="${n(ry * SY)}" ${a}/>`;
+  const pg = (pts, a) => `<polygon points="${pts.map(([x, y]) => X(x) + "," + Y(y)).join(" ")}" ${a}/>`;
+  const star4 = (x, y, r, a) => pg([[x, y - r * 1.5], [x + r * .35, y - r * .35], [x + r, y], [x + r * .35, y + r * .35], [x, y + r * 1.5], [x - r * .35, y + r * .35], [x - r, y], [x - r * .35, y - r * .35]].map(([a1, b1]) => [a1, b1]), a);
+  const fringe = (w, h) => Array.from({ length: 11 }, (_, i) => { const y = Y(-h + 1.5 + i * (2 * h - 3) / 10); return `<path d="M${X(-w)} ${y}h-1.8M${X(w)} ${y}h1.8" stroke="${RUG_CREAM}" stroke-width=".4" opacity=".7"/>`; }).join("");
+  const G = `fill="${RUG_GOLD}"`, GS = `fill="none" stroke="${RUG_GOLD}"`;
   switch (id) {
     case "hl-rug-none": return "";
-    case "hl-rug-rect0": return `<path d="M24 98H76L80 112H20Z" style="fill:var(--accent2)" opacity=".45"/><path d="M27 100H73L76 110H24Z" fill="none" style="stroke:var(--moon)" stroke-width=".4" stroke-dasharray="1.2 1.2" opacity=".6"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${21 + i * 4.3} 112v1.6" style="stroke:var(--moon)" stroke-width=".4" opacity=".5"/>`).join("")}`;
-    case "hl-rug-star": return `<ellipse cx="50" cy="104" rx="34" ry="9" style="fill:var(--card)" opacity=".9"/><path d="M50 97.5L52 102L58 102.5L53 105.5L55 110L50 107.2L45 110L47 105.5L42 102.5L48 102Z" style="fill:var(--moon)" opacity=".8"/>${[[30, 103], [70, 104], [36, 108], [64, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".6" style="fill:var(--moon)" opacity=".7"/>`).join("")}`;
-    case "hl-rug-moon": return `<path d="M30 98q-14 6 0 14q22 6 44-2q-30 4-38-4q-4-4 -6-8Z" style="fill:var(--accent2)" opacity=".7"/><path d="M30 98q-14 6 0 14q22 6 44-2" fill="none" style="stroke:var(--moon)" stroke-width=".5" opacity=".7"/>`;
-    default: return `<ellipse cx="50" cy="104" rx="38" ry="9" style="fill:var(--accent2)" opacity=".35"/><ellipse cx="50" cy="104" rx="32" ry="6.5" fill="none" style="stroke:var(--moon)" stroke-width=".5" stroke-dasharray="1.5 1.5" opacity=".5"/>`;
+    case "hl-rug-persia": // ペルシャ風（すみれの紋）
+      return rc(-38.5, -34, 39.5, 36, `fill="#000" opacity=".35"`) + fringe(38, 34)
+        + rc(-38, -34, 38, 34, G) + rc(-36.6, -32.6, 36.6, 32.6, `fill="#2a1a48"`)
+        + rc(-34.6, -30.6, 34.6, 30.6, `${GS} stroke-width=".4"`)
+        + rc(-33, -29, 33, 29, `fill="#4a2f78"`)
+        + [-30, -20, -10, 0, 10, 20, 30].flatMap(x => [el(x, -31.6, 1, 1, G), el(x, 31.6, 1, 1, G)]).join("")
+        + pg([[0, -25], [27, 0], [0, 25], [-27, 0]], `fill="#2a1a48" stroke="${RUG_GOLD}" stroke-width=".6"`)
+        + pg([[0, -17], [18, 0], [0, 17], [-18, 0]], `fill="#7a58b0" stroke="${RUG_GOLD}" stroke-width=".4"`)
+        + pg([[0, -9], [9, 0], [0, 9], [-9, 0]], `fill="#2a1a48"`) + el(0, 0, 4, 4, G)
+        + [[-27, -20], [27, -20], [-27, 20], [27, 20]].map(([x, y]) => pg([[x, y - 5], [x + 4.5, y], [x, y + 5], [x - 4.5, y]], `fill="#7a58b0" stroke="${RUG_GOLD}" stroke-width=".4"`)).join("")
+        + [[-27, 0], [27, 0]].map(([x]) => star4(x * .93, 0, 1.6, G)).join("");
+    case "hl-rug-geo": // 金ふちの幾何学（黒×紫×金）
+      return rc(-38.5, -34, 39.5, 36, `fill="#000" opacity=".35"`) + fringe(38, 34)
+        + rc(-38, -34, 38, 34, `fill="#0d0919"`) + rc(-38, -34, 38, 34, `${GS} stroke-width=".8"`)
+        + rc(-35, -31, 35, 31, `${GS} stroke-width=".35"`)
+        + rc(-33, -29, 33, 29, `fill="#1d1436"`)
+        + [-24, 0, 24].map(x => pg([[x, -26], [x + 12, 0], [x, 26], [x - 12, 0]], `fill="#3b2562" stroke="${RUG_GOLD}" stroke-width=".55"`)
+          + pg([[x, -17], [x + 8, 0], [x, 17], [x - 8, 0]], `fill="#1d1436" stroke="#7a58b0" stroke-width=".4"`)
+          + pg([[x, -8], [x + 4, 0], [x, 8], [x - 4, 0]], G)).join("")
+        + [-12, 12].map(x => pg([[x, -10], [x + 6, 0], [x, 10], [x - 6, 0]], `fill="#7a58b0" opacity=".85"`) + el(x, 0, 1.2, 1.2, `fill="${RUG_CREAM}"`)).join("")
+        + [-30, 30].map(x => pg([[x, -6], [x + 2.5, 0], [x, 6], [x - 2.5, 0]], G)).join("");
+    case "hl-rug-moonstar": { // 月と星の円形ラグ
+      const ring = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + .26; return star4(Math.cos(a) * 29.5, Math.sin(a) * 29.5, 1.5, `fill="${RUG_CREAM}"`); }).join("");
+      const dots = Array.from({ length: 36 }, (_, i) => { const a = i * Math.PI / 18; return el(Math.cos(a) * 34.8, Math.sin(a) * 34.8, .5, .5, G); }).join("");
+      return el(.5, 1.8, 38.5, 36, `fill="#000" opacity=".35"`) + el(0, 0, 38, 36, G) + el(0, 0, 36.6, 34.6, `fill="#2d2050"`)
+        + dots + el(0, 0, 25, 23.5, `fill="#3b2562" stroke="#7a58b0" stroke-width=".5"`) + ring
+        + `<path d="M${X(4)} ${Y(-16.5)}A${n(17)} ${n(17 * SY)} 0 1 0 ${X(4)} ${Y(16.5)}A${n(17.55)} ${n(17.55 * SY)} 0 0 1 ${X(4)} ${Y(-16.5)}Z" ${G}/>`
+        + star4(13, -6, 1.4, `fill="${RUG_CREAM}"`) + star4(16, 7, 1, `fill="${RUG_CREAM}"`) + star4(-14, -9, .9, `fill="${RUG_CREAM}"`);
+    }
+    case "hl-rug-phases": { // 月の満ち欠けラグ（細長いだ円）
+      const R = 5.2;
+      const phase = (x, k) => { // k: 0=新月 1=満月（右から満ちる）
+        const base = el(x, 0, R, R * 1.3, `fill="#1d1436" stroke="${RUG_GOLD}" stroke-width=".35"`);
+        if (k <= 0) return base;
+        if (k >= 1) return base + el(x, 0, R - .6, R * 1.3 - .6, `fill="${RUG_CREAM}"`);
+        const rx = Math.abs(1 - 2 * k) * (R - .6), top = [X(x), Y(-(R * 1.3 - .6))], bot = [X(x), Y(R * 1.3 - .6)], ry = n((R * 1.3 - .6) * SY), r0 = n(R - .6);
+        return base + `<path d="M${top}A${r0} ${ry} 0 0 1 ${bot}A${n(rx)} ${ry} 0 0 ${k < .5 ? 1 : 0} ${top}Z" fill="${RUG_CREAM}"/>`;
+      };
+      return el(.5, 1.8, 38.5, 36, `fill="#000" opacity=".35"`).replace(/rx="[\d.]+" ry="[\d.]+"/, `rx="38.5" ry="${n(11.2)}"`)
+        + `<ellipse cx="50" cy="${Y(0)}" rx="38" ry="10.4" ${G}/><ellipse cx="50" cy="${Y(0)}" rx="36.7" ry="9.5" fill="#2d2050"/>`
+        + `<ellipse cx="50" cy="${Y(0)}" rx="34.5" ry="8.6" ${GS} stroke-width=".35" stroke-dasharray="1 1.2"/>`
+        + [[-24, 0], [-12, .25], [0, .5], [12, .75], [24, 1]].map(([x, k]) => phase(x, k)).join("")
+        + star4(-31.5, 0, 1.2, `fill="${RUG_CREAM}"`) + star4(31.5, 0, 1.2, `fill="${RUG_CREAM}"`);
+    }
+    case "hl-rug-chart": { // 星座の天球儀ラグ
+      const ticks = Array.from({ length: 48 }, (_, i) => { const a = i * Math.PI / 24, r1 = i % 4 ? 32.5 : 31, r2 = 34; return `<path d="M${X(Math.cos(a) * r1)} ${Y(Math.sin(a) * r1)}L${X(Math.cos(a) * r2)} ${Y(Math.sin(a) * r2)}" stroke="${RUG_GOLD}" stroke-width=".35"/>`; }).join("");
+      const pts = [[-26, -4], [-20, 5], [-12, 3], [-7, 12], [-2, 17]], pts2 = [[8, -17], [15, -10], [20, -12], [24, -4], [18, 4], [13, 2]];
+      const line = p => `<path d="M${p.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="#9a7fd0" stroke-width=".4"/>` + p.map(([x, y]) => el(x, y, 1, 1, `fill="${RUG_CREAM}"`)).join("");
+      return el(.5, 1.8, 38.5, 36, `fill="#000" opacity=".35"`) + el(0, 0, 38, 36, `fill="#14102a" stroke="${RUG_GOLD}" stroke-width=".9"`)
+        + el(0, 0, 35.4, 33.4, `${GS} stroke-width=".4"`) + ticks + el(0, 0, 29, 27, `fill="#1d1436" stroke="#7a58b0" stroke-width=".5"`)
+        + el(0, 0, 19, 17.5, `fill="none" stroke="#7a58b0" stroke-width=".4" stroke-dasharray="1.5 1.5"`)
+        + line(pts) + line(pts2)
+        + pg([[0, -27], [3, 0], [0, 27], [-3, 0]], `fill="${RUG_GOLD}" opacity=".9"`) + pg([[-29, 0], [0, -3.4], [29, 0], [0, 3.4]], `fill="${RUG_GOLD}" opacity=".9"`)
+        + pg([[0, -9], [2, 0], [0, 9], [-2, 0]], `fill="${RUG_CREAM}"`) + el(0, 0, 3, 3, `fill="#14102a" stroke="${RUG_GOLD}" stroke-width=".5"`) + el(0, 0, 1, 1, G);
+    }
+    default: return ""; // 前の版のラグは rugMigrate で新しいものに置きかえる
   }
 }
 function ceilPattern(id){

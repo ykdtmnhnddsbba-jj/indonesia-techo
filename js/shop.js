@@ -16,6 +16,7 @@ const THEMES = [
   { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
 ];
 // ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり。絵は img/pets/<ID>.webp ＋ _happy）
+// sz = 表示の大きさの倍率（省略は1）。例: サモエドなら sz: 1.25
 const PETS = [
   { id: "pet-malam", name: "黒猫マラム",       cost: 1800 },
   { id: "pet-madu",  name: "茶トラマドゥ", cost: 2000 },
@@ -67,6 +68,7 @@ function drawPet(host, id, mood){
   const urls = petImg(id, mood); let i = 0;
   const im = document.createElement("img");
   im.className = "pet"; im.alt = petOf(id).name;
+  im.style.setProperty("--ps", petOf(id).sz || 1);   // 種類ごとの大きさ（猫=1、大きい犬=1.25 など）
   im.onload = () => im.classList.add("in");
   im.onerror = () => { if (++i < urls.length) im.src = urls[i]; else im.remove(); };
   im.src = urls[0];

@@ -433,9 +433,9 @@ body.in-lesson .cloud-chip{display:none}
 .thumb.pet-soon{display:flex;align-items:center;justify-content:center}
 .thumb.pet-soon span{font-family:"Cormorant Garamond",serif;font-size:42px;color:var(--dim)}
 .thumb.pet-thumb img{width:100%;height:100%;object-fit:contain}
-.pet{position:absolute;bottom:0;width:38%;max-width:150px;opacity:0;transition:opacity .25s;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.pet{position:absolute;bottom:0;width:calc(38% * var(--ps,1));max-width:calc(150px * var(--ps,1));opacity:0;transition:opacity .25s;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 .pet.in{opacity:1}
-.hero .pet{left:-6%;width:46%}
+.hero .pet{left:-6%;width:calc(46% * var(--ps,1))}
 .stage .pet{left:6%;bottom:8%;z-index:1}
 /* 画面に舞うもの（テーマ） */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -582,7 +582,7 @@ body.in-lesson .cloud-chip{display:none}
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261220t"></script>
 <script src="bulan.js?v=20261219c"></script>
-<script src="js/shop.js?v=20261220t"></script>
+<script src="js/shop.js?v=20261220u"></script>
 <script src="js/collect.js?v=20261219a"></script>
 <script src="js/campaign.js?v=20261220e"></script>
 <script src="js/twins.js?v=20261220e"></script>

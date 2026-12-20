@@ -102,7 +102,8 @@ function renderHome(){
       ${homeWeekMoons()}
     </div>
     ${missionCard()}
-    <button class="btn" id="go-study">📚 本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>`;
+    <button class="btn" id="go-study">📚 本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>
+    ${typeof openChat === "function" ? `<button class="btn ghost" id="go-chat" style="margin-top:10px">💬 Bulan とおしゃべり</button>` : ""}`;
   bindHomeRoom(renderHome);
   $("#h-bulan").addEventListener("click", () => {
     if (HOME_EDIT) return;
@@ -111,6 +112,7 @@ function renderHome(){
   });
   $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
   $("#go-study").addEventListener("click", () => go("lessons"));
+  $("#go-chat") && $("#go-chat").addEventListener("click", openChat);
   $("#h-record").addEventListener("click", () => { REC_TAB = "cal"; REC_MONTH = null; go("record"); });
   bindMission(app);
 }
@@ -126,10 +128,12 @@ function studyHead(){
   else main = `<button class="btn" id="go-next">${t.redo ? "読み直し" : "つづきを読む"}：${esc(LESSONS[t.id].title)}</button>`;
   main = `${main}
     ${noteN ? `<button class="btn ghost" id="go-note" style="margin-top:10px">苦手ノートで特訓（${noteN}）</button>` : ""}
+    ${typeof openChat === "function" ? `<button class="btn ghost" id="go-chat" style="margin-top:10px">💬 Bulan とおしゃべり（会話の練習）</button>` : ""}
     <div class="card"><div class="h2">本棚<small>Rak Buku</small></div>${shelves()}</div>`;
   return { html: main, bind(){
     if (t) $("#go-next").addEventListener("click", () => t.type === "test" ? startChapterTest(t.ch.id) : startLesson(t.id));
     noteN && $("#go-note").addEventListener("click", startNotebookQuiz);
+    $("#go-chat") && $("#go-chat").addEventListener("click", openChat);
   } };
 }
 // 章ごとの背表紙の色 [地の色, 濃い色]

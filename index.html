@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0e0b16">
 <title>月下図書室 〜Perpustakaan Bulan〜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -112,6 +112,51 @@ main{position:relative;z-index:1}
 .lesson .s{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--sub);font-size:15px}
 .lesson .stars-got{color:var(--moon);font-size:13px;letter-spacing:2px}
 .lesson[disabled]{opacity:.35}
+
+
+/* Bulan とおしゃべり（js/chat.js） */
+.ch-log{display:flex;flex-direction:column;gap:10px;padding:6px 0 8px;min-height:40vh}
+.ch-msg{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.ch-msg.me{justify-content:flex-end}
+.ch-u{background:linear-gradient(135deg,var(--accent2),#5d4a8a);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:80%;font-size:17px;word-break:break-word}
+.ch-face{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card2);overflow:hidden}
+.ch-face .bimg.face{width:100%;height:100%;aspect-ratio:1;-webkit-mask-image:none;mask-image:none}
+.ch-b{background:var(--card2);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 12px;max-width:calc(100% - 44px);min-width:0}
+.ch-id{display:flex;gap:8px;align-items:center;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;color:var(--moon);line-height:1.25}
+.ch-ja{font-size:14px;color:var(--sub);margin-top:4px}
+.noja .ch-ja{display:none}
+.ch-jaonly{font-size:15px}
+.ch-fix{margin-top:8px;padding:8px 10px;border-radius:12px;border:1px dashed var(--accent);background:rgba(166,139,214,.08)}
+.ch-fix-h{font-size:13px;color:var(--accent);margin-bottom:4px}
+.ch-fix-s{display:flex;gap:8px;align-items:center;font-family:"Cormorant Garamond",serif;font-size:20px;color:var(--text);line-height:1.3}
+.ch-fix-w{font-size:14px;color:var(--text);margin-top:4px}
+.ch-fix s,.ch-fix-w s{color:var(--bad)}
+.ch-fix b,.ch-new{color:var(--good);font-weight:700}
+.ch-fix .ch-chip{margin-top:8px;white-space:normal;text-align:left;max-width:100%}
+.ch-cands{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+.ch-cand{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2)}
+.ch-id-s{font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;color:var(--moon)}
+.ch-ja-s{font-size:13px;color:var(--sub)}
+.ch-gloss{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ch-gloss span{display:flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);font-size:12px;color:var(--sub)}
+.ch-gloss b{font-family:"Cormorant Garamond",serif;font-size:17px;color:var(--text)}
+.ch-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ch-sum div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.ch-sum b{display:block;font-size:22px;color:var(--moon);font-family:"Cormorant Garamond",serif}
+.ch-sum span{font-size:12px;color:var(--sub)}
+.ch-input{position:sticky;bottom:0;z-index:5;margin:0 -16px;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(14,11,22,.75),var(--bg) 30%);border-top:1px solid var(--line)}
+.ch-ask{font-size:14px;color:var(--moon);margin-bottom:6px}
+.ch-btns,.ch-chips{display:flex;gap:6px;margin-bottom:8px}
+.ch-chips{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ch-chips::-webkit-scrollbar{display:none}
+.ch-chip{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:14px;white-space:nowrap}
+.ch-chip[disabled]{opacity:.6}
+.ch-form{display:flex;gap:8px}
+.ch-form input{flex:1;min-width:0;font-size:18px;padding:12px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-family:inherit}
+.ch-form input:focus{outline:none;border-color:var(--accent)}
+.ch-form .btn{width:auto;flex:none;padding:12px 18px}
+.topbar .ch-tog{font-size:14px;flex:none;opacity:.55}
+.topbar .ch-tog.on{opacity:1;border-color:var(--accent);color:var(--moon)}
 
 /* レッスン画面 */
 .topbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -249,6 +294,7 @@ nav button{padding:10px 0 8px;font-size:11px;color:var(--dim);display:flex;flex-
 nav button .g{font-size:20px;line-height:1}
 nav button.on{color:var(--moon)}
 body.in-lesson nav{display:none}
+body.in-chat .wrap{padding-bottom:0}
 
 /* モーダル */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(6,4,10,.75);display:none;align-items:center;justify-content:center;padding:20px}
@@ -522,14 +568,15 @@ body.in-lesson .cloud-chip{display:none}
 <script src="data/lessons.js?v=20261219j"></script>
 <script src="data/bulan-lines.js?v=20261220d"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261219p"></script>
+<script src="js/learn.js?v=20261220a"></script>
+<script src="js/chat.js?v=20261220a"></script>
 <script src="js/badges.js?v=20261219b"></script>
 <script src="js/room-art.js?v=20261219b"></script>
 <script src="js/room.js?v=20261219c"></script>
 <script src="js/home.js?v=20261219c"></script>
 <script src="js/record.js?v=20261219a"></script>
 <script src="../portal/lib/techo-google.js"></script>
-<script src="js/cloud.js?v=20261219g"></script>
+<script src="js/cloud.js?v=20261220a"></script>
 <script src="bulan.js?v=20261219c"></script>
 <script src="js/shop.js?v=20261219p"></script>
 <script src="js/collect.js?v=20261219a"></script>
@@ -649,6 +696,7 @@ BADGES.forEach(b => Object.assign(b, BASE_BADGE_EXTRA[b.id] || { cat: "misc" }))
 const BADGE_DROPS = { bronze: 50, silver: 120, gold: 250 };   // 実績を解除したときのしずく
 BADGES.push(...moreBadges());
 if (typeof collectBadges === "function") BADGES.push(...collectBadges());
+if (typeof chatBadges === "function") BADGES.push(...chatBadges());
 function checkBadges(){
   const got = [];
   for (const b of BADGES) if (!S.badges[b.id] && b.ok(S)) { S.badges[b.id] = today(); S.drops += BADGE_DROPS[b.t] || 0; got.push(b); }

@@ -18,7 +18,7 @@ function setCloudConf(patch){ const c = Object.assign(cloudConf(), patch); local
    ・クリア・実績・覚えた単語・持っているきせかえは、どちらかにあれば残す
    ・苦手の印は、新しくつけた／外した方
    ・それ以外は、最後に保存した方 */
-const COUNTERS = [["drops"], ["exp"], ["stats", "answered"], ["stats", "correct"], ["stats", "perfect"], ["stats", "lessons"], ["stats", "drills"], ["stats", "bookTests"], ["stats", "conquer"], ["stats", "missions"]];
+const COUNTERS = [["drops"], ["exp"], ["stats", "answered"], ["stats", "correct"], ["stats", "perfect"], ["stats", "lessons"], ["stats", "drills"], ["stats", "bookTests"], ["stats", "conquer"], ["stats", "missions"], ["stats", "chats"], ["stats", "chatLines"]];
 const getP = (o, p) => p.reduce((a, k) => (a && a[k] != null ? a[k] : 0), o);
 function setP(o, p, v){ let a = o; for (const k of p.slice(0, -1)) a = a[k] = a[k] || {}; a[p[p.length - 1]] = v; }
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -74,6 +74,8 @@ function mergeState(L, R, B){
     const cur = out.camp[id] || { got: [] };
     out.camp[id] = { got: [...new Set([...(cur.got || []), ...((v && v.got) || [])])].sort((a, b) => a - b), shown: (v && v.shown) > (cur.shown || "") ? v.shown : cur.shown };
   }
+  // Bulan とおしゃべり: 終えた話題はどちらかにあれば残す
+  if (L.chat || R.chat) out.chat = Object.assign({}, newer.chat || L.chat || R.chat, { done: Object.assign({}, (R.chat || {}).done, (L.chat || {}).done) });
   out.hist = {};
   for (const src of [L.hist || {}, R.hist || {}]) for (const [d, h] of Object.entries(src)) {
     const cur = out.hist[d] || {};
@@ -91,7 +93,7 @@ const counterSnap = s => { const o = {}; for (const p of COUNTERS) setP(o, p, ge
 /* ---------- 同期 ---------- */
 function tokenOk(){ const t = GA && GA.token(); return !!(t && Date.now() < t.e - 60000); }
 function setCloud(state, err){ cloudState = state; cloudErr = err || ""; paintCloudChip(); if (typeof CUR_VIEW !== "undefined" && CUR_VIEW === "settings" && !inLesson()) renderSettings(); }
-const inLesson = () => typeof L !== "undefined" && !!L;
+const inLesson = () => (typeof L !== "undefined" && !!L) || (typeof CH !== "undefined" && !!CH) || document.body.classList.contains("in-lesson");
 function paintCloudChip(){
   const c = document.getElementById("cloudChip"); if (!c) return;
   const conf = cloudConf();

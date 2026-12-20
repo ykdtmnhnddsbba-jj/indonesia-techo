@@ -114,6 +114,16 @@ function bindShopTheme(rerender){
 function endThemeTry(){ SHOP.tryPet = null; if (SHOP.tryTheme) { SHOP.tryTheme = null; applyTheme(); } }
 
 /* ---------- 売り場：ペット ---------- */
+function shopPetBar(){
+  const tp = SHOP.tryPet && petOf(SHOP.tryPet);
+  let bar = "";
+  if (tp) {
+    const short = tp.cost - S.drops;
+    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `💧${tp.cost} で迎えられるよ`}</small></div>
+      ${short <= 0 ? `<button class="buy" id="pet-buy">お迎えする</button>` : ""}<button class="no" id="pet-no">もどす</button></div>`;
+  }
+  return bar;
+}
 function shopPetHtml(){
   if (!PETS.length) {
     const soon = PET_SOON.map(n => `<div class="item lock soon"><div class="thumb pet-soon"><span>?</span></div>${n}<div class="cost">準備中</div></div>`).join("");
@@ -126,14 +136,7 @@ function shopPetHtml(){
     const st = own ? (on ? "いっしょにいる" : "持っている") : `💧${p.cost}`;
     return `<button class="item ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="img/pets/${p.id}.webp" alt=""></div>${esc(p.name)}<div class="cost">${st}</div></button>`;
   }).join("");
-  const tp = SHOP.tryPet && petOf(SHOP.tryPet);
-  let bar = "";
-  if (tp) {
-    const short = tp.cost - S.drops;
-    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `💧${tp.cost} で迎えられるよ`}</small></div>
-      ${short <= 0 ? `<button class="buy" id="pet-buy">お迎えする</button>` : ""}<button class="no" id="pet-no">もどす</button></div>`;
-  }
-  return `${bar}<div class="items">${cards}</div>
+  return `<div class="items">${cards}</div>
     <p class="sub" style="font-size:12px;margin:10px 0 0">まだいない子をタップすると、Bulan のとなりで見られるよ。持っている子をもう一度タップすると、おうちに帰るよ。</p>`;
 }
 function bindShopPet(rerender){

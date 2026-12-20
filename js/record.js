@@ -225,7 +225,7 @@ function graphHtml(){
     <div class="card"><div class="gh"><b>覚えた単語</b><span>いま ${Object.keys(S.learned).length} 語</span></div>
       ${wordsHtml}<div class="ctip" id="tip-words">${ld.length ? "グラフをタップすると、その日の数が出るよ" : ""}</div></div>
     <div class="card"><div class="gh"><b>テストの点数</b><span>${sc.length ? `さいきん${sc.length}回の平均 ${avg}%` : ""}</span></div>
-      ${scHtml}<div class="ctip" id="tip-score">${sc.length ? "点線はクリアライン 80%。点をタップすると内容が出るよ（うすい点は特訓・ミッション）" : ""}</div></div>`;
+      ${scHtml}<div class="ctip" id="tip-score">${sc.length ? "点線はクリアライン 70%。点をタップすると内容が出るよ（うすい点は特訓・ミッション）" : ""}</div></div>`;
 }
 function bindGraph(){
   const map = { "ch-7": "tip-7", "ch-w": "tip-w", "ch-words": "tip-words", "ch-score": "tip-score" };
@@ -255,8 +255,8 @@ function weekStats(mon){
   const sun = addDays(mon, 6);
   const words = Object.entries(S.learned).filter(([, d]) => typeof d === "string" && d >= mon && d <= sun).map(([w]) => w);
   const sc = (S.scores || []).filter(s => s.d >= mon && s.d <= sun);
-  const lessons = sc.filter(s => s.k === "lesson" && s.p >= 80).length;
-  const tests = sc.filter(s => s.k === "test" && s.p >= 80).length;
+  const lessons = sc.filter(s => s.k === "lesson" && s.p >= 70).length;
+  const tests = sc.filter(s => s.k === "test" && s.p >= 70).length;
   const best = sc.reduce((a, s) => (!a || s.p > a.p ? s : a), null);
   return { min: Math.round(sec / 60), q, c, days, full, mis, per, words, lessons, tests, best };
 }

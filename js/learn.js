@@ -4,7 +4,7 @@
    ここは関数の定義だけ。読み込み時には何も実行しない。 */
 "use strict";
 
-const PASS_RATE = 0.8;      // レッスン・章末テストのクリアライン
+const PASS_RATE = 0.7;      // レッスン・章末テストのクリアライン
 const CHOICES = 8;          // 選択肢の数
 const CH_TEST_N = 15;       // 章末テストの問題数
 
@@ -571,7 +571,7 @@ function renderResult(){
       if (!prev || prev.pass === false) S.done[L.id] = { pass: false, best: 0, rate: Math.max(pct, prev ? prev.rate || 0 : 0), times: (prev ? prev.times : 0) + 1, at: today() };
       S.failed[L.id] = S.failed[L.id] || false;
       head = "クリアならず……";
-      const need = Math.ceil(total * PASS_RATE) - c;
+      const need = Math.ceil(total * PASS_RATE - 1e-9) - c;
       line = `${Talk.say("result.fail")} クリアまで、あと ${need} 問。単語カードと文法メモから、もう一度読み直そう。次の本は、これをクリアしたらひらくよ。`;
       buttons = `<button class="btn" id="retry">もう一度レッスンを読む</button><button class="btn ghost" id="done" style="margin-top:10px">今日はここまで</button>`;
     }

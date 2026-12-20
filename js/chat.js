@@ -652,6 +652,7 @@ function renderChatMenu(){
     <p class="hint">入力した文は、この端末の中だけでチェックしてるよ（どこにも送らない）</p>`;
   mountBulan($("#c-bulan"), "happy");
   app.querySelectorAll("[data-lok],[data-lng]").forEach(b => b.addEventListener("click", () => { chLrnSet(b.dataset.lok || b.dataset.lng, !!b.dataset.lok); renderChatMenu(); }));
+  chWkFill(app);
   const cp = $("#c-lcopy"); if (cp) cp.addEventListener("click", () => { const L = chatState().mem.learned, t = Object.keys(L).filter(w => !chLrnOk(L[w])).map(w => w + "\t" + chLrnJa(L[w])).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("コピーしたよ"), () => toast("コピーできなかった")); });
   $("#x").addEventListener("click", exitChat);
   $("#c-free").addEventListener("click", () => startChat(null));
@@ -987,14 +988,43 @@ function chLearn(raw){
   const v = chDb().vocab.get(w) || { ja: null, n: 0 }; v.ja = ja; v.n++; chDb().vocab.set(w, v); CH_SPELL_MEMO.delete(w);
   CH.pending = null; save();
   chBulan({ id: w, ja: pickOne(["「" + w + "」は「" + ja + "」って意味なんだね、たぶん。", "「" + ja + "」のことかな。……教えてくれてありがと。"]) + "まだ「未確認メモ」。辞書で確かめて、合ってたら教えて。" }, chLrnBtns(w));
+  chWkFill($("#c-log"));
   return true;
 }
 const chLrnJa = x => typeof x === "string" ? x : x && x.ja;
 const chLrnOk = x => !!(x && typeof x === "object" && x.ok);
 // 辞書で確かめるリンクと「合ってた／ちがった」ボタン
+// Wiktionary（無料・CORS対応の REST）でインドネシア語の項目を引く。最初の3義まで。見つからなければ null、つながらなければ "err"
+const CH_WK = new Map();
+function chWikt(w){
+  if (CH_WK.has(w)) return CH_WK.get(w);
+  const ctl = typeof AbortController === "function" ? new AbortController() : null, to = ctl && setTimeout(() => ctl.abort(), 7000);
+  const pr = fetch("https://en.wiktionary.org/api/rest_v1/page/definition/" + encodeURIComponent(w), ctl ? { signal: ctl.signal } : {})
+    .then(r => r.status === 404 ? null : r.ok ? r.json() : Promise.reject(new Error(r.status)))
+    .then(j => {
+      const out = [], tmp = document.createElement("div");
+      ((j && j.id) || []).forEach(u => (u.definitions || []).forEach(d => {
+        tmp.innerHTML = d.definition || ""; const t = (tmp.textContent || "").trim().replace(/\s+/g, " ");
+        if (t && out.length < 3) out.push(t.length > 90 ? t.slice(0, 88) + "…" : t);
+      }));
+      return out.length ? out : null;
+    }).catch(() => "err").then(r => { if (to) clearTimeout(to); return r; });
+  CH_WK.set(w, pr); return pr;
+}
+const chWkHtml = w => `<div class="ch-wikt ch-jaonly" data-wk="${esc(w)}">📖 辞書をひいてるよ……</div>`;
+function chWkFill(root){
+  (root || document).querySelectorAll(".ch-wikt:not([data-done])").forEach(el => {
+    el.dataset.done = "1"; const w = el.dataset.wk;
+    chWikt(w).then(r => {
+      if (r === "err") { CH_WK.delete(w); el.textContent = "📖 いまは辞書につながらなかった。下のリンクから調べてみてね。"; }
+      else if (!r) el.textContent = "📖 Wiktionary には見つからなかった。つづりがちがうか、ふつうとちがう形かも。下のリンクで調べてみてね。";
+      else el.innerHTML = "📖 辞書にはこう書いてあるよ（英語）:<br>" + r.map((t, i) => (i + 1) + ") " + esc(t)).join("<br>") + "<br>これと合ってたら「合ってた」を押してね。";
+    });
+  });
+}
 function chLrnBtns(w){
   const e = encodeURIComponent(w);
-  return `<div class="ch-btns" style="margin-top:8px"><a class="ch-chip" target="_blank" rel="noopener" href="https://kbbi.kemdikbud.go.id/entri/${e}">📖 辞書(KBBI)で調べる</a>
+  return chWkHtml(w) + `<div class="ch-btns" style="margin-top:8px"><a class="ch-chip" target="_blank" rel="noopener" href="https://kbbi.kemdikbud.go.id/entri/${e}">📖 辞書(KBBI)で調べる</a>
     <a class="ch-chip" target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/${e}#Indonesian">🌐 Wiktionary</a>
     <button type="button" class="ch-chip" data-lok="${esc(w)}">✓ 合ってた</button><button type="button" class="ch-chip" data-lng="${esc(w)}">✗ ちがった</button></div>`;
 }

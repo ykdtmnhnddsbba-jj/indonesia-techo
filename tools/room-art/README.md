@@ -1,0 +1,33 @@
+# 部屋の絵の作り方
+
+ホームの部屋と小物の絵（`img/room/`）は、無料の3Dソフト Blender を Python から動かして作っている。
+画像生成 AI は使っていない。形も柄もこのフォルダーの台本だけで作るので、いつでも作り直せる。
+
+| ファイル | 中身 |
+|---|---|
+| `masks.js`・`motif.html` | 壁紙・布・ラグ・ステンドグラスの柄（SVG）を `tex/` に書き出す |
+| `lib.py` | 共通の道具（木・布・大理石・金の材質、形、光、カメラ） |
+| `layers.py` | 部屋の作り（壁紙・床・天井・窓・カーテン・棚・照明・ラグ・外の景色・飾り部屋） |
+| `items.py` | 小物（1つにつき関数1つ。いちばん下の一覧に ID がある） |
+| `post.py` | 光のにじみと足もとの影をつけて、軽い WebP にする |
+| `thumbs.js` | 部屋の作りの一覧用の小さい絵を、サイトの画面から切り出す |
+
+## 手順
+
+```
+python3.13 -m venv bv && bv/bin/pip install bpy svgelements numpy pillow   # はじめの1回（Python は bpy に合う版）
+node masks.js                                  # 柄
+bv/bin/python layers.py 'floor-*' 'wall-moon'  # 名前で選べる。全部なら '*'（trophy-room は sky-study-yoru のあと）
+bv/bin/python items.py 0/1 'decor-lamp'        # 小物。0/3・1/3・2/3 のように手分けできる
+bv/bin/python post.py out ../../img/room       # 後ろに floor などと書くと、その種類だけ
+node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/room thumbs
+```
+
+- 下書きは `ART_S=8 ART_SCALE=.5` をつけると速い。本番は `ART_S=28`（部屋）・`40`（小物）
+- 絵を作り直したら `js/home.js` の `ROOM_VER` を1つ上げる（前の絵が端末に残らないように）
+
+## 絵を足すとき
+
+- 床や壁紙: `layers.py` に描き方を足す → `js/home.js` の `HOME_LAYERS` に `hl-floor-名前` で1行足す
+- 小物: `items.py` に関数を足し、一覧に ID を書く → `HOME_DECOR` か `ROOM_ITEMS` に同じ ID で足す
+- 置き場所の座標（100×120）と絵の視点は、`lib.py` の `P()` と `front()` でそろえてある

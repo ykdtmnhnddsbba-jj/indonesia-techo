@@ -9,106 +9,25 @@
    ========================================================= */
 "use strict";
 
-/* ---------- クリスマスの家具（絵は SVG。月下図書室ふう） ---------- */
-const svgUri = s => "data:image/svg+xml;utf8," + encodeURIComponent(s);
-const XMAS_ART = {
-  wreath: () => {
-    const leaves = Array.from({ length: 28 }, (_, i) => {
-      const a = i / 28 * Math.PI * 2, r = 30 + (i % 2) * 5, x = 50 + Math.cos(a) * r, y = 48 + Math.sin(a) * r;
-      return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="9" ry="4.5" fill="${["#2f5a44", "#244a38", "#3a6b50"][i % 3]}" transform="rotate(${(a * 180 / Math.PI + 60).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-    }).join("");
-    const berries = [[24, 30], [77, 34], [70, 72], [30, 70], [50, 15], [18, 52], [82, 55]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#c43a4c"/><circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#ffb3bd"/>`).join("");
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="48" r="44" fill="#efdcae" opacity=".08"/>${leaves}${berries}
-      <path d="M62 30a10 10 0 1 1-8-12a8 8 0 1 0 8 12Z" fill="#efdcae"/>
-      <path d="M50 80c-10-8-20-6-18 2c2 6 12 2 18-2c6 4 16 8 18 2c2-8-8-10-18-2Z" fill="#7a2a3e"/><path d="M50 80l-8 16M50 80l8 16" stroke="#7a2a3e" stroke-width="4"/><circle cx="50" cy="80" r="3.5" fill="#d9b86a"/></svg>`;
-  },
-  candles: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
-    <radialGradient id="g" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffd59a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
-    <ellipse cx="50" cy="34" rx="48" ry="34" fill="url(#g)"/>
-    <ellipse cx="50" cy="70" rx="44" ry="7" fill="#b8924a"/><ellipse cx="50" cy="68" rx="40" ry="5" fill="#d9b86a"/>
-    ${[[30, 40, 28], [50, 28, 40], [70, 44, 24]].map(([x, y, h]) => `<rect x="${x - 6}" y="${y}" width="12" height="${h}" rx="2" fill="#f4ead8"/><rect x="${x - 6}" y="${y}" width="3" height="${h}" fill="#fff" opacity=".6"/><path d="M${x} ${y - 13}q6 7 0 11q-6-4 0-11Z" fill="#ffc46a"/><path d="M${x} ${y - 8}q2 3 0 5q-2-2 0-5Z" fill="#fff6d8"/>`).join("")}
-    <path d="M14 66c6-6 12-6 16-2M86 66c-6-6-12-6-16-2" stroke="#2f5a44" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="62" r="2.6" fill="#c43a4c"/><circle cx="82" cy="62" r="2.6" fill="#c43a4c"/></svg>`,
-  stocking: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <path d="M38 2q12 6 24 0" stroke="#d9b86a" stroke-width="2" fill="none"/><path d="M50 4v8" stroke="#d9b86a" stroke-width="2"/>
-    <path d="M32 20h36v40q0 10 8 14q14 8 8 20q-6 8-22 2l-22-10q-8-4-8-14Z" fill="#6b2438"/>
-    <path d="M32 40h36M32 54h36" stroke="#8a3450" stroke-width="3"/>
-    ${[[42, 32], [58, 46], [44, 62], [64, 80]].map(([x, y]) => `<path d="M${x} ${y - 4}l1.2 2.8 3 .2-2.3 2 .7 3-2.6-1.6-2.6 1.6.7-3-2.3-2 3-.2Z" fill="#efdcae"/>`).join("")}
-    <rect x="28" y="10" width="44" height="14" rx="6" fill="#efe6f3"/><circle cx="34" cy="17" r="2" fill="#d7cfe3"/><circle cx="46" cy="15" r="2" fill="#d7cfe3"/><circle cx="60" cy="18" r="2" fill="#d7cfe3"/>
-    <path d="M62 8a6 6 0 1 1-4-6a4.5 4.5 0 1 0 4 6Z" fill="#efdcae"/></svg>`,
-  tree: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
-    <ellipse cx="50" cy="104" rx="30" ry="5" fill="#000" opacity=".3"/>
-    <path d="M40 92h20l-3 14h-14Z" fill="#5a3a52"/><rect x="38" y="90" width="24" height="5" rx="2" fill="#7a5070"/>
-    <path d="M50 20L76 54H64L84 78H62L88 92H12L38 78H16L36 54H24Z" fill="#244a38"/>
-    <path d="M50 20L76 54H64L84 78H62L88 92H50Z" fill="#1c3a2c"/>
-    <path d="M30 52q20 8 42 0M22 76q28 10 58 0" stroke="#d9b86a" stroke-width="1.4" fill="none" opacity=".8"/>
-    ${[[36, 58], [58, 60], [46, 70], [30, 84], [70, 84], [52, 86], [62, 44], [42, 42]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2.6 : 3.4}" fill="${["#c43a4c", "#d9b86a", "#b79be6"][i % 3]}"/>`).join("")}
-    ${[[40, 50], [64, 66], [34, 72], [56, 78], [74, 88], [26, 88]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff6d8"/>`).join("")}
-    <path d="M58 12a9 9 0 1 1-7-11a7 7 0 1 0 7 11Z" fill="#f6e2a8"/><circle cx="50" cy="12" r="12" fill="#f6e2a8" opacity=".18"/></svg>`
-};
+/* ---------- クリスマスの家具（絵は img/room。月下図書室ふう） ---------- */
 // 家具（イベント限定。ショップには出ない）
 const CAMP_DECOR = [
-  { id: "decor-xm-wreath",   name: "月夜のリース",         cost: 0, art: "frame", kind: "wall", ev: "xmas2026", img: svgUri(XMAS_ART.wreath()) },
-  { id: "decor-xm-candles",  name: "聖夜のキャンドル",     cost: 0, art: "shelfx", kind: "shelf", ev: "xmas2026", img: svgUri(XMAS_ART.candles()) },
-  { id: "decor-xm-stocking", name: "星のくつした",         cost: 0, art: "tapestry", kind: "wall", ev: "xmas2026", img: svgUri(XMAS_ART.stocking()) },
-  { id: "decor-xm-tree",     name: "三日月のツリー",       cost: 0, art: "plant", kind: "floor", ev: "xmas2026", img: svgUri(XMAS_ART.tree()) }
+  { id: "decor-xm-wreath",   name: "月夜のリース",         cost: 0, kind: "wall", ev: "xmas2026" },
+  { id: "decor-xm-candles",  name: "聖夜のキャンドル",     cost: 0, kind: "shelf", ev: "xmas2026" },
+  { id: "decor-xm-stocking", name: "星のくつした",         cost: 0, kind: "wall", ev: "xmas2026" },
+  { id: "decor-xm-tree",     name: "三日月のツリー",       cost: 0, kind: "floor", ev: "xmas2026" }
 ];
 /* ---------- お正月の家具 ---------- */
-const NY_ART = {
-  kadomatsu: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
-    <ellipse cx="50" cy="104" rx="32" ry="5" fill="#000" opacity=".3"/>
-    ${[[38, 14, 0], [50, 6, 0], [62, 18, 0]].map(([x, y]) => `<path d="M${x - 6} 80V${y + 10}L${x + 6} ${y}V80Z" fill="#4f8a5a"/><path d="M${x - 6} ${y + 10}L${x + 6} ${y}" stroke="#d7efc8" stroke-width="1.6"/><path d="M${x - 2} 80V${y + 8}" stroke="#3a6b46" stroke-width="2"/>`).join("")}
-    <path d="M22 54q-10-12 0-24M78 54q10-12 0-24" stroke="#2f5a44" stroke-width="3" fill="none"/>
-    ${[[18, 34], [24, 44], [16, 50], [82, 34], [76, 44], [84, 50]].map(([x, y]) => `<path d="M${x} ${y}l-6-3M${x} ${y}l-6 3M${x} ${y}l6-3M${x} ${y}l6 3" stroke="#3a6b50" stroke-width="2" stroke-linecap="round"/>`).join("")}
-    ${[[26, 58], [74, 58], [30, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#e8f0ff"/><circle cx="${x}" cy="${y}" r="1" fill="#d9b86a"/>`).join("")}
-    <path d="M24 72h52l-4 30H28Z" fill="#b8924a"/><path d="M24 72h52" stroke="#8a6a34" stroke-width="3"/>
-    ${[78, 86, 94].map(y => `<path d="M26 ${y}h48" stroke="#8a6a34" stroke-width="1.6"/>`).join("")}
-    <path d="M24 82h52" stroke="#c43a4c" stroke-width="2.4"/></svg>`,
-  mochi: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
-    <radialGradient id="g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#f6e2a8" stop-opacity=".3"/><stop offset="1" stop-color="#f6e2a8" stop-opacity="0"/></radialGradient>
-    <ellipse cx="50" cy="44" rx="48" ry="34" fill="url(#g)"/>
-    <path d="M22 62h56l-6 14H28Z" fill="#c43a4c"/><rect x="18" y="58" width="64" height="6" rx="2" fill="#d9b86a"/>
-    <path d="M24 58l26-6 26 6Z" fill="#fff" opacity=".9"/>
-    <ellipse cx="50" cy="48" rx="26" ry="11" fill="#f7f2e8"/><ellipse cx="50" cy="45" rx="24" ry="8" fill="#fffaf0"/>
-    <ellipse cx="50" cy="34" rx="18" ry="9" fill="#f7f2e8"/><ellipse cx="50" cy="31" rx="16" ry="6" fill="#fffaf0"/>
-    <path d="M44 24q6-6 12 0" stroke="#3a6b50" stroke-width="2.4" fill="none"/><circle cx="50" cy="20" r="7" fill="#f0a032"/><circle cx="48" cy="18" r="2" fill="#ffd08a"/></svg>`,
-  shime: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <path d="M18 30q32-18 64 0q-32 10-64 0Z" fill="#d9c08a"/><path d="M22 30q28-12 56 0" stroke="#b8924a" stroke-width="1.6" fill="none"/>
-    ${[30, 42, 54, 66].map(x => `<path d="M${x} 32l3 8-3 8 3 8" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="bevel"/>`).join("")}
-    <path d="M50 34q-18 20-12 52M50 34q18 20 12 52" stroke="#d9c08a" stroke-width="3" fill="none"/>
-    <path d="M44 40h12v16H44Z" fill="#fff"/><path d="M50 44v8" stroke="#c43a4c" stroke-width="2"/>
-    <path d="M38 26q-6-14 4-18q4 8-4 18ZM62 26q6-14-4-18q-4 8 4 18Z" fill="#3a6b50"/>
-    <circle cx="50" cy="26" r="6" fill="#f0a032"/>
-    <path d="M60 10a7 7 0 1 1-5-8a5.5 5.5 0 1 0 5 8Z" fill="#f6e2a8"/></svg>`
-};
 CAMP_DECOR.push(
-  { id: "decor-ny-kadomatsu", name: "月夜の門松",       cost: 0, art: "plant", kind: "floor", ev: "ny2027", img: svgUri(NY_ART.kadomatsu()) },
-  { id: "decor-ny-mochi",     name: "鏡もち",           cost: 0, art: "shelfx", kind: "shelf", ev: "ny2027", img: svgUri(NY_ART.mochi()) },
-  { id: "decor-ny-shime",     name: "三日月のしめかざり", cost: 0, art: "frame", kind: "wall", ev: "ny2027", img: svgUri(NY_ART.shime()) }
+  { id: "decor-ny-kadomatsu", name: "月夜の門松",       cost: 0, kind: "floor", ev: "ny2027" },
+  { id: "decor-ny-mochi",     name: "鏡もち",           cost: 0, kind: "shelf", ev: "ny2027" },
+  { id: "decor-ny-shime",     name: "三日月のしめかざり", cost: 0, kind: "wall", ev: "ny2027" }
 );
 /* ---------- バレンタインの家具 ---------- */
-const VD_ART = {
-  garland: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
-    <path d="M4 10q46 34 92 0" stroke="#d9b86a" stroke-width="1.6" fill="none"/>
-    ${[[14, 18, "#c43a4c"], [30, 27, "#f0a0b4"], [50, 30, "#7a2a3e"], [70, 27, "#f0a0b4"], [86, 18, "#c43a4c"]].map(([x, y, c]) => `<path d="M${x} ${y + 16}c-10-7-12-14-7-17c3-2 6-1 7 2c1-3 4-4 7-2c5 3 3 10-7 17Z" fill="${c}"/><path d="M${x} ${y}v3" stroke="#d9b86a" stroke-width="1.2"/>`).join("")}
-    <path d="M56 6a5 5 0 1 1-3.5-5.5a4 4 0 1 0 3.5 5.5Z" fill="#f6e2a8"/></svg>`,
-  choco: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
-    <radialGradient id="g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffc0cc" stop-opacity=".3"/><stop offset="1" stop-color="#ffc0cc" stop-opacity="0"/></radialGradient>
-    <ellipse cx="50" cy="44" rx="48" ry="34" fill="url(#g)"/>
-    <path d="M50 74c-26-14-34-30-24-40c8-7 18-4 24 4c6-8 16-11 24-4c10 10 2 26-24 40Z" fill="#7a2a3e"/>
-    <path d="M50 68c-20-11-26-23-18-31c6-5 13-3 18 3c5-6 12-8 18-3c8 8 2 20-18 31Z" fill="#4a2418"/>
-    ${[[40, 44], [58, 44], [49, 56], [36, 54], [62, 54]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${i % 2 ? "#6a3a24" : "#5a2e1c"}"/><circle cx="${x - 1.4}" cy="${y - 1.6}" r="1.2" fill="#c98a6a"/>`).join("")}
-    <path d="M30 30q20 10 40 0" stroke="#f0a0b4" stroke-width="3" fill="none"/><path d="M50 32c-8-8-14-6-12-1c2 4 8 3 12 1c4 2 10 3 12-1c2-5-4-7-12 1Z" fill="#f0a0b4"/></svg>`,
-  roses: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
-    <ellipse cx="50" cy="104" rx="24" ry="4" fill="#000" opacity=".3"/>
-    <path d="M38 60h24l4 40q-16 6-32 0Z" fill="#b8c4e8" opacity=".55"/><path d="M40 60h20" stroke="#e8eeff" stroke-width="2"/>
-    ${[[50, 60, 50, 20], [50, 60, 34, 28], [50, 60, 66, 26], [50, 60, 40, 40], [50, 60, 62, 42]].map(([a, b, x, y]) => `<path d="M${a} ${b}Q${(a + x) / 2} ${(b + y) / 2 + 6} ${x} ${y}" stroke="#2f5a44" stroke-width="2" fill="none"/>`).join("")}
-    ${[[50, 20, "#c43a4c"], [34, 28, "#e0607a"], [66, 26, "#c43a4c"], [40, 40, "#f0a0b4"], [62, 42, "#e0607a"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><path d="M${x - 3} ${y}a3 3 0 1 1 6 0a4.5 4.5 0 1 1-9 0" stroke="#5a1626" stroke-width="1" fill="none" opacity=".6"/>`).join("")}
-    ${[[28, 50], [72, 50]].map(([x, y]) => `<path d="M${x} ${y}q6-6 10 0q-6 4-10 0Z" fill="#3a6b50"/>`).join("")}</svg>`
-};
 CAMP_DECOR.push(
-  { id: "decor-vd-garland", name: "ハートのガーランド",   cost: 0, art: "frame", kind: "wall", ev: "vd2027", img: svgUri(VD_ART.garland()) },
-  { id: "decor-vd-choco",   name: "月夜のチョコレート箱", cost: 0, art: "shelfx", kind: "shelf", ev: "vd2027", img: svgUri(VD_ART.choco()) },
-  { id: "decor-vd-roses",   name: "バラの花びん",         cost: 0, art: "plant", kind: "floor", ev: "vd2027", img: svgUri(VD_ART.roses()) }
+  { id: "decor-vd-garland", name: "ハートのガーランド",   cost: 0, kind: "wall", ev: "vd2027" },
+  { id: "decor-vd-choco",   name: "月夜のチョコレート箱", cost: 0, kind: "shelf", ev: "vd2027" },
+  { id: "decor-vd-roses",   name: "バラの花びん",         cost: 0, kind: "floor", ev: "vd2027" }
 );
 if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 // しおり（イベント限定）
@@ -206,7 +125,7 @@ function rewardIcon(r, secret){
       ? `<div class="cr-ic cr-secret"><img src="img/bulan/m/coord-hoodie.webp?v=${IMG_VER}" alt=""><b>?</b></div>`
       : `<div class="cr-ic cr-coord"><img src="img/bulan/m/${o.id}.webp?v=${IMG_VER}" alt=""></div>`;
   }
-  if (r.decor) { const d = HOME_DECOR.find(x => x.id === r.decor); return `<div class="cr-ic"><img src="${d.img}" alt=""></div>`; }
+  if (r.decor) { const d = HOME_DECOR.find(x => x.id === r.decor); return `<div class="cr-ic">${decorArt(d)}</div>`; }
   if (r.bm) { const b = bmOf(r.bm); return `<div class="cr-ic cr-bm">${bmSvg(b)}</div>`; }
   return `<div class="cr-ic cr-drop">${ic("drop")}<b>${r.drops}</b></div>`;
 }

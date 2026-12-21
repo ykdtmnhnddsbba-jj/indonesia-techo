@@ -12,6 +12,8 @@ const CALM = matchMedia("(prefers-reduced-motion:reduce)");
 function lightNow(){
   const h = new Date().getHours();
   document.documentElement.dataset.time = h >= 5 && h < 10 ? "asa" : h >= 10 && h < 16 ? "hiru" : h >= 16 && h < 19 ? "yuu" : "yoru";
+  const sky = document.querySelector(".home-sky");
+  if (sky && typeof skyPic === "function") sky.setAttribute("href", skyPic(homeState().cur));
 }
 lightNow();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) lightNow(); });

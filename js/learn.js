@@ -18,9 +18,11 @@ function ensureLearnState(){
 }
 
 /* ---------- 教材の引き方 ---------- */
-const ALL_WORDS = () => DATA.lessons.flatMap(l => l.words.map(w => Object.assign({ lesson: l.id }, w)));
-const ALL_GRAMMAR = () => DATA.lessons.flatMap(l => (l.grammar || []).map(g => Object.assign({ lesson: l.id }, g)));
-const ALL_GQ = () => DATA.lessons.flatMap(l => (l.gq || []).map(q => Object.assign({ lesson: l.id }, q)));
+// 教材は変わらないので、1回つくったら使いまわす（中身は書きかえないこと）
+const once = f => { let v; return () => v || (v = f()); };
+const ALL_WORDS = once(() => DATA.lessons.flatMap(l => l.words.map(w => Object.assign({ lesson: l.id }, w))));
+const ALL_GRAMMAR = once(() => DATA.lessons.flatMap(l => (l.grammar || []).map(g => Object.assign({ lesson: l.id }, g))));
+const ALL_GQ = once(() => DATA.lessons.flatMap(l => (l.gq || []).map(q => Object.assign({ lesson: l.id }, q))));
 const GRAMMAR = id => ALL_GRAMMAR().find(g => g.id === id);
 const chapterOf = id => DATA.chapters.find(c => c.lessons.includes(id));
 function wordsUpTo(id){
@@ -69,15 +71,16 @@ function toggleMark(kind, key){
   toast(on ? "苦手ノートに入れたよ" : "苦手ノートから外したよ");
   return on;
 }
+const markLabel = on => ic(on ? "star" : "star-o") + "苦手";
 function markBtn(kind, key){
   const on = markOn(S.marks[kind][key]);
-  return `<button class="mark ${on ? "on" : ""}" data-mark="${kind}" data-key="${esc(key)}" aria-label="苦手に入れる">${on ? "★ 苦手" : "☆ 苦手"}</button>`;
+  return `<button class="mark ${on ? "on" : ""}" data-mark="${kind}" data-key="${esc(key)}" aria-label="苦手に入れる">${markLabel(on)}</button>`;
 }
 function bindMarks(root){
   (root || app).querySelectorAll("[data-mark]").forEach(b => b.addEventListener("click", e => {
     e.stopPropagation();
     const on = toggleMark(b.dataset.mark, b.dataset.key);
-    b.classList.toggle("on", on); b.textContent = on ? "★ 苦手" : "☆ 苦手";
+    b.classList.toggle("on", on); b.innerHTML = markLabel(on);
   }));
 }
 
@@ -102,8 +105,8 @@ function renderHome(){
       ${homeWeekMoons()}
     </div>
     ${missionCard()}
-    <button class="btn" id="go-study">📚 本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>
-    ${typeof openChat === "function" ? `<button class="btn ghost" id="go-chat" style="margin-top:10px">💬 Bulan とおしゃべり</button>` : ""}`;
+    <button class="btn" id="go-study">${ic("books")}本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>
+    <button class="btn ghost" id="go-chat" style="margin-top:10px">${ic("chat")}Bulan とおしゃべり</button>`;
   bindHomeRoom(renderHome);
   $("#h-bulan").addEventListener("click", () => {
     if (HOME_EDIT) return;
@@ -112,7 +115,7 @@ function renderHome(){
   });
   $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
   $("#go-study").addEventListener("click", () => go("lessons"));
-  $("#go-chat") && $("#go-chat").addEventListener("click", openChat);
+  $("#go-chat").addEventListener("click", goChat);
   $("#h-record").addEventListener("click", () => { REC_TAB = "cal"; REC_MONTH = null; go("record"); });
   bindMission(app);
 }
@@ -128,12 +131,12 @@ function studyHead(){
   else main = `<button class="btn" id="go-next">${t.redo ? "読み直し" : "つづきを読む"}：${esc(LESSONS[t.id].title)}</button>`;
   main = `${main}
     ${noteN ? `<button class="btn ghost" id="go-note" style="margin-top:10px">苦手ノートで特訓（${noteN}）</button>` : ""}
-    ${typeof openChat === "function" ? `<button class="btn ghost" id="go-chat" style="margin-top:10px">💬 Bulan とおしゃべり（会話の練習）</button>` : ""}
+    <button class="btn ghost" id="go-chat" style="margin-top:10px">${ic("chat")}Bulan とおしゃべり（会話の練習）</button>
     <div class="card"><div class="h2">本棚<small>Rak Buku</small></div>${shelves()}</div>`;
   return { html: main, bind(){
     if (t) $("#go-next").addEventListener("click", () => t.type === "test" ? startChapterTest(t.ch.id) : startLesson(t.id));
     noteN && $("#go-note").addEventListener("click", startNotebookQuiz);
-    $("#go-chat") && $("#go-chat").addEventListener("click", openChat);
+    $("#go-chat").addEventListener("click", goChat);
   } };
 }
 // 章ごとの背表紙の色 [地の色, 濃い色]
@@ -152,7 +155,7 @@ function spine(ch, ci, label, no, cls, attrs, i){
   const [c1, c2] = SPINES[ci % SPINES.length];
   const h = [124, 118, 126, 120, 125, 117, 122][i % 7], w = [31, 34, 32, 35, 31, 33, 36][i % 7];
   return `<button class="book ${cls}" ${attrs} style="--c1:${c1};--c2:${c2};height:${h}px;--w:${w}px">
-    <span class="band"></span><span class="emb">${cls.includes("test") ? "✦" : "☾"}</span>
+    <span class="band"></span><span class="emb"></span>
     <span class="t" style="font-size:${label.length >= 5 ? 9.5 : 11}px">${esc(label)}</span><span class="no">${no}</span><span class="band b2"></span>
     ${cls.includes("next") ? `<span class="ribbon"></span>` : ""}</button>`;
 }
@@ -166,7 +169,7 @@ function shelves(){
     } else {
       books = ch.lessons.map((id, i) => {
         const l = LESSONS[id];
-        const cls = S.redo[id] ? "redo" : cleared(id) ? "done" : (t && t.id === id ? "next" : "todo");
+        const cls = (S.redo[id] ? "redo" : cleared(id) ? "done" : (t && t.id === id ? "next" : "todo")) + (SHINE.has(id) ? " shine" : "");
         return spine(ch, ci, l.title, ROMAN[i] || i + 1, cls, `data-lesson="${id}" aria-label="${esc(l.title)}"`, i);
       }).join("");
       const tr = S.tests[ch.id];
@@ -178,7 +181,7 @@ function shelves(){
     const props = set.slice(0, np).map(k => PROPS[k]).join("");
     const n = ch.lessons.filter(cleared).length;
     const passed = S.tests[ch.id] && S.tests[ch.id].passed;
-    return `<div class="shelf ${ch.ready ? "" : "soon"}"><div class="label"><b>第${ch.id}章 ${esc(ch.title)}${passed ? " 🏆" : ""}</b><i>${esc(ch.sub)} ${ch.ready ? n + "/" + ch.lessons.length : "準備中"}</i></div>
+    return `<div class="shelf ${ch.ready ? "" : "soon"}"><div class="label"><b>第${ch.id}章 ${esc(ch.title)}${passed ? ic("trophy", "gold") : ""}</b><i>${esc(ch.sub)} ${ch.ready ? n + "/" + ch.lessons.length : "準備中"}</i></div>
       <div class="case"><div class="books">${books}<span class="gap"></span>${props}</div>${ch.ready ? "" : `<div class="plate">まだ準備中の棚</div>`}</div></div>`;
   }).join("");
 }
@@ -208,19 +211,20 @@ function renderLessons(){
         ${open ? "" : `<div class="sub">前の章の章末テストに合格するとひらくよ</div>`}
         ${ch.lessons.map((id, i) => {
           const l = LESSONS[id], d = S.done[id], ok = lessonOpen(id);
-          const tag = S.redo[id] ? `<span class="tag redo">読み直し</span>` : cleared(id) ? "★".repeat(d.best) + "☆".repeat(3 - d.best) : d ? `<span class="tag">未クリア ${d.rate}%</span>` : "";
+          const tag = S.redo[id] ? `<span class="tag redo">読み直し</span>` : cleared(id) ? `<span class="st3" style="--n:${d.best}" role="img" aria-label="星${d.best}つ"></span>` : d ? `<span class="tag">未クリア ${d.rate}%</span>` : "";
           return `<button class="lesson ${cleared(id) ? "done" : ""}" data-lesson="${id}" ${ok ? "" : "disabled"}>
             <span class="no">${i + 1}</span><span class="grow"><span class="t">${esc(l.title)}</span><br><span class="s">${esc(l.sub)}</span></span>
             <span class="stars-got">${tag}</span></button>`;
         }).join("")}
         <button class="lesson test ${tr && tr.passed ? "done" : ""}" data-test="${ch.id}" ${testOpen(ch) || (tr && tr.passed) ? "" : "disabled"}>
-          <span class="no">✦</span><span class="grow"><span class="t">章末テスト</span><br><span class="s">${CH_TEST_N}問・8択と書き取り・${PASS_RATE * 100}%で合格</span></span>
+          <span class="no">${ic("spark")}</span><span class="grow"><span class="t">章末テスト</span><br><span class="s">${CH_TEST_N}問・8択と書き取り・${PASS_RATE * 100}%で合格</span></span>
           <span class="stars-got">${tr ? (tr.passed ? `合格 ${tr.best}%` : `<span class="tag">最高 ${tr.best}%</span>`) : ""}</span></button>
       </div>`;
     }).join("");
   app.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
   app.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => openTest(+b.dataset.test)));
   head.bind();
+  shineDone();
 }
 
 /* ========== 問題づくり ========== */
@@ -345,7 +349,7 @@ function startNotebookQuiz(){
   document.body.classList.add("in-lesson");
   renderLesson();
 }
-function exitLesson(){ L = null; document.body.classList.remove("in-lesson"); hideFeedback(); go("home"); }
+function exitLesson(to){ L = null; document.body.classList.remove("in-lesson"); hideFeedback(); go(typeof to === "string" ? to : "home"); }
 function progress(){
   const g = (L.lesson.grammar || []).length;
   const total = L.lesson.talk.length + L.lesson.words.length + g + L.qs.length;
@@ -354,10 +358,10 @@ function progress(){
   return Math.round(now / Math.max(1, total) * 100);
 }
 function topbar(){
-  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">✕</button><div class="bar"><i style="width:${progress()}%"></i></div></div>`;
+  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">${ic("close")}</button><div class="bar"><i style="width:${progress()}%"></i></div></div>`;
 }
 function renderLesson(){
-  scrollTo(0, 0);
+  scrollTo(0, 0); fadeIn();
   ({ talk: renderTalk, intro: renderTestIntro, cards: renderCard, grammar: renderGrammar, quiz: renderQuiz, result: renderResult })[L.step]();
 }
 function bindX(){
@@ -401,15 +405,15 @@ function renderCard(){
     <div class="row" style="justify-content:space-between"><span class="sub">単語カード ${L.cardI + 1} / ${L.lesson.words.length}</span>${markBtn("w", w.w)}</div>
     <div class="flash" id="flash"><div class="inner">
       <div class="face front"><div class="w">${esc(w.w)}</div><div class="y">${esc(w.yomi)}</div>
-        <button class="speak" data-say="${esc(w.w)}" aria-label="発音を聞く">🔊</button>
+        <button class="speak" data-say="${esc(w.w)}" aria-label="発音を聞く">${ic("speaker")}</button>
         <div class="hint" style="margin-top:14px">カードをタップすると意味が出るよ</div></div>
       <div class="face back"><div class="m">${esc(w.ja)}</div>
         <div class="ex"><b>${esc(w.ex)}</b><br>${esc(w.exJa)}</div>
-        <button class="speak sm" data-say="${esc(w.ex)}" aria-label="例文を聞く" style="margin-top:10px">🔊</button>
+        <button class="speak sm" data-say="${esc(w.ex)}" aria-label="例文を聞く" style="margin-top:10px">${ic("speaker")}</button>
         ${w.note ? `<div class="note">${esc(w.note)}</div>` : ""}</div>
     </div></div>
-    <div class="row navrow"><button class="btn ghost bk" id="bk" ${canBackFromCard() ? "" : "disabled"} aria-label="前のカード">‹ もどる</button><button class="btn ghost slow" id="slow">🐢</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : "練習問題へ"}</button></div>
-    <p class="hint">カタカナは目安。🔊 で本物の音を聞いてね。覚えにくい単語は「☆ 苦手」で印をつけておこう</p>`;
+    <div class="row navrow"><button class="btn ghost bk" id="bk" ${canBackFromCard() ? "" : "disabled"} aria-label="前のカード">‹ もどる</button><button class="btn ghost slow" id="slow" aria-label="ゆっくり聞く">${ic("slow")}</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : "練習問題へ"}</button></div>
+    <p class="hint">カタカナは目安。${ic("speaker")} で本物の音を聞いてね。覚えにくい単語は「${ic("star-o")}苦手」で印をつけておこう</p>`;
   bindX(); bindMarks();
   $("#flash").addEventListener("click", e => { if (!e.target.closest("[data-say]")) $("#flash").classList.toggle("flip"); });
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); speak(b.dataset.say); }));
@@ -429,7 +433,7 @@ function canBackFromCard(){ return L.cardI > 0 || (L.mode === "lesson" && L.less
 function grammarCard(g){
   return `<div class="gcard"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="gt">${esc(g.title)}</div>${markBtn("g", g.id)}</div>
     <p>${esc(g.body)}</p>
-    ${(g.ex || []).map(e => `<div class="gex"><button class="speak sm" data-say="${esc(e.id.replace(/（.*?）/g, ""))}">🔊</button><span><b>${esc(e.id)}</b><br>${esc(e.ja)}</span></div>`).join("")}</div>`;
+    ${(g.ex || []).map(e => `<div class="gex"><button class="speak sm" data-say="${esc(e.id.replace(/（.*?）/g, ""))}">${ic("speaker")}</button><span><b>${esc(e.id)}</b><br>${esc(e.ja)}</span></div>`).join("")}</div>`;
 }
 function renderGrammar(){
   const gs = L.lesson.grammar, g = gs[L.gI];
@@ -457,12 +461,12 @@ function renderQuiz(){
   const label = L.mode === "test" ? "テスト" : L.mission ? "ミッション" : L.mode === "note" ? "特訓" : "練習";
   let body = "";
   if (q.type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
-      <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">🔊</button></div>
+      <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">${ic("speaker")}</button></div>
       <div class="choices eight">${q.opts.map(o => `<button class="choice" data-v="${esc(o.w)}">${esc(o.ja)}</button>`).join("")}</div>`;
   if (q.type === "ja2id") body = `<div class="q-title">インドネシア語でいうと？</div><div class="q-main">${esc(q.w.ja)}</div>
       <div class="choices eight">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
   if (q.type === "listen") body = `<div class="q-title">聞こえた言葉はどれ？</div>
-      <div style="text-align:center;margin:12px 0"><button class="speak" id="play" style="width:76px;height:76px;font-size:30px">🔊</button>
+      <div style="text-align:center;margin:12px 0"><button class="speak" id="play" style="width:76px;height:76px;font-size:30px">${ic("speaker")}</button>
       <div class="hint">もう一度聞くならタップ</div></div>
       <div class="choices eight">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
   if (q.type === "gq") body = `<div class="q-title">文法の問題</div><div class="q-main" style="font-size:22px">${esc(q.gq.q)}</div>
@@ -523,7 +527,7 @@ function answer(ok, q, ansText, sayText){
     if (w && typeof collectCorrect === "function") collectCorrect(w.w);
     if (w && S.weak[w.w]) { S.weak[w.w]--; S.stats.conquer = (S.stats.conquer || 0) + 1; if (S.weak[w.w] <= 0) { delete S.weak[w.w]; L.bonusDrops = (L.bonusDrops || 0) + 5; } }
     /* 章末テスト・特訓で正解した単語も「覚えた単語」に入れる（レッスンは結果のときにまとめて入れる） */
-    if (w && L.mode !== "lesson" && !S.learned[w.w]) S.learned[w.w] = today();
+    if (w && L.mode !== "lesson" && !S.learned[w.w]) { S.learned[w.w] = today(); shineAdd(w.lesson, 1); }
     if (q.g && S.weakG[q.g]) { S.stats.conquer = (S.stats.conquer || 0) + 1; S.weakG[q.g]--; if (S.weakG[q.g] <= 0) { delete S.weakG[q.g]; L.bonusDrops = (L.bonusDrops || 0) + 5; } }
   } else {
     if (w) { L.miss.push(w.w); S.weak[w.w] = (S.weak[w.w] || 0) + 1; }
@@ -538,7 +542,7 @@ function answer(ok, q, ansText, sayText){
   $("#fb-ans").textContent = ansText;
   let mk = $("#fb-mark");
   if (!mk) { mk = document.createElement("div"); mk.id = "fb-mark"; mk.style.margin = "0 0 10px"; $("#fb-next").before(mk); }
-  mk.innerHTML = (sayText ? `<button class="speak sm fb-say" id="fb-say" aria-label="もう一度きく">🔊 もう一度きく</button> ` : "") + (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
+  mk.innerHTML = (sayText ? `<button class="speak sm fb-say" id="fb-say" aria-label="もう一度きく">${ic("speaker")}もう一度きく</button> ` : "") + (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
   bindMarks(mk);
   const rs = $("#fb-say"); if (rs) rs.onclick = () => speak(sayText);
   $("#fb-next").onclick = () => { hideFeedback(); L.qI++; renderLesson(); };
@@ -550,7 +554,7 @@ function renderResult(){
   const total = L.qs.length, c = L.correct, rate = total ? c / total : 1, pct = Math.round(rate * 100);
   const pass = rate >= PASS_RATE;
   const lvBefore = levelOf(S.exp);
-  let drops, exp, head, line, buttons, mood;
+  let drops, exp, head, line, buttons, mood, newWords = 0;
   const missW = [...new Set(L.miss)], missG = [...new Set(L.missG)];
   if (L.mode === "lesson") {
     const prev = S.done[L.id];
@@ -562,7 +566,8 @@ function renderResult(){
       if (prev && (prev.pass === false || S.redo[L.id])) S.failed[L.id] = S.failed[L.id] || today();
       S.done[L.id] = { pass: true, best: Math.max(starsN, prev && prev.pass !== false ? prev.best : 0), rate: Math.max(pct, prev ? prev.rate || 0 : 0), times: (prev ? prev.times : 0) + 1, at: today() };
       delete S.redo[L.id];
-      for (const w of L.lesson.words) if (!L.miss.includes(w.w)) S.learned[w.w] = today();
+      for (const w of L.lesson.words) if (!L.miss.includes(w.w)) { if (!S.learned[w.w]) newWords++; S.learned[w.w] = today(); }
+      if (newWords) shineAdd(L.id, newWords);
       S.stats.lessons++;
       head = "クリア！ 本を1冊、読みおえた";
       line = Talk.say(rate === 1 ? "result.perfect" : "result.pass");
@@ -632,12 +637,14 @@ function renderResult(){
         ${lvUp ? `<p style="color:var(--moon);font-weight:700;margin:12px 0 0">Bulan のレベルが ${levelOf(S.exp)} に上がった！</p><p class="sub" style="margin:4px 0 0">${esc(Talk.say("level"))}</p>` : ""}
         ${missW.length || missG.length ? `<p class="sub" style="margin:10px 0 0;text-align:left">まちがえたところ（苦手ノートに自動で入るよ）：${[...missW, ...missG.map(g => "文法「" + (GRAMMAR(g) || {}).title + "」")].map(esc).join("、")}</p>` : ""}
       </div>
+      ${shineShelf()}
       <div class="bubble" style="margin:0 0 16px;text-align:left">${esc(line)}</div>
       ${buttons}
     </div>`;
   mountBulan($("#r-bulan"), mood);
   const id = L.id;
-  $("#done").addEventListener("click", exitLesson);
+  const back = L.mode === "lesson" && pass || L.mode === "test" ? "lessons" : "home";
+  $("#done").addEventListener("click", () => exitLesson(back));
   $("#retry") && $("#retry").addEventListener("click", () => { hideFeedback(); startLesson(id, true); });
   $("#note") && $("#note").addEventListener("click", () => { exitLesson(); go("notebook"); });
   $("#cal") && $("#cal").addEventListener("click", () => { exitLesson(); REC_TAB = "cal"; go("record"); });
@@ -671,7 +678,7 @@ function renderBook(){
   for (const w of ws) {
     if (w.lesson !== cur) { cur = w.lesson; rows += `<div class="bk-h">${esc(cur)}　${esc(LESSONS[cur].title)}</div>`; }
     rows += `<div class="nrow bk-row">
-      <button class="speak sm" data-say="${esc(w.w)}">🔊</button>
+      <button class="speak sm" data-say="${esc(w.w)}">${ic("speaker")}</button>
       <div class="grow"><b class="nw">${esc(w.w)}</b> <span class="sub">${esc(w.yomi)}</span>
         <div class="bk-m ${bookHide ? "hid" : ""}">${esc(w.ja)}<div class="sub" style="font-size:13px">${esc(w.ex)} ／ ${esc(w.exJa)}</div></div></div>
       ${markBtn("w", w.w)}</div>`;
@@ -680,7 +687,7 @@ function renderBook(){
       <button class="btn ghost bk-hide" id="bk-hide">${bookHide ? "意味を見せる" : "意味をかくす"}</button></div>
     <p class="sub" style="margin:6px 0 0;font-size:13px">レッスンをクリアしたとき、その練習でまちがえなかった単語が入るよ。章末テストや特訓で正解した単語も入る。</p>
     ${all.length ? `<div class="bk-lbl">章</div><div class="chips"><button data-bch="0" class="${bookCh ? "" : "on"}">すべて</button>${chs.map(c => `<button data-bch="${c.id}" class="${bookCh === c.id ? "on" : ""}">${c.id}章</button>`).join("")}</div>
-    <div class="bk-lbl">ジャンル</div><div class="chips"><button data-bgen="" class="${bookGen ? "" : "on"}">すべて</button>${gens.map(g => `<button data-bgen="${g.id}" class="${bookGen === g.id ? "on" : ""}">${g.ic} ${esc(g.name)} ${g.n}</button>`).join("")}</div>
+    <div class="bk-lbl">ジャンル</div><div class="chips"><button data-bgen="" class="${bookGen ? "" : "on"}">すべて</button>${gens.map(g => `<button data-bgen="${g.id}" class="${bookGen === g.id ? "on" : ""}">${icOf(g.ic)}${esc(g.name)} ${g.n}</button>`).join("")}</div>
     <button class="btn" id="bk-quiz" style="margin-top:12px" ${ws.length >= 4 ? "" : "disabled"}>${bookCh || bookGen ? `この${ws.length}語から` : ""}10問テスト${ws.length >= 4 ? "" : "（4語から）"}</button>` : ""}</div>
     <div class="card">${rows || `<p class="sub">まだないよ。レッスンをクリアすると、ここに単語がたまっていく。</p>`}</div>`;
 }
@@ -688,18 +695,18 @@ function renderNotebook(){
   ensureLearnState();
   const ws = notebookWords(), gs = notebookGrammar();
   const wHtml = ws.length ? ws.map(w => `<div class="nrow">
-      <button class="speak sm" data-say="${esc(w.w)}">🔊</button>
+      <button class="speak sm" data-say="${esc(w.w)}">${ic("speaker")}</button>
       <div class="grow"><b class="nw">${esc(w.w)}</b> <span class="sub">${esc(w.yomi)}</span><br>${esc(w.ja)}
         <div class="sub" style="font-size:13px">${esc(w.ex)} ／ ${esc(w.exJa)}</div>
         ${S.weak[w.w] ? `<span class="tag redo">まちがい ${S.weak[w.w]}回</span>` : ""}</div>
       ${markBtn("w", w.w)}</div>`).join("")
-    : `<p class="sub">まだないよ。単語カードの「☆ 苦手」や、まちがえた単語がここに入る。</p>`;
+    : `<p class="sub">まだないよ。単語カードの「${ic("star-o")}苦手」や、まちがえた単語がここに入る。</p>`;
   const gHtml = gs.length ? gs.map(g => `${S.weakG[g.id] ? `<span class="tag redo">まちがい ${S.weakG[g.id]}回</span>` : ""}${grammarCard(g)}`).join("")
-    : `<p class="sub">まだないよ。文法メモの「☆ 苦手」や、まちがえた文法がここに入る。</p>`;
+    : `<p class="sub">まだないよ。文法メモの「${ic("star-o")}苦手」や、まちがえた文法がここに入る。</p>`;
   app.innerHTML = logo() + `<div class="h2" style="margin:4px 4px 0">ノート<small>Buku Catatan</small></div>
     <div class="tabs ntabs"><button data-tab="book" class="${noteTab === "book" ? "on" : ""}">単語帳 ${Object.keys(S.learned).length}</button><button data-tab="w" class="${noteTab === "w" ? "on" : ""}">苦手単語 ${ws.length}</button><button data-tab="g" class="${noteTab === "g" ? "on" : ""}">苦手文法 ${gs.length}</button></div>
     ${noteTab === "book" ? renderBook() : `<div class="card">
-      <p class="sub" style="margin-top:0">☆で自分で入れた言葉と、まちがえた言葉が入る。特訓で正解すると「まちがい」の回数が減って、0回になると自動で消えるよ（☆の印は自分で外す）。</p>
+      <p class="sub" style="margin-top:0">${ic("star-o")}で自分で入れた言葉と、まちがえた言葉が入る。特訓で正解すると「まちがい」の回数が減って、0回になると自動で消えるよ（${ic("star-o")}の印は自分で外す）。</p>
       <button class="btn" id="drill" ${ws.length + gs.length ? "" : "disabled"}>苦手だけで特訓する</button></div>
     <div class="card">${noteTab === "w" ? wHtml : gHtml}</div>`}`;
   bindMarks();

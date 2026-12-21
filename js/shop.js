@@ -69,8 +69,10 @@ function drawFx(kind){
 
 /* ---------- ペットを Bulan のとなりに ---------- */
 function petImg(id, mood){
-  return mood && mood !== "sleepy" ? [`img/pets/${id}_${mood}.webp`, `img/pets/${id}.webp`] : [`img/pets/${id}.webp`];
+  return mood && mood !== "sleepy" ? [`img/pets/${id}_${mood}.webp?v=${IMG_VER}`, `img/pets/${id}.webp?v=${IMG_VER}`] : [`img/pets/${id}.webp?v=${IMG_VER}`];
 }
+// 一覧に並べる小さい絵（tools/build_assets.py で作る。なければ元の絵が出る）
+const petThumb = id => `img/pets/t/${id}.webp?v=${IMG_VER}`;
 function drawPet(host, id, mood){
   if (!host || !id || !petOf(id)) return;
   const old = host.querySelector(".pet"); if (old) old.remove();
@@ -89,7 +91,7 @@ function shopThemeHtml(){
   const cur = themeOf(S.theme).id, tr = SHOP.tryTheme && themeOf(SHOP.tryTheme);
   const cards = THEMES.map(t => {
     const own = S.owned.includes(t.id) || t.cost === 0, on = cur === t.id;
-    const st = own ? (on ? "使っている" : "持っている") : `💧${t.cost}`;
+    const st = own ? (on ? "使っている" : "持っている") : `${ic("drop")}${t.cost}`;
     return `<button class="item theme-card ${on ? "on" : ""} ${SHOP.tryTheme === t.id ? "try" : ""}" data-theme-id="${t.id}">
       <div class="thumb sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><span class="sw-moon"></span><span class="fx-ic fx-${t.fx || "night"}"></span></div>
       ${esc(t.name)}<div class="cost">${st}</div></button>`;
@@ -97,7 +99,7 @@ function shopThemeHtml(){
   let bar = "";
   if (tr) {
     const short = tr.cost - S.drops;
-    bar = `<div class="tryon"><div class="t">お試し中：${esc(tr.name)}<small>${esc(tr.d)}${short > 0 ? `。月のしずくがあと ${short} 足りない` : `。💧${tr.cost} で買えるよ`}</small></div>
+    bar = `<div class="tryon"><div class="t">お試し中：${esc(tr.name)}<small>${esc(tr.d)}${short > 0 ? `。月のしずくがあと ${short} 足りない` : `。${ic("drop")}${tr.cost} で買えるよ`}</small></div>
       ${short <= 0 ? `<button class="buy" id="th-buy">買う</button>` : ""}<button class="no" id="th-no">もどす</button></div>`;
   }
   return `${bar}<div class="items">${cards}</div>
@@ -130,7 +132,7 @@ function shopPetBar(){
   let bar = "";
   if (tp) {
     const short = tp.cost - S.drops;
-    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}（${esc(petKind(tp))}）<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `💧${tp.cost} で迎えられるよ`}</small></div>
+    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}（${esc(petKind(tp))}）<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `${ic("drop")}${tp.cost} で迎えられるよ`}</small></div>
       ${short <= 0 ? `<button class="buy" id="pet-buy">お迎えする</button>` : ""}<button class="no" id="pet-no">もどす</button></div>`;
   }
   return bar;
@@ -144,8 +146,8 @@ function shopPetHtml(){
   }
   const cards = PETS.map(p => {
     const own = S.owned.includes(p.id), on = S.pet === p.id;
-    const st = own ? (on ? "いっしょにいる" : "持っている") : `💧${p.cost}`;
-    return `<button class="item ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="img/pets/${p.id}.webp" alt=""></div>${petNameHtml(p)}<div class="cost">${st}</div></button>`;
+    const st = own ? (on ? "いっしょにいる" : "持っている") : `${ic("drop")}${p.cost}`;
+    return `<button class="item ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="${petThumb(p.id)}" alt="" loading="lazy" decoding="async"></div>${petNameHtml(p)}<div class="cost">${st}</div></button>`;
   }).join("");
   return `<div class="items">${cards}</div>
     <p class="sub" style="font-size:12px;margin:10px 0 0">まだいない子をタップすると、Bulan のとなりで見られるよ。持っている子をもう一度タップすると、おうちに帰るよ。</p>`;

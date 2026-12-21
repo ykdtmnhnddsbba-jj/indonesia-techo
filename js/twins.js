@@ -35,6 +35,6 @@ function twinNotice(refunds){
   if (!refunds || !refunds.length || typeof toast !== "function") return;
   const sum = refunds.reduce((a, s) => a + s.cost, 0);
   setTimeout(() => toast(refunds.length === 1
-    ? `「${refunds[0].name}」は実績でももらえたから、💧${sum} 返したよ`
-    : `買っていた飾り ${refunds.length} こが実績でももらえたから、💧${sum} 返したよ`), 600);
+    ? `「${refunds[0].name}」は実績でももらえたから、しずくを ${sum} 返したよ`
+    : `買っていた飾り ${refunds.length} こが実績でももらえたから、しずくを ${sum} 返したよ`), 600);
 }

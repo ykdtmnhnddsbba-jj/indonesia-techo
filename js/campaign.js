@@ -203,12 +203,12 @@ function rewardIcon(r, secret){
   if (r.coord) {
     const o = campOutfit(r.coord);
     return secret || !o.ready
-      ? `<div class="cr-ic cr-secret"><img src="img/bulan/coord-hoodie.webp?v=${IMG_VER}" alt=""><b>?</b></div>`
-      : `<div class="cr-ic cr-coord"><img src="img/bulan/${o.id}.webp?v=${IMG_VER}" alt=""></div>`;
+      ? `<div class="cr-ic cr-secret"><img src="img/bulan/m/coord-hoodie.webp?v=${IMG_VER}" alt=""><b>?</b></div>`
+      : `<div class="cr-ic cr-coord"><img src="img/bulan/m/${o.id}.webp?v=${IMG_VER}" alt=""></div>`;
   }
   if (r.decor) { const d = HOME_DECOR.find(x => x.id === r.decor); return `<div class="cr-ic"><img src="${d.img}" alt=""></div>`; }
   if (r.bm) { const b = bmOf(r.bm); return `<div class="cr-ic cr-bm">${bmSvg(b)}</div>`; }
-  return `<div class="cr-ic cr-drop">💧<b>${r.drops}</b></div>`;
+  return `<div class="cr-ic cr-drop">${ic("drop")}<b>${r.drops}</b></div>`;
 }
 // 衣装は当日まで（絵がまだのときも）ひみつ
 function campSecret(r){
@@ -249,7 +249,7 @@ function campOutfitsSync(){
 /* ---------- ホームのバナー ---------- */
 function campCountdown(c){
   const left = campDiff(campToday(), campDay(c.day));
-  return left > 0 ? `${c.ic} 当日まで あと <b>${left}</b> 日` : left === 0 ? `${c.ic} 今日が当日！` : `受けとりは ${+(c.until || c.day).slice(5, 7)}/${+(c.until || c.day).slice(8)} まで`;
+  return left > 0 ? `${icOf(c.ic)} 当日まで あと <b>${left}</b> 日` : left === 0 ? `${icOf(c.ic)} 今日が当日！` : `受けとりは ${+(c.until || c.day).slice(5, 7)}/${+(c.until || c.day).slice(8)} まで`;
 }
 function campBannerHtml(){
   return campActive().map(campBanner1).join("");
@@ -289,10 +289,10 @@ function campShow(then, id){
       <div class="cr-d">${last ? `${d.getMonth() + 1}/${d.getDate()} 当日` : `${i + 1}日目`}</div>
       ${rewardIcon(r, campSecret(r))}
       <div class="cr-n">${campSecret(r) ? "まだ秘密<br>お楽しみに！" : esc(rewardName(r))}</div>
-      ${got ? `<div class="cr-stamp">☾</div>` : ""}</div>`;
+      ${got ? `<div class="cr-stamp">${ic("home")}</div>` : ""}</div>`;
   }).join("");
   openModal(`<div class="camp-card ${c.cls}">
-      <div class="sub">${c.ic} 特別ログインボーナス</div>
+      <div class="sub">${icOf(c.ic)} 特別ログインボーナス</div>
       <div class="h2" style="margin:4px 0 0">${esc(c.name)}</div>
       <div class="sub" style="font-size:13px">${campCountdown(c)}</div>
       <div class="crs">${cells}</div>
@@ -308,7 +308,7 @@ function campShow(then, id){
     campOutfitsSync(); save();
     const names = list.map(i => rewardName(c.rewards[i])).join("、");
     const finalGot = list.includes(c.rewards.length - 1);
-    openModal(`<div class="camp-card ${c.cls}"><div class="sub">${c.ic} ${esc(c.name)}</div>
+    openModal(`<div class="camp-card ${c.cls}"><div class="sub">${icOf(c.ic)} ${esc(c.name)}</div>
       <div class="h2" style="margin:6px 0">受けとった！</div>
       <div class="crs got-list">${list.map(i => `<div class="cr got">${rewardIcon(c.rewards[i], false)}<div class="cr-n">${esc(rewardName(c.rewards[i]))}</div></div>`).join("")}</div>
       <div class="sub" style="font-size:12px;margin-top:6px">${list.some(i => c.rewards[i].decor) ? "家具は、ホームの「模様がえ」で置けるよ。" : ""}${list.some(i => c.rewards[i].bm) ? "しおりは「実績」のしおり帳に。" : ""}${finalGot ? ((campOutfit(c.rewards[c.rewards.length - 1].coord) || {}).ready ? "衣装は、きせかえに届いたよ。" : "衣装は、できあがったらきせかえに届くよ。") : ""}</div>
@@ -317,6 +317,7 @@ function campShow(then, id){
         const got = checkBadges();
         showBadges(got, () => { if (CUR_VIEW === "home") renderHome(); then && then(); });
       });
+    stardust();
     toast(names.length > 40 ? `${list.length}個のごほうびを受けとった` : names + " を受けとった");
   });
 }

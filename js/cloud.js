@@ -99,9 +99,9 @@ const inLesson = () => (typeof L !== "undefined" && !!L) || (typeof CH !== "unde
 function paintCloudChip(){
   const c = document.getElementById("cloudChip"); if (!c) return;
   const conf = cloudConf();
-  const map = { off: ["", ""], need: ["☁ 再接続", "bad"], ok: ["☁ 保存ずみ", "ok"], dirty: ["☁ 保存待ち", ""], busy: ["☁ 同期中…", ""], bad: ["☁ エラー", "bad"] };
+  const map = { off: ["", ""], need: ["再接続", "bad"], ok: ["保存ずみ", "ok"], dirty: ["保存待ち", ""], busy: ["同期中…", ""], bad: ["エラー", "bad"] };
   const [t, cls] = conf.linked ? (map[cloudState] || map.ok) : map.off;
-  c.textContent = t; c.className = "cloud-chip " + cls; c.hidden = !t;
+  c.innerHTML = t && ic("cloud") + esc(t); c.className = "cloud-chip " + cls; c.hidden = !t;
 }
 async function cloudSync(interactive){
   if (syncing || !GA) return false;

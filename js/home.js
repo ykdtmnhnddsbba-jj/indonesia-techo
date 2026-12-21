@@ -156,7 +156,7 @@ function rugMigrate(){
   const rooms = (S.home && S.home.rooms) || {};
   for (const r of Object.values(rooms)) if (r.layers && OLD_RUGS[r.layers.rug] != null) { delete r.layers.rug; changed = true; }
   if (changed && typeof save === "function") save();
-  if (back && typeof toast === "function") setTimeout(() => toast(`ラグが新しくなったよ。買っていた分の 💧${back} を返したよ`), 800);
+  if (back && typeof toast === "function") setTimeout(() => toast(`ラグが新しくなったよ。買っていた分のしずく ${back} を返したよ`), 800);
 }
 function homeState(){
   rugMigrate();
@@ -366,21 +366,21 @@ function homeBg(rid, L){
 function renderHomeRoom(){
   const h = homeState(), rid = h.cur, st = h.rooms[rid], L = roomLayers(rid);
   const lv = levelOf(S.exp);
-  const tabs = `<div class="room-tabs">${HOME_ROOMS.map(r => `<button data-room="${r.id}" class="${r.id === rid ? "on" : ""} ${roomOpen(r) ? "" : "lock"}">${roomOpen(r) ? "" : "🔒"}${esc(r.name)}${roomOpen(r) ? "" : `<small>Lv.${r.lv}</small>`}</button>`).join("")}</div>`;
+  const tabs = `<div class="room-tabs">${HOME_ROOMS.map(r => `<button data-room="${r.id}" class="${r.id === rid ? "on" : ""} ${roomOpen(r) ? "" : "lock"}">${roomOpen(r) ? "" : ic("lock")}${esc(r.name)}${roomOpen(r) ? "" : `<small>Lv.${r.lv}</small>`}</button>`).join("")}</div>`;
   const slots = Object.entries(HOME_SPOTS).map(([k, sp]) => {
     const [x, y, w, hh] = sp.at;
     const v = st.slots[k];
     let inner = "";
-    if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" src="${petImg(v)[0]}" alt="">`; }
+    if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" src="${petImg(v)[0]}" alt="" decoding="async">`; }
     else { const d = v && decorOwned(v) && decorOf(v); if (d) inner = decorArt(d, sp.k); }
     if (!inner && !HOME_EDIT) return "";
-    return `<button class="hslot ${inner ? "has" : ""} ${HOME_EDIT ? "edit" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${y / 1.2}%;width:${w}%;height:${hh / 1.2}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? "🐾" : "＋"}</span>`}</button>`;
+    return `<button class="hslot ${inner ? "has" : ""} ${HOME_EDIT ? "edit" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${y / 1.2}%;width:${w}%;height:${hh / 1.2}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
   }).join("");
   return `${tabs}<div class="home-room room-${rid} ${HOME_EDIT ? "editing" : ""}">${homeBg(rid, L)}${slots}
     <div id="h-bulan" class="who"></div>
-    <div class="h-chip lv">Lv.${lv}</div><div class="h-chip drops">💧 ${S.drops}</div>
+    <div class="h-chip lv">Lv.${lv}</div><div class="h-chip drops">${ic("drop")}${S.drops}</div>
     <button class="h-chip edit-btn" id="h-edit">${HOME_EDIT ? "できた" : "模様がえ"}</button>
-  </div>${HOME_EDIT ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="h-layers" style="flex:1">🪟 部屋の作りをかえる<small style="display:block;font-weight:400;font-size:11px;opacity:.8">天井・壁紙・床・カーテン・窓枠・照明・ラグ・棚</small></button></div><div class="sub" style="text-align:center;margin-top:4px">点線の場所をタップすると、そこに置けるものだけ出てくるよ</div>` : ""}`;
+  </div>${HOME_EDIT ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="h-layers" style="flex:1">${ic("window")}部屋の作りをかえる<small style="display:block;font-weight:400;font-size:11px;opacity:.8">天井・壁紙・床・カーテン・窓枠・照明・ラグ・棚</small></button></div><div class="sub" style="text-align:center;margin-top:4px">点線の場所をタップすると、そこに置けるものだけ出てくるよ</div>` : ""}`;
 }
 function drawHomeBulan(mood){
   const el = $("#h-bulan"); if (!el) return;
@@ -417,7 +417,7 @@ function pickDecor(slot, rerender){
   }
   const used = Object.values(h.rooms).flatMap(r => Object.entries(r.slots).filter(([k]) => !(r === st && k === slot)).map(([, v]) => v));
   openModal(`<div class="h2" style="font-size:18px">${esc(roomDef(rid).name)}・${sp.n}</div><div class="sub">${sp.k === "pet" ? "ペットの場所だよ" : KIND_NAMES[sp.k] + "ものだけ置けるよ"}</div>
-    ${list.length ? `<div class="dpick">${list.map(d => `<button data-pick="${d.id}" class="${st.slots[slot] === d.id ? "on" : ""}" ${used.includes(d.id) ? "disabled" : ""}><span>${d.pet ? `<img src="${petImg(d.id)[0]}" alt="">` : decorArt(d)}</span>${d.html || esc(d.name)}${used.includes(d.id) ? "<small>ほかに置いてある</small>" : ""}</button>`).join("")}</div>`
+    ${list.length ? `<div class="dpick">${list.map(d => `<button data-pick="${d.id}" class="${st.slots[slot] === d.id ? "on" : ""}" ${used.includes(d.id) ? "disabled" : ""}><span>${d.pet ? `<img src="${petThumb(d.id)}" alt="" loading="lazy" decoding="async">` : decorArt(d)}</span>${d.html || esc(d.name)}${used.includes(d.id) ? "<small>ほかに置いてある</small>" : ""}</button>`).join("")}</div>`
       : `<p class="sub">${empty}</p>`}
     <div class="row" style="margin-top:12px">${st.slots[slot] ? `<button class="btn ghost" id="d-off">はずす</button>` : ""}<button class="btn ghost" data-close>とじる</button></div>`);
   document.querySelectorAll(".modal.show [data-pick]").forEach(b => b.addEventListener("click", () => { st.slots[slot] = b.dataset.pick; save(); closeModal(); rerender(); }));
@@ -455,10 +455,10 @@ function shopDecorHtml(){
   let cards;
   if (cat.startsWith("o-")) {
     const k = cat.slice(2);
-    cards = HOME_DECOR.filter(d => decorKind(d) === k && (!d.ev || S.owned.includes(d.id))).map(d => `<button class="item" data-decor="${d.id}"><div class="thumb decor-thumb">${decorArt(d)}</div>${esc(d.name)}<div class="cost">${S.twin && S.twin[d.id] ? "実績でもらった" : S.owned.includes(d.id) ? "持っている" : `💧${d.cost}`}</div></button>`).join("");
+    cards = HOME_DECOR.filter(d => decorKind(d) === k && (!d.ev || S.owned.includes(d.id))).map(d => `<button class="item" data-decor="${d.id}"><div class="thumb decor-thumb">${decorArt(d)}</div>${esc(d.name)}<div class="cost">${S.twin && S.twin[d.id] ? "実績でもらった" : S.owned.includes(d.id) ? "持っている" : `${ic("drop")}${d.cost}`}</div></button>`).join("");
   } else {
     const rid = homeState().cur;
-    cards = HOME_LAYERS.filter(l => l.cat === cat && l.cost > 0).map(l => `<button class="item" data-hlayer="${l.id}"><div class="thumb decor-thumb lthumb">${layerThumb(rid, cat, l.id)}</div>${esc(l.name)}<div class="cost">${S.owned.includes(l.id) ? "持っている" : `💧${l.cost}`}</div></button>`).join("");
+    cards = HOME_LAYERS.filter(l => l.cat === cat && l.cost > 0).map(l => `<button class="item" data-hlayer="${l.id}"><div class="thumb decor-thumb lthumb">${layerThumb(rid, cat, l.id)}</div>${esc(l.name)}<div class="cost">${S.owned.includes(l.id) ? "持っている" : `${ic("drop")}${l.cost}`}</div></button>`).join("");
   }
   return `<div class="chips" style="margin-bottom:10px">${DECOR_TABS.map(([c, n]) => `<button data-dcat="${c}" class="${cat === c ? "on" : ""}">${n}</button>`).join("")}</div>
     <div class="items">${cards || `<p class="sub">準備中</p>`}</div>
@@ -469,7 +469,7 @@ function bindShopDecor(rerender){
   const buy = (it, art) => {
     if (S.owned.includes(it.id)) { toast(S.twin && S.twin[it.id] ? "実績でもらった飾りと同じだよ。ホームの「模様がえ」で使えるよ" : "ホームの「模様がえ」で使えるよ"); return; }
     if (S.drops < it.cost) { toast(`月のしずくがあと ${it.cost - S.drops} 足りない`); return; }
-    openModal(`<div class="ritem-big ${art.layer ? "lthumb" : ""}">${art.html}</div><div class="h2" style="font-size:18px">${esc(it.name)}</div><div class="sub">💧${it.cost} で買う？（いま ${S.drops}）</div>
+    openModal(`<div class="ritem-big ${art.layer ? "lthumb" : ""}">${art.html}</div><div class="h2" style="font-size:18px">${esc(it.name)}</div><div class="sub">${ic("drop")}${it.cost} で買う？（いま ${S.drops}）</div>
       <div class="row" style="margin-top:14px"><button class="btn ghost" data-close>やめる</button><button class="btn" id="decor-buy">買う</button></div>`);
     document.querySelector(".modal.show #decor-buy").addEventListener("click", () => {
       if (S.drops < it.cost || S.owned.includes(it.id)) return;

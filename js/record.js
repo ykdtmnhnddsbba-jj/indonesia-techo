@@ -103,7 +103,7 @@ function calHtml(){
     if (ph) studied++; if (ph === 4) full++; sec += h ? h.t || 0 : 0;
     const fut = k > t, vis = S.visits && S.visits[k];
     cells += `<button class="mc ${k === t ? "today" : ""} ${fut ? "fut" : ""}" data-day="${k}" ${fut ? "disabled" : ""}>
-      <span class="mcd">${d}</span>${fut ? "" : moonSvg(ph, 26, k)}${!ph && vis && !fut ? `<i class="mvis" title="来た日"></i>` : ""}${h && h.m ? `<i class="mmis">✦</i>` : ""}</button>`;
+      <span class="mcd">${d}</span>${fut ? "" : moonSvg(ph, 26, k)}${!ph && vis && !fut ? `<i class="mvis" title="来た日"></i>` : ""}${h && h.m ? `<i class="mmis">${ic("spark")}</i>` : ""}</button>`;
   }
   const prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
   return `<div class="card">
@@ -117,7 +117,7 @@ function calHtml(){
       <div class="stat"><b>${full}</b><span>満月の日</span></div>
       <div class="stat"><b>${Math.round(sec / 60)}</b><span>合計（分）</span></div></div>
     <div class="mleg">${PHASE_NAMES.map((n, i) => `<span>${moonSvg(i, 18, "lg" + i)}${n}<small>${i === 0 ? "お休み" : i === 1 ? "少しでも" : PHASE_MIN[i] + "分〜"}</small></span>`).join("")}</div>
-    <p class="sub" style="margin:8px 0 0;font-size:12px">その日に勉強した時間で月が満ちていくよ。小さな点は「来ただけの日」、✦ は5分ミッションをやった日。</p>
+    <p class="sub" style="margin:8px 0 0;font-size:12px">その日に勉強した時間で月が満ちていくよ。小さな点は「来ただけの日」、${ic("spark")}は5分ミッションをやった日。</p>
   </div>`;
 }
 function bindCal(){
@@ -137,7 +137,7 @@ function bindCal(){
         <div class="stat"><b>${h.q ? Math.round((h.c || 0) / h.q * 100) : 0}<small>%</small></b><span>正解率</span></div></div>
       ${sc.length ? `<div class="sub" style="margin-top:10px">${sc.map(s => `${esc(s.n)} <b style="color:var(--moon)">${s.p}%</b>`).join("<br>")}</div>` : ""}
       ${words.length ? `<div class="sub" style="margin-top:8px">この日に覚えた単語 ${words.length}語：${esc(words.slice(0, 12).join("、"))}${words.length > 12 ? " ほか" : ""}</div>` : ""}
-      ${h.m ? `<div class="sub" style="margin-top:8px">✦ 5分ミッションをやった日</div>` : ""}
+      ${h.m ? `<div class="sub" style="margin-top:8px">${ic("spark")}5分ミッションをやった日</div>` : ""}
       <button class="btn" style="margin-top:14px" data-close>とじる</button>`);
   }));
 }

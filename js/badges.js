@@ -89,3 +89,20 @@ function moreBadges(){
   add("dressAll", "🪞", "衣装部屋", "買えるきせかえを全部そろえる", "gold", "misc", s => [s.owned.filter(id => buyable().includes(id)).length, buyable().length]);
   return out;
 }
+
+/* ---------- Bulan とおしゃべりの実績 ----------
+   会話のファイル（js/chat.js など）は使うときに読みこむので、判定はここに置く。話題を足したら CHAT_IDS にも足す */
+const CHAT_IDS = ["salam", "terima", "kenal", "asal", "umur", "suka", "rasa", "sudah", "hari", "hobi", "makan",
+  "cuaca", "keluarga", "sekolah", "makanan", "sakit", "belajar"];
+function chatBadges(){
+  const n = s => (s.stats && s.stats.chats) || 0;
+  const lines = s => (s.stats && s.stats.chatLines) || 0;
+  const done = s => Object.keys((s.chat && s.chat.done) || {}).filter(id => CHAT_IDS.includes(id)).length;
+  const mk = (id, ic, nm, d, t, p) => ({ id, ic, n: nm, d, t, cat: "study", p, ok: s => { const [a, b] = p(s); return a >= b; } });
+  return [
+    mk("chat1", "💬", "はじめてのおしゃべり", "Bulan との会話を1つ終える", "bronze", s => [n(s), 1]),
+    mk("chat10", "🗨️", "おしゃべり好き", "Bulan との会話を10回終える", "silver", s => [n(s), 10]),
+    mk("chatAll", "🌙", "話題コンプリート", `会話の話題を全部（${CHAT_IDS.length}つ）終える`, "gold", s => [done(s), CHAT_IDS.length]),
+    mk("chatFree30", "✉️", "夜ふかしトーク", "自由におしゃべりで、30回通じる", "silver", s => [lines(s), 30])
+  ];
+}

@@ -194,7 +194,7 @@ const genreOf = id => (DATA.genres || []).find(g => g.id === id) || { id, name: 
 function cardHtml(w, big){
   const g = genreOf(w.gen), gold = S.gold && S.gold[w.w];
   return `<button class="wcard ${gold ? "gold" : ""} ${big ? "big" : ""}" data-card="${esc(w.w)}" style="--gc:${GENRE_COLOR[w.gen] || "#a68bd6"}">
-    <span class="gi">${g.ic}</span>${gold ? `<span class="gm">☾</span>` : ""}
+    <span class="gi">${icOf(g.ic)}</span>${gold ? `<span class="gm">${ic("home")}</span>` : ""}
     <b>${esc(w.w)}</b><i>${esc(w.ja)}</i></button>`;
 }
 let CARD_GENRE = "all";
@@ -207,10 +207,10 @@ function collectCardsHtml(){
   return `<div class="card"><div class="sub">${got.length} / ${all.length} 枚　・　月光カード ${goldN} 枚</div>
     <div class="tbar" style="margin:8px 0"><i style="width:${Math.round(got.length / all.length * 100)}%"></i></div>
     <div class="sub" style="font-size:12px">覚えた単語がカードになるよ。${GOLD_AT}回正解した単語は、金のわくの「月光カード」に（全問正解したレッスンは1回分おまけ）。</div>
-    <div class="chips" style="margin-top:10px"><button data-cg="all" class="${CARD_GENRE === "all" ? "on" : ""}">すべて</button>${gens.map(g => `<button data-cg="${g.id}" class="${CARD_GENRE === g.id ? "on" : ""}">${g.ic} ${esc(g.name)}</button>`).join("")}</div></div>
+    <div class="chips" style="margin-top:10px"><button data-cg="all" class="${CARD_GENRE === "all" ? "on" : ""}">すべて</button>${gens.map(g => `<button data-cg="${g.id}" class="${CARD_GENRE === g.id ? "on" : ""}">${icOf(g.ic)}${esc(g.name)}</button>`).join("")}</div></div>
     ${byGen.map(g => {
       const ws = list.filter(w => w.gen === g.id), n = ws.filter(w => S.learned[w.w]).length, gn = ws.filter(w => S.gold[w.w]).length;
-      return `<div class="card"><div class="tcat"><b>${g.ic} ${esc(g.name)}</b><span>${n} / ${ws.length}${gn ? `　☾${gn}` : ""}${n === ws.length ? "　コンプリート" : ""}</span></div>
+      return `<div class="card"><div class="tcat"><b>${icOf(g.ic)}${esc(g.name)}</b><span>${n} / ${ws.length}${gn ? `　${ic("home")}${gn}` : ""}${n === ws.length ? "　コンプリート" : ""}</span></div>
         <div class="wcards">${ws.map(w => S.learned[w.w] ? cardHtml(w) : `<div class="wcard none"><span>?</span></div>`).join("")}</div></div>`;
     }).join("")}`;
 }
@@ -223,7 +223,7 @@ function bindCollectCards(rerender){
       <div class="sub" style="margin-top:8px">${esc(w.yomi || "")}</div>
       ${w.ex ? `<p style="margin:8px 0 0">${esc(w.ex)}<br><span class="sub">${esc(w.exJa || "")}</span></p>` : ""}
       <div class="sub" style="margin-top:8px;font-size:12px">${esc(genreOf(w.gen).name)}　・　正解 ${n} 回　・　覚えた日 ${esc(S.learned[w.w] || "")}${S.gold[w.w] ? `　・　月光カード ${esc(S.gold[w.w])}` : `　・　月光カードまで あと ${Math.max(0, GOLD_AT - n)} 回`}</div>
-      <button class="btn ghost" style="margin-top:12px" id="cv-say">🔊 聞く</button>
+      <button class="btn ghost" style="margin-top:12px" id="cv-say">${ic("speaker")}聞く</button>
       <button class="btn" style="margin-top:10px" data-close>とじる</button>`);
     $("#cv-say").addEventListener("click", () => speak(w.w));
   }));

@@ -39,36 +39,11 @@ CAMP_DECOR.push(
   { id: "decor-ev-lantern", name: "かぼちゃのランタン", cost: 0, kind: "floor", ev: "halloween2027" }
 );
 /* ---------- ひな祭り・梅雨・夏祭り・特別な日の家具 ---------- */
-// 仮の絵（SVG）。部屋の画風の絵 img/room/<id>.webp ができたら img を消す
-const svgUri2 = s => "data:image/svg+xml;utf8," + encodeURIComponent(s);
-const SEASON_ART2 = {
-  hina: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
-    <rect x="14" y="64" width="72" height="12" rx="2" fill="#c43a4c"/><rect x="14" y="62" width="72" height="4" fill="#e05a6a"/>
-    ${[[36, "#3a3a6a", "#d9b86a"], [64, "#c43a4c", "#f6e2a8"]].map(([x, kim, obi]) => `<path d="M${x - 14} 62q14-30 28 0Z" fill="${kim}"/><path d="M${x - 10} 62q10-20 20 0" fill="${obi}" opacity=".7"/><circle cx="${x}" cy="30" r="8" fill="#fbf1e6"/><path d="M${x - 8} 28q8-12 16 0" fill="#2a2030"/>`).join("")}
-    <path d="M32 19l4-6 4 6ZM58 20h12l-2-5h-8Z" fill="#d9b86a"/>
-    <path d="M82 40l6-10 6 10ZM6 40l6-10 6 10Z" fill="#f6c6d6"/><path d="M88 40v22M12 40v22" stroke="#8a6a4a" stroke-width="2"/></svg>`,
-  ajisai: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
-    <ellipse cx="50" cy="104" rx="24" ry="4" fill="#000" opacity=".3"/><path d="M34 76h32l-4 28H38Z" fill="#6a5a8a"/><path d="M32 72h36v6H32Z" fill="#7a6a9a"/>
-    ${[[50, 42, "#8a9ae8"], [34, 52, "#b38ae0"], [66, 52, "#7ab0e8"], [50, 60, "#c8a0e8"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="15" fill="${c}"/>${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="${(x + Math.cos(a * Math.PI / 180) * 8).toFixed(1)}" cy="${(y + Math.sin(a * Math.PI / 180) * 8).toFixed(1)}" r="3" fill="#fff" opacity=".35"/>`).join("")}`).join("")}
-    <path d="M24 66q-8-2-10 6q8 2 10-6ZM76 66q8-2 10 6q-8 2-10-6Z" fill="#3a6b50"/>
-    <path d="M72 14q2 6 0 8M80 8q2 6 0 8M86 18q2 6 0 8" stroke="#b8d8ff" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-  chochin: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
-    <path d="M4 6q46 16 92 0" stroke="#5a3a3a" stroke-width="1.4" fill="none"/>
-    ${[16, 38, 62, 84].map((x, i) => { const y = 6 + Math.sin((x - 4) / 92 * Math.PI) * 8; return `<path d="M${x} ${y}v4" stroke="#5a3a3a" stroke-width="1.4"/><rect x="${x - 5}" y="${y + 4}" width="10" height="3" fill="#2a2030"/><ellipse cx="${x}" cy="${y + 17}" rx="9" ry="11" fill="${["#e0503a", "#f6e2a8", "#e0503a", "#f6e2a8"][i]}"/><path d="M${x - 9} ${y + 14}h18M${x - 9} ${y + 20}h18" stroke="#000" stroke-opacity=".15"/><rect x="${x - 5}" y="${y + 27}" width="10" height="3" fill="#2a2030"/>`; }).join("")}</svg>`,
-  cake: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
-    <radialGradient id="g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffd59a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
-    <ellipse cx="50" cy="40" rx="48" ry="34" fill="url(#g)"/>
-    <ellipse cx="50" cy="72" rx="34" ry="6" fill="#d9b86a"/>
-    <path d="M24 46h52v24H24Z" fill="#fbf1f4"/><path d="M24 46q6 6 13 0t13 0 13 0 13 0" fill="#f6c6d6"/>
-    <ellipse cx="50" cy="46" rx="26" ry="5" fill="#fff"/>
-    ${[36, 50, 64].map(x => `<circle cx="${x}" cy="44" r="3.4" fill="#d8343c"/>`).join("")}
-    ${[42, 58].map(x => `<rect x="${x - 1.5}" y="28" width="3" height="14" fill="#b8a0e0"/><path d="M${x} 20q3 4 0 7q-3-3 0-7Z" fill="#ffc46a"/>`).join("")}</svg>`
-};
 CAMP_DECOR.push(
-  { id: "decor-ev-hina",    name: "ひな人形",         cost: 0, art: "shelfx", kind: "shelf", ev: "hina2027",    img: svgUri2(SEASON_ART2.hina()) },
-  { id: "decor-ev-ajisai",  name: "あじさいの鉢",     cost: 0, art: "plant",  kind: "floor", ev: "tsuyu2027",   img: svgUri2(SEASON_ART2.ajisai()) },
-  { id: "decor-ev-chochin", name: "夏祭りのちょうちん", cost: 0, art: "frame", kind: "wall", ev: "matsuri2027", img: svgUri2(SEASON_ART2.chochin()) },
-  { id: "decor-ev-cake",    name: "月夜のケーキ",     cost: 0, art: "shelfx", kind: "shelf", ev: "special2027", img: svgUri2(SEASON_ART2.cake()) }
+  { id: "decor-ev-hina",    name: "ひな人形",         cost: 0, kind: "shelf", ev: "hina2027" },
+  { id: "decor-ev-ajisai",  name: "あじさいの鉢",     cost: 0, kind: "floor", ev: "tsuyu2027" },
+  { id: "decor-ev-chochin", name: "夏祭りのちょうちん", cost: 0, kind: "wall", ev: "matsuri2027" },
+  { id: "decor-ev-cake",    name: "月夜のケーキ",     cost: 0, kind: "shelf", ev: "special2027" }
 );
 if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 // しおり（イベント限定）

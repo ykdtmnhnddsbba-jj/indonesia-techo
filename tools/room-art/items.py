@@ -548,10 +548,78 @@ for i,f in {'ac-brooch':brooch,'ac-ribbon':ribbon,'ac-key':key,'ac-hairpin':hair
 A('decor-books2','shelf',bookstack,1); A('decor-lamp','shelf',floorlamp,'rose'); A('decor-lamp2','shelf',floorlamp,'night'); A('decor-vase','shelf',vase,'night','#d9c2ff'); A('decor-vase2','shelf',vase,'rose','#f8c8dc','sakura'); A('decor-cushion','shelf',cushion,'plum','moon'); A('decor-cushion2','shelf',cushion,'night','star')
 for i,f in {'decor-h-plant':h_plant,'decor-h-mobile':h_mobile,'decor-h-chime':h_chime,'decor-h-dream':h_dream,'decor-h-lantern':h_lantern,'decor-h-cage':h_cage}.items(): A(i,'ceiling',f)
 for i,f in {'decor-xm-wreath':xm_wreath,'decor-xm-stocking':xm_stocking,'decor-ny-shime':ny_shime,'decor-vd-garland':vd_garland}.items(): A(i,'wall',f)
+import mathutils
+def ev_hina():
+    G=metal('gold',.3); R=cloth('#a01f34','#c8384c',rough=.95,weave=20,sheen='#ffb0b8'); W=wood('#1c1018','#4a2430',.25); SK=mat('#fff0e4',.4,0,Subsurface_Weight=.4,Subsurface_Scale=.15); H=mat('#17121c',.32); L=mat('#2a1a26',.4); P1=mat('#f8c0d2',.5,0,Subsurface_Weight=.3,Subsurface_Scale=.1)
+    cube((0,0,.55),(9.2,4.6,.9),W,.06); cube((0,0,1.12),(9.0,4.5,.28),R,.06); tube([(-4.5,-2.28,1.0),(4.5,-2.28,1.0)],.05,G,smoothc=False); [emblem('flower',x,.55,.27,G,-2.33,.05) for x in(-3,0,3)]
+    # 金びょうぶ
+    F=noise_mat('#a87c34','#e8c47a',1.1,.42,.12,metal=.55); xs=[-4.2,-2.1,0,2.1,4.2]
+    for i in range(4):
+        x0,x1=xs[i],xs[i+1]; y0,y1=(1.9,1.3) if i%2 else (1.3,1.9); q=mesh([(x0,y0,1.25),(x1,y1,1.25),(x1,y1,7.3),(x0,y0,7.3)],[(0,1,2,3)],F); m=q.modifiers.new('s','SOLIDIFY'); m.thickness=.1; tube([(x0,y0-.07,1.25),(x1,y1-.07,1.25),(x1,y1-.07,7.3),(x0,y0-.07,7.3)],.07,W,closed=True,smoothc=False)
+    plate([crescent(.55)],.06,mat('#fff2cc',.4),0,6.55,1.15,1,.02)
+    def doll(x,cols,lady):
+        for i,(c,c2) in enumerate(cols[::-1]):
+            k=1-.09*i; lathe([(0,1.25),(1.55*k,1.25),(1.62*k,1.5+.2*i),(1.25*k,2.5+.1*i),(.72*k+.03*i,3.75),(.35,4.25),(0,4.3)],(x,-.15-.14*i,0),cloth(c,c2,T('m-cstar') if i==len(cols)-1 else None,METAL['gold'],(1.5,1.5),rough=.7,weave=30),56,1).scale=(1,.72,1)
+        C=cloth(*cols[0],T('m-cstar'),METAL['gold'],(1.4,1.4),rough=.7,weave=30)
+        for s in(-1,1):  # そで
+            ball((x+s*1.05,-.75,2.5),.85,C,(.95,.5,1.0),(0,s*.55,0)); [tube([(x+s*.35,-1.22-.03*j,2.95-.13*j),(x+s*.95,-1.25-.03*j,2.1-.13*j),(x+s*1.5,-1.0,1.7-.1*j)],.055,mat(cols[(j+1)%len(cols)][1],.7)) for j in range(3)]
+        [tube([(x+s*.5,-.62-.05*j,4.1-.12*j),(x,-1.0-.05*j,3.35-.12*j)],.085,mat(c,.7),smoothc=False) for j,c in enumerate(('#fff8f4',cols[1][1],cols[-1][1])) for s in(-1,1)]
+        ball((x,-.25,4.95),.82,SK,(.95,.9,1.02)); ball((x,-.02,5.12),.9,H,(1.0,.9,1.0)); 
+        fr=[(x-.62,-.78,5.15),(x-.3,-.99,5.4),(x,-1.02,5.46),(x+.3,-.99,5.4),(x+.62,-.78,5.15)]; tube(fr,.16,H)
+        [tube([(x+s*.44,-.93,4.98),(x+s*.29,-1.0,4.93),(x+s*.15,-1.0,4.98)],.03,H) for s in(-1,1)]; ball((x,-.99,4.66),.055,mat('#d0384c',.4),(1.3,.6,.8),seg=12); [ball((x+s*.45,-.88,4.76),.13,mat('#f8b4b4',.8),(1,.3,.7),seg=12) for s in(-1,1)]
+        if lady:
+            [tube([(x+s*.72,-.35,5.1),(x+s*.86,-.35,4.4),(x+s*.78,-.55,3.5)],.17,H,taper=(1.2,1,.5)) for s in(-1,1)]; plate([[(-.55,0),(.55,0),(.62,.35),(.3,.28),(0,.72),(-.3,.28),(-.62,.35)]],.06,G,x,5.78,-.55,1,.02); ball((x,-.62,6.02),.09,gem('#e0709a'),seg=12); [tassel(x+s*.6,-.6,5.72,.7) for s in(-1,1)]
+            fan=[(0,0)]+[(1.0*math.cos(a),1.0*math.sin(a)) for a in[PI*(.12+.76*i/16) for i in range(17)]]; plate([fan],.06,mat('#f6dfb0',.5),x,2.35,-1.5,.95,.01); [rope((x,-1.55,2.35),(x+.93*math.cos(PI*(.12+.76*i/6)),-1.55,2.35+.93*math.sin(PI*(.12+.76*i/6))),.02,G) for i in range(7)]; flower5((x,-1.6,2.95),.27,P1,None,5)
+        else:
+            lathe([(0,5.75),(.5,5.75),(.52,6.1),(.3,6.35),(0,6.38)],(x,-.1,0),H,32,1); tube([(x,.1,6.1),(x+.02,.15,6.8),(x+.05,.2,7.25)],.12,H,taper=(1.2,1,.9)); torus((x,-.1,5.85),.53,.04,G); plate([[(-.16,0),(.16,0),(.2,1.5),(-.2,1.5)]],.05,wood('#8a5a34','#d0a070',.5,'z'),x,2.2,-1.5,1,.01)
+    doll(-1.75,[('#241f5a','#3d3a8c'),('#e8e0f4','#ffffff'),('#6a4aa0','#8a68c4')],False); doll(1.75,[('#a02440','#c8405c'),('#f2b8cc','#fcd8e4'),('#e8d8a0','#fbf0c8'),('#6a9a7a','#94c4a0')],True)
+    B=wood('#2a1a1c','#6a4640',.7,'z')
+    for s in(-1,1):
+        x=s*3.85; lathe([(0,1.25),(.38,1.25),(.5,1.55),(.4,2.0),(.25,2.2),(0,2.2)],(x,-.9,0),mat('#6a4a9c',.12,0,Coat_Weight=1.),32); torus((x,-.9,2.2),.26,.035,G)
+        for e,h in((-.35,4.7),(.3,4.2),(0,5.2)): tube([(x,-.9,2.1),(x+e*.4,-.9,3.2),(x+e,-.9,h)],.05,B); [flower5((x+e*t+random.gauss(0,.12),-1.05,2.1+(h-2.1)*t),random.uniform(.25,.33),P1,mat('#d05a80',.5),5,(PI/2-.2,0,random.uniform(-.5,.5))) for t in(.55,.75,.9,1.02)]
+def ev_ajisai():
+    c=CL['night']; G=metal('gold'); lathe([(0,.1),(1.35,.1),(1.5,.25),(1.95,2.3),(2.1,2.4),(2.1,2.75),(1.9,2.8),(1.75,2.4),(0,2.4)],(0,0,0),mat(c[0],.14,0,Coat_Weight=1.),64); torus((0,0,2.75),2.02,.06,G); torus((0,0,.3),1.5,.06,G); emblem('moon',0,1.4,.55,G,-1.86,.06); L=LEAF(); S=mat('#4a7a5c',.6)
+    for x,z,a,l in((-1.3,3.2,2.75,2.7),(1.3,3.2,.4,2.7),(-.9,2.9,3.3,2.2),(.9,2.9,-.15,2.2),(-1.5,4.3,2.4,2.5),(1.5,4.3,.75,2.5),(-.3,3.0,2.1,2.0),(.4,3.0,1.0,2.0)): leaf((x,-.7,z),l,a,L,.5,.35)
+    dew=glassy('#dcecff',.55)
+    for x,y,z,r,cs in((0,.5,7.0,1.6,('#8f7fe0','#b0a2f2')),(-1.95,-.1,5.5,1.55,('#6f8fe4','#9ab6f6')),(1.95,-.1,5.6,1.55,('#b382dc','#d4acf0')),(0,-1.0,4.75,1.5,('#7fb4ea','#aed4f8'))):
+        tube([(x*.2,y*.3,2.5),(x*.6,y*.6,3.8),(x,y,z-.5)],.12,S); ball((x,y,z),r*.86,mat('#4a4a8c',.8)); Ms=[mat(mixhex(cs[0],cs[1],t),.55,0,Subsurface_Weight=.25,Subsurface_Scale=.1) for t in(0,.35,.7,1)]; Y=mat('#fff2c0',.5); n=72
+        for i in range(n):
+            t=(i+.5)/n; ph=math.acos(1-1.75*t); th=i*2.39996; d=Vector((math.sin(ph)*math.cos(th),math.sin(ph)*math.sin(th),math.cos(ph)))
+            if d.y>.35: continue
+            e=(d.to_track_quat('Z','Y')@mathutils.Quaternion((0,0,1),random.uniform(0,1.57))).to_euler(); flower5(tuple(Vector((x,y,z))+d*r*random.uniform(.92,1.04)),r*random.uniform(.25,.3),random.choice(Ms),Y,4,tuple(e))
+    for x,y,z in((-2.6,-1.55,6.0),(.55,-2.6,5.2),(2.5,-1.6,6.4),(-.5,-1.2,7.6),(-2.7,-1.4,3.7),(2.9,-1.4,3.9)): ball((x,y,z),.15,dew,seg=16)
+def ev_chochin():
+    G=metal('gold'); K=mat('#1c1420',.4); f=lambda x:8.3+.05*x*x; tube([(x/4,.1,f(x/4)) for x in range(-19,20)],.055,CORD(),smoothc=False)
+    RD=('#c8303a','#ff8a5a',.75); CR=('#e8c088','#fff0c4',.8)
+    for i,(x,k) in enumerate(((-3.5,.82),(-1.2,1.0),(1.2,1.0),(3.5,.82))):
+        a,b,e=RD if i%2==0 else CR; z0=f(x)-.35; h=3.3*k; r=1.08*k; P2=[]; n=60
+        for j in range(n+1): t=j/n; P2.append((r*(.5+.5*math.sin(PI*t)**.6)*(1+.022*math.cos(t*2*PI*10)),z0-.3*k-h*t))
+        m=noise_mat(mixhex(a,'#000000',.1),mixhex(a,b,.35),1.5,.7,.05); bs=[q for q in m.node_tree.nodes if q.type=='BSDF_PRINCIPLED'][0]; bs.inputs['Emission Color'].default_value=lib.lin(mixhex(a,b,.6)); bs.inputs['Emission Strength'].default_value=.38
+        lathe(P2,(x,0,0),m,64,0); [torus((x,0,z0-.3*k-h*(j+.5)/10),r*(.5+.5*math.sin(PI*(j+.5)/10)**.6)*1.0,.018,mat(mixhex(a,'#000000',.45),.7),seg=48) for j in range(10)]
+        for z in(z0-.2*k,z0-.4*k-h): lathe([(0,z-.16*k),(r*.6,z-.16*k),(r*.6,z+.16*k),(0,z+.16*k)],(x,0,0),K,48,0); torus((x,0,z-.15*k),r*.61,.035,G)
+        rope((x,.05,f(x)),(x,0,z0),.04,G); emblem(('moon','star','flower','moon')[i],x,z0-.3*k-h*.5,.5*k,G if i%2==0 else mat('#b02c38',.5),-r*1.03,.06); tassel(x,0,z0-.6*k-h,.95*k,mat('#b02c38' if i%2 else '#e8c070',.6))
+    for x in(-2.35,0,2.35): star3(x,f(x)-.5,.26,mat('#ffeeb8',.25,.4,emit='#ffdf90',es=.6))
+def ev_cake():
+    G=metal('gold'); C=mat('#fdf0f2',.45,0,Subsurface_Weight=.4,Subsurface_Scale=.2); V=mat('#cbb0ee',.4,0,Subsurface_Weight=.3,Subsurface_Scale=.2); W_=mat('#fffaf6',.4,0,Subsurface_Weight=.4,Subsurface_Scale=.2)
+    lathe([(0,.1),(1.5,.1),(1.55,.25),(.6,.6),(.42,1.3),(.7,1.75),(3.6,1.95),(3.75,2.12),(3.55,2.16),(0,2.1)],(0,0,0),mat('#f6f0fa',.15,0,Coat_Weight=1.),72,1); torus((0,0,2.1),3.68,.06,G); torus((0,0,.25),1.52,.05,G)
+    def tier(r,z0,z1):
+        lathe([(0,z0),(r-.05,z0),(r,z0+.08),(r,z1-.2),(r-.18,z1),(0,z1)],(0,0,0),C,72,1); n=round(r*4.6)
+        # クリームのたれ
+        vs=[];q=144
+        for i in range(q): a=2*PI*i/q; l=.32+.30*(.5+.5*math.cos(a*n))**1.5; vs+=[((r-.5)*math.cos(a),(r-.5)*math.sin(a),z1+.08),((r+.0)*math.cos(a),(r+.0)*math.sin(a),z1+.05),((r+.11)*math.cos(a),(r+.11)*math.sin(a),z1-.15),((r+.10)*math.cos(a),(r+.10)*math.sin(a),z1-l),((r-.02)*math.cos(a),(r-.02)*math.sin(a),z1-l-.1)]
+        mesh(vs,[(i*5+k,((i+1)%q)*5+k,((i+1)%q)*5+k+1,i*5+k+1) for i in range(q) for k in range(4)],V,True); lathe([(0,z1+.08),(r-.45,z1+.08)],(0,0,0),V,72,0)
+        for i in range(int(r*9)): a=2*PI*i/int(r*9); ball((( r+.05)*math.cos(a),(r+.05)*math.sin(a),z0+.12),.17,W_,seg=12)
+    tier(2.9,2.15,4.3); tier(1.8,4.38,6.1)
+    for i in range(1,6): emblem('star' if i%2 else 'moon',2.98*math.sin((i-3)*.42),3.05,.3,G,-2.98*math.cos((i-3)*.42)-.02,.05)
+    def berry(x,y,z,k): lathe([(0,0),(.3,.04),(.42,.25),(.3,.62),(.1,.85),(0,.88)],(x,y,z),mat('#d0283c',.2,0,Coat_Weight=.6),24,1).scale=(k,k,k); [leaf((x,y-.05,z+.03),.28*k,t,LEAF(),.4,.3) for t in(.3,2.8)]
+    for i in range(9): a=2*PI*i/9-PI/2+.17; lathe([(0,0),(.33,.05),(.36,.2),(.2,.36),(.06,.52),(0,.55)],(2.35*math.cos(a),2.35*math.sin(a),4.34),W_,16,1,(6,.12)); berry(2.35*math.cos(a+.35),2.35*math.sin(a+.35),4.36,.85)
+    plate([crescent(1.0)],.22,mat('#ffe9a8',.3,.3,emit='#ffdf90',es=.35),.0,7.35,-.1,1,.06); tube([(-.35,-.1,6.1),(-.35,-.1,6.7)],.05,G,smoothc=False); star3(.42,7.55,.3,G)
+    for x,c in((-1.15,'#b79be8'),(1.15,'#f2a9c4')): lathe([(0,6.1),(.13,6.1),(.13,7.5),(0,7.55)],(x,-.3,0),wax(c),20,0); [torus((x,-.3,6.3+.3*j),.135,.025,G,(.35,0,0),20) for j in range(4)]; flame(x,-.3,7.52,1.15,45)
+    berry(-.75,-1.1,6.14,.85); berry(.7,-1.15,6.14,.85)
 def small(f,k):  # はみ出すものを少し小さく
     with made() as g: f()
     group(g.objs,(0,0,0),(0,0,0),k)
-for i,k,f in(('decor-ev-sakura','shelf',ev_sakura),('decor-ev-sasa','shelf',lambda: small(ev_sasa,.91)),('decor-ev-flag','wall',lambda: small(ev_flag,.9)),('decor-ev-dango','shelf',ev_dango),('decor-ev-batik','wall',ev_batik),('decor-ev-lantern','shelf',ev_lantern)): A(i,k,f)
+for i,k,f in(('decor-ev-hina','shelf',ev_hina),('decor-ev-ajisai','shelf',ev_ajisai),('decor-ev-chochin','wall',ev_chochin),('decor-ev-cake','shelf',ev_cake),('decor-ev-sakura','shelf',ev_sakura),('decor-ev-sasa','shelf',lambda: small(ev_sasa,.91)),('decor-ev-flag','wall',lambda: small(ev_flag,.9)),('decor-ev-dango','shelf',ev_dango),('decor-ev-batik','wall',ev_batik),('decor-ev-lantern','shelf',ev_lantern)): A(i,k,f)
 if __name__=='__main__':
     import fnmatch,traceback
     ids=[n for n in I if any(fnmatch.fnmatch(n,a) for a in sys.argv[2:])]; k,n=map(int,sys.argv[1].split('/'))

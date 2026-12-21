@@ -39,6 +39,8 @@ CAMP_DECOR.push(
   { id: "decor-ev-lantern", name: "かぼちゃのランタン", cost: 0, kind: "floor", ev: "halloween2027" }
 );
 /* ---------- ひな祭り・梅雨・夏祭り・特別な日の家具 ---------- */
+// 仮の絵（SVG）。部屋の画風の絵 img/room/<id>.webp ができたら img を消す
+const svgUri2 = s => "data:image/svg+xml;utf8," + encodeURIComponent(s);
 const SEASON_ART2 = {
   hina: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
     <rect x="14" y="64" width="72" height="12" rx="2" fill="#c43a4c"/><rect x="14" y="62" width="72" height="4" fill="#e05a6a"/>
@@ -63,10 +65,10 @@ const SEASON_ART2 = {
     ${[42, 58].map(x => `<rect x="${x - 1.5}" y="28" width="3" height="14" fill="#b8a0e0"/><path d="M${x} 20q3 4 0 7q-3-3 0-7Z" fill="#ffc46a"/>`).join("")}</svg>`
 };
 CAMP_DECOR.push(
-  { id: "decor-ev-hina",    name: "ひな人形",         cost: 0, art: "shelfx", kind: "shelf", ev: "hina2027",    img: svgUri(SEASON_ART2.hina()) },
-  { id: "decor-ev-ajisai",  name: "あじさいの鉢",     cost: 0, art: "plant",  kind: "floor", ev: "tsuyu2027",   img: svgUri(SEASON_ART2.ajisai()) },
-  { id: "decor-ev-chochin", name: "夏祭りのちょうちん", cost: 0, art: "frame", kind: "wall", ev: "matsuri2027", img: svgUri(SEASON_ART2.chochin()) },
-  { id: "decor-ev-cake",    name: "月夜のケーキ",     cost: 0, art: "shelfx", kind: "shelf", ev: "special2027", img: svgUri(SEASON_ART2.cake()) }
+  { id: "decor-ev-hina",    name: "ひな人形",         cost: 0, art: "shelfx", kind: "shelf", ev: "hina2027",    img: svgUri2(SEASON_ART2.hina()) },
+  { id: "decor-ev-ajisai",  name: "あじさいの鉢",     cost: 0, art: "plant",  kind: "floor", ev: "tsuyu2027",   img: svgUri2(SEASON_ART2.ajisai()) },
+  { id: "decor-ev-chochin", name: "夏祭りのちょうちん", cost: 0, art: "frame", kind: "wall", ev: "matsuri2027", img: svgUri2(SEASON_ART2.chochin()) },
+  { id: "decor-ev-cake",    name: "月夜のケーキ",     cost: 0, art: "shelfx", kind: "shelf", ev: "special2027", img: svgUri2(SEASON_ART2.cake()) }
 );
 if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 // しおり（イベント限定）

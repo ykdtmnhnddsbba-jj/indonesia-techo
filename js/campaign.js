@@ -29,6 +29,15 @@ CAMP_DECOR.push(
   { id: "decor-vd-choco",   name: "月夜のチョコレート箱", cost: 0, kind: "shelf", ev: "vd2027" },
   { id: "decor-vd-roses",   name: "バラの花びん",         cost: 0, kind: "floor", ev: "vd2027" }
 );
+/* ---------- 季節の行事の家具（お花見〜ハロウィン） ---------- */
+CAMP_DECOR.push(
+  { id: "decor-ev-sakura",  name: "桜のひと枝",       cost: 0, kind: "shelf", ev: "hanami2027" },
+  { id: "decor-ev-sasa",    name: "七夕の笹かざり",   cost: 0, kind: "floor", ev: "tanabata2027" },
+  { id: "decor-ev-flag",    name: "紅白の旗かざり",   cost: 0, kind: "wall",  ev: "merdeka2027" },
+  { id: "decor-ev-dango",   name: "お月見だんご",     cost: 0, kind: "shelf", ev: "tsukimi2027" },
+  { id: "decor-ev-batik",   name: "バティックの布",   cost: 0, kind: "wall", ev: "batik2027" },
+  { id: "decor-ev-lantern", name: "かぼちゃのランタン", cost: 0, kind: "floor", ev: "halloween2027" }
+);
 if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 // しおり（イベント限定）
 if (typeof BOOKMARKS !== "undefined") {
@@ -39,7 +48,13 @@ if (typeof BOOKMARKS !== "undefined") {
     { id: "bm-ny-ume",    name: "紅白の梅",         bg: ["#5a1626", "#24070e"], m: "flower",  mc: "#fff2f4", kind: "campaign", how: "お正月キャンペーン（2027）" },
     { id: "bm-ny-sun",    name: "月と初日の出",     bg: ["#2a2350", "#c0606a"], m: "sunrise", mc: "#f6e2a8", kind: "campaign", how: "お正月キャンペーン（2027）" },
     { id: "bm-vd-heart",  name: "ハートとリボン",   bg: ["#5a2236", "#200a12"], m: "heart",   mc: "#ffc0cc", kind: "campaign", how: "バレンタインキャンペーン（2027）" },
-    { id: "bm-vd-choco",  name: "いちごショコラ",   bg: ["#4a2418", "#1e0e08"], m: "ribbon",  mc: "#f0a0b4", kind: "campaign", how: "バレンタインキャンペーン（2027）" }
+    { id: "bm-vd-choco",  name: "いちごショコラ",   bg: ["#4a2418", "#1e0e08"], m: "ribbon",  mc: "#f0a0b4", kind: "campaign", how: "バレンタインキャンペーン（2027）" },
+    { id: "bm-ev-sakura",   name: "夜桜",             bg: ["#3a2340", "#140a18"], m: "sakura",   mc: "#f6c6d6", kind: "campaign", how: "お花見キャンペーン（2027）" },
+    { id: "bm-ev-tanabata", name: "天の川の短冊",     bg: ["#1a2450", "#0a0e22"], m: "tanabata", mc: "#b8d8ff", kind: "campaign", how: "七夕キャンペーン（2027）" },
+    { id: "bm-ev-merdeka",  name: "Merah Putih",      bg: ["#5a1418", "#24080a"], m: "flag",     mc: "#f4f1ec", kind: "campaign", how: "独立記念日キャンペーン（2027）" },
+    { id: "bm-ev-tsukimi",  name: "すすきと満月",     bg: ["#2a2340", "#0e0a18"], m: "tsukimi",  mc: "#f6e2a8", kind: "campaign", how: "お月見キャンペーン（2027）" },
+    { id: "bm-ev-batik",    name: "藍のバティック",   bg: ["#1e3458", "#0a1424"], m: "batik",    mc: "#f1e6cc", kind: "campaign", how: "バティックの日キャンペーン（2027）" },
+    { id: "bm-ev-pumpkin",  name: "月夜のかぼちゃ",   bg: ["#2a1438", "#100616"], m: "pumpkin",  mc: "#f08a32", kind: "campaign", how: "ハロウィンキャンペーン（2027）" }
   );
 }
 
@@ -48,7 +63,13 @@ if (typeof BOOKMARKS !== "undefined") {
 const CAMP_OUTFITS = [
   { id: "coord-xmas", name: "聖夜のサンタケープ", cost: 0, ev: "xmas2026", ready: true },
   { id: "coord-newyear", name: "月夜の晴れ着", cost: 0, ev: "ny2027", ready: true },
-  { id: "coord-valentine", name: "ショコラのワンピース", cost: 0, ev: "vd2027", ready: true }
+  { id: "coord-valentine", name: "ショコラのワンピース", cost: 0, ev: "vd2027", ready: true },
+  { id: "coord-hanami",    name: "桜の羽織とベレー帽", cost: 0, ev: "hanami2027", ready: true },
+  { id: "coord-tanabata",  name: "織姫の羽衣",         cost: 0, ev: "tanabata2027", ready: true },
+  { id: "coord-merdeka",   name: "紅白のクバヤ",       cost: 0, ev: "merdeka2027", ready: true },
+  { id: "coord-otsukimi",  name: "うさぎ耳のお月見ケープ", cost: 0, ev: "tsukimi2027", ready: true },
+  { id: "coord-batik",     name: "バティックのワンピース", cost: 0, ev: "batik2027", ready: true },
+  { id: "coord-halloween", name: "黒猫の魔女",         cost: 0, ev: "halloween2027", ready: true }
 ];
 const CAMPAIGNS = [
   { id: "xmas2026", name: "月夜のクリスマス", en: "Selamat Natal", start: "2026-12-18", day: "2026-12-25", until: "2026-12-31",
@@ -85,6 +106,78 @@ const CAMPAIGNS = [
       { bm: "bm-vd-choco" },
       { decor: "decor-vd-roses" },
       { coord: "coord-valentine", drops: 300 }
+    ] },
+  { id: "hanami2027", name: "月夜のお花見", en: "Bunga Sakura", start: "2027-03-25", day: "2027-04-01", until: "2027-04-08",
+    ic: "🌸", cls: "hanami", talk: "camp.hanami", claimTalk: "camp.evclaim", finalTalk: "camp.hanamifinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-ev-sakura" },
+      { drops: 150, label: "月のしずく" },
+      { decor: "decor-ev-sakura" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 250, label: "月のしずく" },
+      { coord: "coord-hanami", drops: 300 }
+    ] },
+  { id: "tanabata2027", name: "月夜の七夕", en: "Malam Bintang", start: "2027-06-30", day: "2027-07-07", until: "2027-07-14",
+    ic: "🎋", cls: "tanabata", talk: "camp.tanabata", claimTalk: "camp.evclaim", finalTalk: "camp.tanabatafinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-ev-tanabata" },
+      { drops: 150, label: "月のしずく" },
+      { decor: "decor-ev-sasa" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 250, label: "月のしずく" },
+      { coord: "coord-tanabata", drops: 300 }
+    ] },
+  { id: "merdeka2027", name: "インドネシア独立記念日", en: "Dirgahayu Republik Indonesia", start: "2027-08-10", day: "2027-08-17", until: "2027-08-24",
+    ic: "🇮🇩", cls: "merdeka", talk: "camp.merdeka", claimTalk: "camp.evclaim", finalTalk: "camp.merdekafinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-ev-merdeka" },
+      { drops: 150, label: "月のしずく" },
+      { decor: "decor-ev-flag" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 250, label: "月のしずく" },
+      { coord: "coord-merdeka", drops: 300 }
+    ] },
+  { id: "tsukimi2027", name: "十五夜のお月見", en: "Bulan Purnama", start: "2027-09-08", day: "2027-09-15", until: "2027-09-22",
+    ic: "🎑", cls: "tsukimi", talk: "camp.tsukimi", claimTalk: "camp.evclaim", finalTalk: "camp.tsukimifinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-ev-tsukimi" },
+      { drops: 150, label: "月のしずく" },
+      { decor: "decor-ev-dango" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 250, label: "月のしずく" },
+      { coord: "coord-otsukimi", drops: 300 }
+    ] },
+  { id: "batik2027", name: "バティックの日", en: "Hari Batik Nasional", start: "2027-09-25", day: "2027-10-02", until: "2027-10-09",
+    ic: "🧵", cls: "batik", talk: "camp.batik", claimTalk: "camp.evclaim", finalTalk: "camp.batikfinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-ev-batik" },
+      { drops: 150, label: "月のしずく" },
+      { decor: "decor-ev-batik" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 250, label: "月のしずく" },
+      { coord: "coord-batik", drops: 300 }
+    ] },
+  { id: "halloween2027", name: "月夜のハロウィン", en: "Halloween", start: "2027-10-24", day: "2027-10-31", until: "2027-11-07",
+    ic: "🎃", cls: "halloween", talk: "camp.halloween", claimTalk: "camp.evclaim", finalTalk: "camp.halloweenfinal",
+    rewards: [
+      { drops: 100, label: "月のしずく" },
+      { bm: "bm-ev-pumpkin" },
+      { drops: 150, label: "月のしずく" },
+      { decor: "decor-ev-lantern" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 200, label: "月のしずく" },
+      { drops: 250, label: "月のしずく" },
+      { coord: "coord-halloween", drops: 300 }
     ] }
 ];
 
@@ -165,6 +258,27 @@ function campOutfitsSync(){
   }
 }
 
+/* ---------- きせかえの「季節限定」の枠 ---------- */
+// 季節限定の服の一覧（キャンペーンの開催順）。開催中で当日まえの服はひみつ
+function seasonOutfits(){
+  const t = campToday();
+  return CAMP_OUTFITS.filter(o => o.ready).map(o => {
+    const c = CAMPAIGNS.find(x => x.id === o.ev);
+    const running = c && t >= campDay(c.start) && t < campDay(c.day);
+    return { id: o.id, name: o.name, cost: 0, ev: o.ev, c, own: S.owned.includes(o.id), secret: running && !S.owned.includes(o.id), over: c && t > campDay(c.until || c.day) };
+  }).filter(x => x.c).sort((a, b) => a.c.start < b.c.start ? -1 : 1);
+}
+const seasonOf = id => seasonOutfits().find(x => x.id === id);
+// 「2027/3/25〜4/1」
+function campRange(c){
+  const f = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+  return `${c.start.slice(0, 4)}/${f(c.start)}〜${f(c.day)}`;
+}
+function seasonWhy(x){
+  const where = `${x.c.name}（${campRange(x.c)}）`;
+  return x.over ? `${where}でもらえた服。このキャンペーンは終わったよ` : `${where}のキャンペーンで、当日にもらえるよ`;
+}
+
 /* ---------- ホームのバナー ---------- */
 function campCountdown(c){
   const left = campDiff(campToday(), campDay(c.day));
@@ -216,7 +330,7 @@ function campShow(then, id){
       <div class="sub" style="font-size:13px">${campCountdown(c)}</div>
       <div class="crs">${cells}</div>
       <div class="sub" style="font-size:12px;margin:8px 0 0">1日に1つずつスタンプがあくよ。来られなかった日の分も、あとからまとめて受けとれる。さいごの1つは ${+c.day.slice(5, 7)}/${+c.day.slice(8)} から。</div>
-      <div class="bubble" style="margin:10px 0 0;text-align:left">${esc(Talk.say(can.length ? c.talk : "camp.wait", "……楽しみだね。"))}</div>
+      <div class="bubble" style="margin:10px 0 0;text-align:left">${esc(Talk.say(campToday() >= campDay(c.day) ? (c.finalTalk || "camp.final") : can.length ? c.talk : "camp.wait", "……楽しみだね。"))}</div>
       ${can.length ? `<button class="btn" style="margin-top:12px" id="camp-claim">受けとる（${can.length}）</button>` : ""}
       <button class="btn ghost" style="margin-top:10px" data-close>とじる</button></div>`, then);
   const b = document.getElementById("camp-claim");

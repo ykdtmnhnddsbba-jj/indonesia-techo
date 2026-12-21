@@ -373,6 +373,27 @@ function campOutfitsSync(){
   }
 }
 
+/* ---------- きせかえの「季節限定」の枠 ---------- */
+// 季節限定の服の一覧（キャンペーンの開催順）。開催中で当日まえの服はひみつ
+function seasonOutfits(){
+  const t = campToday();
+  return CAMP_OUTFITS.filter(o => o.ready).map(o => {
+    const c = CAMPAIGNS.find(x => x.id === o.ev);
+    const running = c && t >= campDay(c.start) && t < campDay(c.day);
+    return { id: o.id, name: o.name, cost: 0, ev: o.ev, c, own: S.owned.includes(o.id), secret: running && !S.owned.includes(o.id), over: c && t > campDay(c.until || c.day) };
+  }).filter(x => x.c).sort((a, b) => a.c.start < b.c.start ? -1 : 1);
+}
+const seasonOf = id => seasonOutfits().find(x => x.id === id);
+// 「2027/3/25〜4/1」
+function campRange(c){
+  const f = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+  return `${c.start.slice(0, 4)}/${f(c.start)}〜${f(c.day)}`;
+}
+function seasonWhy(x){
+  const where = `${x.c.ic} ${x.c.name}（${campRange(x.c)}）`;
+  return x.over ? `${where}でもらえた服。このキャンペーンは終わったよ` : `${where}のキャンペーンで、当日にもらえるよ`;
+}
+
 /* ---------- ホームのバナー ---------- */
 function campCountdown(c){
   const left = campDiff(campToday(), campDay(c.day));

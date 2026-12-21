@@ -102,7 +102,7 @@ const ICON_OF = {
   "🌙": "home", "💎": "gem", "💠": "gem", "🔷": "gem", "🔮": "orb", "🕯": "candle", "🏮": "lantern", "👑": "crown", "🦉": "owl", "🎀": "ribbon", "🔁": "loop",
   "⭐": "star", "🌟": "star", "✨": "spark", "💫": "comet", "🌠": "comet", "🌌": "galaxy", "🏅": "medal", "🎖": "medal", "🪄": "wand", "💯": "hundred", "🏛": "hall",
   "🔥": "flame", "🏋": "weight", "💪": "weight", "🩹": "bandage", "💧": "drop", "🫧": "bubbles", "👗": "dress", "🪞": "mirror", "🗝": "key", "🌸": "flower",
-  "💬": "chat", "🗨": "chat", "✉": "letter", "🎄": "tree", "🎍": "pine", "💝": "heart", "🎋": "pine", "🇮🇩": "flag", "🎑": "dango", "🧵": "batik", "🎃": "pumpkin", "🏆": "trophy",
+  "💬": "chat", "🗨": "chat", "✉": "letter", "🎄": "tree", "🎍": "pine", "💝": "heart", "🎋": "pine", "🇮🇩": "flag", "🎑": "dango", "🧵": "batik", "🎃": "pumpkin", "🎎": "flower", "☔": "drop", "🏆": "trophy",
   "👪": "people", "🔢": "number", "🕰": "clock", "🍚": "bowl", "🎨": "palette", "🐈": "cat", "🫀": "heart", "🏠": "house", "🧭": "compass", "🏃": "run",
   "❓": "ask", "🔗": "link", "🎮": "game", "😆": "laugh",
   "🌑": "m0", "🌒": "m1", "🌓": "m2", "🌔": "m3", "🌕": "m4", "🌖": "m5", "🌗": "m6", "🌘": "m7"

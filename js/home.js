@@ -242,7 +242,7 @@ function slotsHtml(slots, edit, on){
   return Object.entries(HOME_SPOTS).map(([k, sp]) => {
     const [x, y, w, hh] = sp.at, v = slots[k], ed = !!(edit && edit(k, sp));
     let inner = "";
-    if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" src="${petImg(v)[0]}" alt="" decoding="async">`; }
+    if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" data-pet="${v}" src="${petImg(v)[0]}" alt="" decoding="async">`; }
     else { const d = v && decorOf(v); if (d && (decorOwned(v) || k === on)) inner = decorArt(d, true); }
     if (!inner && !ed) return "";
     return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${((y + HOME_TOP) / HOME_H * 100).toFixed(2)}%;width:${w}%;height:${(hh / HOME_H * 100).toFixed(2)}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
@@ -263,10 +263,12 @@ function drawHomeBulan(mood){
   const el = $("#h-bulan"); if (!el) return;
   migrateOutfit(S); drawBulan(el, S.outfit.coord, mood, "full");
 }
+// ペットの場所の子を動かす
+function liveSlots(root){ const im = root && root.querySelector("img.hpet"); if (im && typeof livePetOn === "function") livePetOn(im, im.dataset.pet); }
 function bindHomeRoom(rerender){
   if (HOME_EDIT) mountStudio("home", () => { HOME_EDIT = false; rerender(); });
   else {
-    drawHomeBulan("sleepy");
+    drawHomeBulan("sleepy"); liveSlots(app);
     $("#h-edit").addEventListener("click", () => { HOME_EDIT = true; rerender(); });
   }
   bindRoomTabs(rerender);

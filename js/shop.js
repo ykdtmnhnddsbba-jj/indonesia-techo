@@ -79,9 +79,10 @@ function petImg(id, mood){
 }
 // 一覧に並べる小さい絵（tools/build_assets.py で作る。なければ元の絵が出る）
 const petThumb = id => `img/pets/t/${id}.webp?v=${IMG_VER}`;
+function livePetOn(im, id, mood, ps){ if (window.Live) Live.pet(im, id, mood, [petImg(id)[0], petImg(id, "happy")[0]], ps); }   // 動く絵（js/live.js）
 function drawPet(host, id, mood){
   if (!host || !id || !petOf(id)) return;
-  const old = host.querySelector(".pet"); if (old) old.remove();
+  const old = host.querySelector("img.pet"); if (old) old.remove();
   const urls = petImg(id, mood); let i = 0;
   const im = document.createElement("img");
   im.className = "pet"; im.alt = petOf(id).name;
@@ -90,6 +91,7 @@ function drawPet(host, id, mood){
   im.onerror = () => { if (++i < urls.length) im.src = urls[i]; else im.remove(); };
   im.src = urls[0];
   host.appendChild(im);
+  livePetOn(im, id, mood, petOf(id).sz || 1);
 }
 
 /* ---------- 売り場：テーマ ---------- */

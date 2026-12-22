@@ -778,23 +778,24 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 <script src="data/lessons.js?v=20261219j"></script>
 <script src="data/bulan-lines.js?v=20261222d"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261222a"></script>
+<script src="js/learn.js?v=20261222b"></script>
 <script src="js/badges.js?v=20261222a"></script>
 <script src="js/room.js?v=20261222b"></script>
-<script src="js/home.js?v=20261222e"></script>
-<script src="js/studio.js?v=20261222c"></script>
+<script src="js/home.js?v=20261222f"></script>
+<script src="js/studio.js?v=20261222d"></script>
 <script src="js/record.js?v=20261222a"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261222c"></script>
 <script src="bulan.js?v=20261222b"></script>
-<script src="js/shop.js?v=20261222p"></script>
+<script src="js/shop.js?v=20261222q"></script>
 <script src="js/collect.js?v=20261222a"></script>
 <script src="js/campaign.js?v=20261222p"></script>
 <script src="js/twins.js?v=20261222a"></script>
-<script src="js/mood.js?v=20261222b"></script>
+<script src="js/mood.js?v=20261222c"></script>
 <script>
 "use strict";
 // 会話モードのファイル（使うときに読みこむ。js/mood.js の loadChat）
+const LIVE_FILES = ["js/live-setup.js?v=20261222a", "js/live.js?v=20261222a"];
 const CHAT_FILES = ["data/chat-dict.js?v=20261220j", "js/chat.js?v=20261222a", "js/chat-more.js?v=20261220j", "js/chat-more2.js?v=20261220j"];
 /* ========== 保存 ========== */
 const KEY = "indonesia.v1";
@@ -896,13 +897,14 @@ function drawBulan(el, coordId, mood, crop){
   const it = camp ? { id: coordId } : itemOf(coordId);
   const urls = bulanImg(it.id, mood, crop).filter(u => IMG_OK[u] !== false);
   el.classList.add("bulan");
-  el.innerHTML = `<div class="bimg ${crop}"><img alt="司書の Bulan" decoding="async" ${crop === "thumb" ? `loading="lazy"` : ""}></div>`;
+  el.innerHTML = `<div class="bimg ${crop}" data-live="${it.id} ${mood || "sleepy"} ${crop}"><img alt="司書の Bulan" decoding="async" ${crop === "thumb" ? `loading="lazy"` : ""}></div>`;
   const img = el.querySelector("img");
   let i = 0;
   if (IMG_OK[urls[0]]) { img.classList.add("in"); img.decoding = "sync"; }
   img.onload = () => { IMG_OK[urls[i]] = true; img.classList.add("in"); };
   img.onerror = () => { IMG_OK[urls[i]] = false; if (++i < urls.length) img.src = urls[i]; };
   if (urls.length) img.src = urls[0];
+  if (window.Live && crop !== "thumb") Live.bulan(img.parentNode, img, it.id, mood, crop, ["", "happy", "wow"].map(m => bulanImg(it.id, m)[0]));   // 用意ができたら動く絵を重ねる
 }
 
 migrateOutfit(S);
@@ -955,6 +957,7 @@ function speak(text, slow){
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "id-ID"; if (ID_VOICE) u.voice = ID_VOICE;
   u.rate = slow ? 0.6 : (S.settings.rate || 0.85);
+  if (window.Live) { u.onstart = () => Live.talk(true); u.onend = u.onerror = () => Live.talk(false); }   // 読み上げの間、口を動かす
   speechSynthesis.speak(u);
 }
 
@@ -1175,6 +1178,9 @@ function renderSettings(){
       <p class="sub" style="margin-top:0">${voiceMsg}</p>
       <label class="set">読み上げの速さ <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
       <button class="btn ghost" id="test" style="margin-top:12px">${ic("speaker")}ためしに聞く（Selamat malam）</button></div>
+    <div class="card"><div class="h2">動く絵<small>Gerak</small></div>
+      <label class="set">Bulan とペットを動かす <input type="checkbox" id="motion" ${window.Live && Live.on() ? "checked" : ""}></label>
+      <p class="sub" style="margin:6px 0 0">動きが重いときや、電池を長もちさせたいときは、オフにしてね。</p></div>
     <div class="card"><div class="h2">記録の書き出し・読み込み</div>
       <p class="sub" style="margin-top:0">クラウド保存が使えないときの予備。コピーした記録を、もう一方の端末に貼りつけて移せるよ。</p>
       <button class="btn ghost" id="exp">記録をコピーする</button>
@@ -1184,6 +1190,7 @@ function renderSettings(){
   bindCloudCard();
   $("#rate").addEventListener("input", e => { S.settings.rate = +e.target.value; save(); });
   $("#test").addEventListener("click", () => speak("Selamat malam"));
+  $("#motion").addEventListener("change", e => { S.settings.motion = e.target.checked; save(); if (window.Live) Live.refresh(); });
   $("#exp").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(S)); toast("コピーしたよ。ほかの端末で貼りつけてね"); }
     catch (e) { $("#imp").value = JSON.stringify(S); toast("下の欄に出したので、手でコピーしてね"); }
@@ -1222,6 +1229,7 @@ else showBadges(first, campThen);
 cloudStartup();
 whenIdle(() => {
   preloadBulan(S.outfit.coord);
+  loadLive();   // 動く絵のしくみは、最初の表示がすんでから読む
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});   // 2回目からすぐ開く
 });
 </script>

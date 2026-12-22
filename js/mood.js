@@ -60,12 +60,20 @@ function shineDone(){
 
 /* ---------- 会話のファイルを使うときに読む（CHAT_FILES は index.html） ---------- */
 let CHAT_LOAD = null;
-function loadChat(){
-  return CHAT_LOAD || (CHAT_LOAD = Promise.all(CHAT_FILES.map(src => new Promise((ok, ng) => {
-    const s = document.createElement("script");
-    s.src = src; s.async = false; s.onload = ok; s.onerror = ng;
-    document.head.append(s);
-  }))));
+const loadFiles = list => Promise.all(list.map(src => new Promise((ok, ng) => {
+  const s = document.createElement("script");
+  s.src = src; s.async = false; s.onload = ok; s.onerror = ng;
+  document.head.append(s);
+})));
+function loadChat(){ return CHAT_LOAD || (CHAT_LOAD = loadFiles(CHAT_FILES)); }
+/* 動く絵のしくみを読んで、いま出ている Bulan とペットを動かす */
+function loadLive(){
+  if (!window.WebGL2RenderingContext || !window.createImageBitmap) return;
+  loadFiles(LIVE_FILES).then(() => {
+    const b = [...document.querySelectorAll(".bimg:not(.thumb)")].filter(e => !e.closest("#modal")).pop();
+    if (b && b.dataset.live) { const [id, mood, crop] = b.dataset.live.split(" "); Live.bulan(b, b.querySelector("img"), id, mood, crop, ["", "happy", "wow"].map(m => bulanImg(id, m)[0])); }
+    const p = app.querySelector("img.pet"); if (p) livePetOn(p, S.pet, "", petOf(S.pet).sz || 1); else liveSlots(app);
+  }, () => {});
 }
 function goChat(){
   loadChat().then(() => openChat(), () => { toast("読みこめなかった。通信を確認して、開き直してみてね"); });

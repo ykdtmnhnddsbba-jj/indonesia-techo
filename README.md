@@ -86,11 +86,15 @@ Web Speech API（`id-ID`）。インドネシア語の声がない端末では�
 - `tools/build_assets.py`: 服・ペットの軽い絵（`img/bulan/m`・`t`、`img/pets/t`）とフォントの抜き出し。服やペット、見出しの新しい漢字を足したら実行する
 - 会話の話題を足したら、`js/badges.js` の `CHAT_IDS` にも ID を足す（会話のファイルを読む前に、実績の数を出すため）
 
-## うごく絵（おためし。本番の画面にはまだ入れていない）
-- `motion/`: Live2D のように絵を動かす見本ページ（https://ykdtmnhnddsbba-jj.github.io/indonesia-techo/motion/ 。サイトからのリンクはない）。`live.js`＝しくみ（WebGL2、追加ソフトなし）、`setup.js`＝骨と動きの設定、`assets/`＝切り分けたパーツ
-- パーツは `python3 tools/motion/build.py` で作る（いまは黒パーカーと茶トラのマドゥ）。まばたきの絵はなく、まぶたの線を動かして作っている。表情は `_happy` / `_wow` の目・口・ほおだけを使う
-- 見えていない間は止まる。ふだんは1秒30コマ、操作中だけ60コマ。端末の「動きを減らす」がオンなら、はじめから止まっている
-- ファイルを変えたら `motion/index.html` の `?v=` を上げる
+## 動く絵（js/live.js・js/live-setup.js）
+- Bulan とペットを、Live2D のように動かす。今までの絵（ふつう・笑顔・驚き）に網目をかぶせて曲げるので、追加の画像はいらない（WebGL2、追加ソフトなし）
+- `live.js`＝しくみ、`live-setup.js`＝服・ペットごとの設定（どこが髪で、どこがしっぽか）。**設定のない服・ペットは、今までどおり止まった絵**で出る
+- 流れ: `drawBulan()` / `drawPet()` / ホームのペットの場所が `<img>` を出す → 用意ができたら `<canvas>` を重ねて `<img>` をかくす。動くのは画面に Bulan 1人とペット1匹だけで、canvas は使いまわす。ポップアップの中と一覧は止まった絵
+- 重くしないため: 最初の表示がすんでから読む（`loadLive()`、index.html の `LIVE_FILES`）、見えていない間は止まる、ふだんは1秒30コマ、絵は表示の大きさに縮めて持つ
+- 止める: 設定の「Bulan とペットを動かす」（`S.settings.motion`）。端末の「動きを減らす」がオンなら、はじめから止まっている
+- **服を足すとき**: `tools/motion/measure.py` で `face` をはかり、`COORDS` に、髪と体の境目（`L` / `R`）・すそ（`skirt`）・ゆれるもの（`move`）を書く。ペットは `PETS` に、目・口・首の位置とゆれるものを書く
+- 確認: https://ykdtmnhnddsbba-jj.github.io/indonesia-techo/motion/?c=coord-hoodie&p=pet-madu で1つずつ見られる（サイトからのリンクはない。ひみつの服も見えるので、娘には教えない）
+- 直したら、index.html の `LIVE_FILES` と `motion/index.html` の `?v=` を上げる
 
 ## 変更メモ
 - 2026-12-20: 会話モード／クイズの入力判定で、ハイフン類・全角英数・引用符・句読点・重複語の空白（buku buku）の違いを無視するようにした。

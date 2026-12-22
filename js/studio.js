@@ -60,7 +60,7 @@ function studioRoom(){
   // 前の絵の上に重ねて、ふわっと入れかえる（ちらつかせない）
   const old = box.querySelector(".home-room:last-child");
   box.appendChild(el);
-  drawBulan(el.querySelector(".who"), S.outfit.coord, "sleepy", "full");
+  drawBulan(el.querySelector(".who"), S.outfit.coord, "sleepy", "full"); liveSlots(el);
   if (old) {
     old.querySelectorAll("[id]").forEach(e => { if (!e.closest("svg")) e.removeAttribute("id"); });
     el.classList.add("swap");

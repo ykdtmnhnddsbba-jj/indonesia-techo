@@ -112,6 +112,7 @@ function renderHome(){
     if (HOME_EDIT) return;
     $(".home-say").textContent = Talk.tap();
     drawHomeBulan(Math.random() < .5 ? "happy" : "sleepy");
+    if (window.Live) Live.talk(true, 1300);
   });
   $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
   $("#go-study").addEventListener("click", () => go("lessons"));

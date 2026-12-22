@@ -2,6 +2,8 @@
    共通ライブラリ ../portal/lib/techo-google.js（リダイレクト方式のログイン・drive.file）を使う。
    ・読み込めないときは保存しない（他の端末の記録を消さないため）
    ・端末ごとの設定（つないだか・ファイルID・前回同期した時点の数値）は localStorage "indonesia.cloud" に置き、記録には入れない
+   ・Google のログイン（アクセストークン）は1時間で切れる決まりなので、画面を動かさずに裏の小さな枠で取り直す（renewToken）。
+     取り直せないときも記録は端末に残り、次につながったときに合流する
    ここは関数の定義だけ。起動は index.html の最後で cloudStartup() を呼ぶ。 */
 "use strict";
 
@@ -92,6 +94,87 @@ function mergeState(L, R, B){
 }
 const counterSnap = s => { const o = {}; for (const p of COUNTERS) setP(o, p, getP(s, p)); return o; };
 
+/* ---------- ログインの更新（画面は動かない） ----------
+   見えない枠で prompt=none の認証を開く。Google のログインと許可が生きていれば、新しいトークンがすぐ返る。
+   戻り先はこのサイト自身。枠の中では index.html の先頭のスクリプトが結果を親に渡して、そこで止まる。 */
+const TOKEN_KEY = "techo_gauth_tok", STATE_KEY = "indonesia_gauth_state";   // 共通ライブラリと同じ置き場
+const RENEW_BEFORE = 10 * 60000, RENEW_WAIT = 10 * 60000;
+let renewing = null, renewRetryAt = 0, renewFail = "", timeouts = 0, savedDuringSync = false;
+function authUrl(state, prompt){
+  const q = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/index\.html$/, ""), response_type: "token", scope: GA.DRIVE, state, include_granted_scopes: "true" });
+  if (prompt) q.set("prompt", prompt);
+  const hint = cloudConf().hint;       // 端末に Google アカウントが2つ以上あるとき、どれを使うか
+  if (hint) q.set("login_hint", hint);
+  return "https://accounts.google.com/o/oauth2/v2/auth?" + q;
+}
+const newState = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+function renewToken(){
+  if (renewing) return renewing;
+  if (Date.now() < renewRetryAt) return Promise.resolve(false);
+  if (navigator.onLine === false) { renewFail = "offline"; return Promise.resolve(false); }
+  renewing = new Promise(done => {
+    const state = newState(), f = document.createElement("iframe");
+    let timer;
+    const finish = (ok, why) => { clearTimeout(timer); removeEventListener("message", onMsg); f.remove(); renewFail = ok ? "" : why; timeouts = why === "timeout" ? timeouts + 1 : 0; if (ok) setCloudConf({ frameOk: true }); renewRetryAt = ok ? 0 : Date.now() + (why === "timeout" ? 60000 : RENEW_WAIT); done(ok); };
+    const onMsg = e => {
+      if (e.origin !== location.origin || e.source !== f.contentWindow || !e.data || e.data.type !== "gekka-auth") return;
+      const p = new URLSearchParams(String(e.data.hash).slice(1));
+      if (p.get("state") !== state) return;
+      const t = p.get("access_token");
+      if (!t) return finish(false, p.get("error") || "error");
+      localStorage.setItem(TOKEN_KEY, JSON.stringify({ t, e: Date.now() + (+p.get("expires_in") || 3600) * 1000, scope: p.get("scope") || GA.DRIVE }));
+      finish(true);
+    };
+    addEventListener("message", onMsg);
+    timer = setTimeout(() => finish(false, "timeout"), 10000);
+    f.hidden = true; f.style.display = "none"; f.title = "Google ログインの更新"; f.src = authUrl(state, "none");
+    document.body.append(f);
+  }).finally(() => { renewing = null; });
+  return renewing;
+}
+/* 使えるトークンを用意する。残り時間が少なければ早めに取り直す */
+async function ensureToken(){
+  const t = GA && GA.token();
+  if (t && t.e - Date.now() > RENEW_BEFORE) return true;
+  return (await renewToken()) || tokenOk();
+}
+function dropToken(){ try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+/* つなげなかったときの表示: 通信のせいなら「保存待ち」（あとで自動）、ログインのせいなら「再接続」 */
+const waitState = () => setCloud(renewFail === "offline" || (renewFail === "timeout" && timeouts < 3) ? "dirty" : "need");
+/* 見えない枠では取り直せないブラウザ（サードパーティ Cookie を止めているなど）のための予備。
+   開いた直後に、ホームで何も開いていないときだけ、画面ごと無言でログインし直す。だめだったら半日はくり返さない */
+function topLevelRenew(){
+  if (cloudConf().frameOk || renewFail === "offline" || Date.now() - (cloudConf().topTryAt || 0) < 12 * 3600000) return;
+  const until = Date.now() + 30000;
+  const t = setInterval(() => {
+    if (Date.now() > until || tokenOk() || document.hidden) return clearInterval(t);
+    if (inLesson() || CUR_VIEW !== "home" || document.querySelector("#modal.show")) return;
+    clearInterval(t);
+    if (!GA.silentOk()) return;
+    setCloudConf({ topTryAt: Date.now() });
+    const state = newState();
+    localStorage.setItem(STATE_KEY, state); sessionStorage.setItem(STATE_KEY, state);
+    location.href = authUrl(state, "none");
+  }, 500);
+}
+/* 押してつなぎ直す。前に使ったアカウントが分かっていれば、えらぶ画面を飛ばす */
+function reconnect(){
+  if (!cloudConf().hint) { GA.redirect("select_account", GA.DRIVE); return; }
+  const state = newState();
+  localStorage.setItem(STATE_KEY, state); sessionStorage.setItem(STATE_KEY, state);
+  location.href = authUrl(state, "");
+}
+async function rememberAccount(){
+  if (cloudConf().hint) return;
+  try { const r = await GA.fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)"); const j = r.ok && await r.json(); if (j && j.user && j.user.emailAddress) setCloudConf({ hint: j.user.emailAddress }); } catch (e) {}
+}
+/* 開いているあいだの見回り: 切れる前に取り直し、保存待ちがあれば送る */
+async function cloudTick(){
+  if (!GA || !cloudConf().linked || document.hidden || syncing) return;
+  if (!(await ensureToken())) { waitState(); return; }
+  if (cloudState === "dirty" || cloudState === "need") cloudSync(false);
+}
+
 /* ---------- 同期 ---------- */
 function tokenOk(){ const t = GA && GA.token(); return !!(t && Date.now() < t.e - 60000); }
 function setCloud(state, err){ cloudState = state; cloudErr = err || ""; paintCloudChip(); if (typeof CUR_VIEW !== "undefined" && CUR_VIEW === "settings" && !inLesson()) renderSettings(); }
@@ -103,42 +186,66 @@ function paintCloudChip(){
   const [t, cls] = conf.linked ? (map[cloudState] || map.ok) : map.off;
   c.innerHTML = t && ic("cloud") + esc(t); c.className = "cloud-chip " + cls; c.hidden = !t;
 }
-async function cloudSync(interactive){
+async function cloudSync(interactive, retried){
   if (syncing || !GA) return false;
-  if (!tokenOk()) { if (interactive) { GA.redirect("select_account", GA.DRIVE); return false; } setCloud("need"); return false; }
-  syncing = true; setCloud("busy");
+  syncing = true; savedDuringSync = false; setCloud("busy");
+  let again = false;
   try {
+    if (interactive) renewRetryAt = 0;
+    if (!(await ensureToken())) {
+      waitState();
+      if (interactive && renewFail === "offline") toast("いまは通信できないみたい。記録はこの端末に残っているよ");
+      else if (interactive) reconnect();
+      return false;
+    }
     const conf = cloudConf();
-    let merged = null;
+    let merged = null, sent = null;
+    if (conf.topTryAt) setCloudConf({ topTryAt: 0 });
     // 読めなければ syncFile が例外を出す → 書かない
     const id = await GA.syncFile(DRIVE_NAME, conf.fileId || null, remote => {
-      merged = mergeState(S, remote, conf.base || {});
+      // 前回、書きこめたのに返事だけ届かなかったとき（電波が切れたなど）は、送った時点の数を基準にする
+      const base = conf.sentAt && remote && remote.updated_at === conf.sentAt ? conf.sentBase : conf.base;
+      merged = mergeState(S, remote, base || {});
       S = Object.assign(freshState(), merged);
       ensureLearnState();
       if (typeof migrateOutfit === "function") migrateOutfit(S);
       localStorage.setItem(KEY, JSON.stringify(S));
-    }, () => JSON.stringify(S, null, 1));
-    setCloudConf({ linked: true, pending: false, fileId: id, base: counterSnap(S), lastSync: new Date().toISOString() });
-    setCloud("ok");
+      // ここで合流ずみ。書きこみに失敗しても、次に同じ分を二重に足さない
+      if (remote && remote.v && remote.streak) setCloudConf({ base: counterSnap(remote) });
+    }, () => { sent = counterSnap(S); setCloudConf({ sentAt: S.updated_at, sentBase: sent }); return JSON.stringify(S, null, 1); });
+    // 送っている間に増えた分は、次の同期で送る（base は送った時点の数）
+    setCloudConf({ linked: true, pending: false, fileId: id, base: sent, sentAt: null, sentBase: null, lastSync: new Date().toISOString() });
+    const more = savedDuringSync;
+    setCloud(more ? "dirty" : "ok");
+    rememberAccount();
     if (!inLesson() && typeof CUR_VIEW !== "undefined" && CUR_VIEW !== "settings") VIEWS[CUR_VIEW]();
+    savedDuringSync = more;   // 描き直しの中の保存では、くり返し同期しない
     return true;
   } catch (e) {
-    if (e && e.forget) setCloudConf({ fileId: null });
-    const msg = e && e.status === 403 ? "Google ドライブに入れませんでした（403）。ファミリーリンクの許可か、テストユーザーの登録を確認してね" : (e && e.message) || "同期できませんでした";
-    setCloud(interactive ? "bad" : "need", msg);
-    if (interactive) toast(msg);
     console.warn(e);
+    if (e && e.forget) setCloudConf({ fileId: null });
+    if (e && e.status === 401) { dropToken(); if (!retried) { again = true; return false; } }
+    const net = !(e && e.status) || e.status >= 500 || e.status === 429;
+    const msg = e && e.status === 403 ? "Google ドライブに入れませんでした（403）。ファミリーリンクの許可か、テストユーザーの登録を確認してね"
+      : net ? "いまは同期できなかったよ。記録はこの端末に残っていて、あとで自動で送るよ" : (e && e.message) || "同期できませんでした";
+    setCloud(net || (e && e.forget) ? "dirty" : e && e.status === 401 ? "need" : "bad", msg);
+    if (interactive) toast(msg);
     return false;
-  } finally { syncing = false; }
+  } finally {
+    syncing = false;
+    if (again) return cloudSync(interactive, true);
+    if (savedDuringSync) queueSync();
+  }
 }
 /* 保存のたびに呼ばれる（少し待ってまとめて同期） */
+function queueSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(() => cloudSync(false), 3000); }
 function cloudOnSaved(){
-  if (!cloudConf().linked || syncing) return;
+  if (!cloudConf().linked) return;
+  if (syncing) { savedDuringSync = true; return; }
   setCloud("dirty");
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { if (tokenOk()) cloudSync(false); else setCloud("need"); }, 3000);
+  queueSync();
 }
-function cloudUnlink(){ setCloudConf({ linked: false }); setCloud("off"); toast("この端末のクラウド保存を止めたよ（ドライブのファイルはそのまま）"); }
+function cloudUnlink(){ clearTimeout(syncTimer); setCloudConf({ linked: false, hint: "" }); setCloud("off"); toast("この端末のクラウド保存を止めたよ（ドライブのファイルはそのまま）"); }
 function cloudStartup(){
   GA = window.TechoGoogle ? TechoGoogle.create({ site: "indonesia", clientId: () => CLIENT_ID }) : null;
   const chip = document.getElementById("cloudChip"); if (chip) chip.addEventListener("click", () => cloudSync(true).then(ok => ok && toast("同期したよ")));
@@ -146,10 +253,11 @@ function cloudStartup(){
   if (cloudMsg) setTimeout(() => toast(cloudMsg), 600);
   const conf = cloudConf();
   if (!GA) { if (conf.linked) setCloud("bad", "共通ファイルを読み込めませんでした。通信を確認してね"); return; }
-  if (tokenOk()) { if (conf.linked || conf.pending) { setCloudConf({ pending: false }); cloudSync(false); } return; }
-  if (!conf.linked) { paintCloudChip(); return; }
-  if (!GA.silentOk()) { setCloud("need"); return; }
-  GA.redirect("none", GA.DRIVE);  // 無言で再ログイン（5分に1回まで）
+  setInterval(cloudTick, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) cloudTick(); });
+  addEventListener("online", () => { renewRetryAt = 0; cloudTick(); });
+  if (conf.pending && !conf.linked) { setCloudConf({ pending: false }); if (tokenOk()) cloudSync(false); return; }
+  if (conf.linked) cloudSync(false).then(ok => { if (!ok && !tokenOk()) topLevelRenew(); }); else paintCloudChip();
 }
 function cloudConnect(){
   if (!GA) return toast("共通ファイルを読み込めませんでした。通信を確認してね");
@@ -163,7 +271,7 @@ function cloudCardHtml(){
   const last = conf.lastSync ? new Date(conf.lastSync).toLocaleString("ja-JP") : "まだ";
   const status = !GA ? "共通ファイルを読み込めませんでした（通信を確認してね）"
     : !conf.linked ? "この端末はまだつないでいないよ"
-    : { ok: "つながっています", busy: "同期中…", dirty: "保存待ち（数秒で保存されるよ）", need: "ログインが切れています。「今すぐ同期」でつなぎ直してね", bad: "エラー：" + cloudErr }[cloudState] || "つながっています";
+    : { ok: "つながっています", busy: "同期中…", dirty: "保存待ち（数秒で保存されるよ）", need: "Google のログインをもう一度してね。「今すぐ同期」を押すだけ（記録はこの端末に残っているよ）", bad: "エラー：" + cloudErr }[cloudState] || "つながっています";
   return `<div class="card"><div class="h2">クラウド保存<small>Google Drive</small></div>
     <p class="sub" style="margin-top:0">記録を自分の Google ドライブ（${DRIVE_NAME}）に保存して、スマホとタブレットで同じ記録を使えるようにするよ。どちらの端末でも、同じ Google アカウントでつないでね。</p>
     <p style="margin:6px 0">状態：<b style="color:${cloudState === "bad" || cloudState === "need" ? "var(--bad)" : "var(--moon)"}">${esc(status)}</b><br><span class="sub">前回の同期：${esc(last)}</span></p>

@@ -426,7 +426,7 @@
     const h = chatState().hist || [];
     if (h.length) {
       CH.restoring = true;
-      h.forEach(m => m.w === "me" ? chPush(`<div class="ch-u">${esc(m.t)}</div>`, "me") : chBulan({ id: m.id, ja: m.ja, noRec: true }));
+      h.forEach(m => m.w === "me" ? chPush(chMine(m.t), "me") : chBulan({ id: m.id, ja: m.ja, noRec: true }));
       CH.restoring = false;
       chPush(`<div class="ch-hist-sep">── ここまでが前の会話 ──</div>`, "sep");
     }
@@ -544,7 +544,7 @@
     const near = chGuess(raw, [...chDb().pool.values(), ...chIntentCands()], 3);
     if (unk.length) CH.pending = unk[0];
     const toks = chSpell(chCanon(chTok(raw)).toks).toks;
-    const gloss = !unk.length && toks.length > 1 ? `<div class="ch-gloss">${toks.map(w => `<span><b>${esc(chDb().caseOf[w] || w)}</b>${esc(chWordJa(w) || "")}</span>`).join("")}</div>
+    const gloss = !unk.length && toks.length > 1 ? `<div class="ch-gloss">${chGlossHtml(chShow(toks))}</div>
       <div class="ch-jaonly">ぜんぶ知ってる言葉。本にある文とはちがうけど、通じるかも。似た文とくらべてみて。</div>` : "";
     const F = fx();
     if (near.length) {

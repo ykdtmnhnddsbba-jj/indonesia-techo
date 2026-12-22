@@ -382,15 +382,14 @@ function chFixText(f){
   return "";
 }
 const CH_FIX_G = { neg: f => f.to === "belum" || f.from === "belum" ? "g4-7a" : "g1-6a", order: () => "g1-3a", gq: f => f.g };
-// 直した文の表示（ちがうところを光らせる）
+// 直した文の、ちがう言葉の番号（chGlossHtml が光らせる）
 function chDiff(orig, fixed){
   const a = orig, b = fixed;
   const L = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   const keep = new Set(); let i = 0, j = 0;
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { keep.add(j); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
-  const c = Object.assign({}, chDb().caseOf, CH_RAWCASE);
-  return b.map((w, k) => { let s = c[w] || w; if (k === 0) s = s.charAt(0).toUpperCase() + s.slice(1); return keep.has(k) ? esc(s) : `<b class="ch-new">${esc(s)}</b>`; }).join(" ");
+  return new Set(b.map((w, k) => k).filter(k => !keep.has(k)));
 }
 
 /* ---------- 「こういう意味？」 ---------- */
@@ -615,6 +614,7 @@ function chatState(){
   if (!S.chat.day || S.chat.day.d !== today()) S.chat.day = { d: today(), got: [], free: 0 };   // 今日しずくをもらった話題・自由会話
   if (S.settings.chatVoice == null) S.settings.chatVoice = true;
   if (S.settings.chatJa == null) S.settings.chatJa = true;
+  if (S.settings.chatWord == null) S.settings.chatWord = true;   // 1語ずつの意味（js/chat-gloss.js）
   return S.chat;
 }
 const chSceneOpen = sc => typeof cleared === "function" ? (cleared(sc.need) || !!S.done[sc.need]) : !!S.done[sc.need];
@@ -672,7 +672,7 @@ function startChat(sc){
     const h = chatState().hist || [];
     if (h.length) {
       CH.restoring = true;
-      h.forEach(m => m.w === "me" ? chPush(`<div class="ch-u">${esc(m.t)}</div>`, "me") : chBulan({ id: m.id, ja: m.ja, noRec: true }));
+      h.forEach(m => m.w === "me" ? chPush(chMine(m.t), "me") : chBulan({ id: m.id, ja: m.ja, noRec: true }));
       CH.restoring = false;
       chPush(`<div class="ch-hist-sep">── ここまでが前の会話 ──</div>`, "sep");
     } else chBulan({ id: `Selamat ${chGreetNow()}!`, ja: "……いらっしゃい。なにか話して。下のボタンから選んでもいいよ。" });
@@ -685,9 +685,10 @@ function renderChat(){
   app.innerHTML = `<div class="topbar"><button class="close" id="x" aria-label="もどる">${ic("close")}</button>
       <div class="grow"><div class="h2" style="margin:0;font-size:16px">${sc ? esc(sc.title) : "自由におしゃべり"}<small>${sc ? esc(sc.sub) : "Ngobrol bebas"}</small></div>
       ${sc ? `<div class="bar" style="margin-top:4px"><i id="c-prog" style="width:0%"></i></div>` : ""}</div>
+      <button class="close ch-tog ch-tog-w ${S.settings.chatWord ? "on" : ""}" id="c-word" aria-label="1語ずつの意味を出す" aria-pressed="${!!S.settings.chatWord}">単語</button>
       <button class="close ch-tog ${S.settings.chatJa ? "on" : ""}" id="c-ja" aria-label="訳を出す">訳</button>
       <button class="close ch-tog ${S.settings.chatVoice ? "on" : ""}" id="c-voice" aria-label="自動で読み上げ">${ic("speaker")}</button></div>
-    <div id="c-log" class="ch-log ${S.settings.chatJa ? "" : "noja"}"></div>
+    <div id="c-log" class="ch-log ${S.settings.chatJa ? "" : "noja"} ${S.settings.chatWord ? "" : "noword"}"></div>
     <div class="ch-input" id="c-input">
       <div class="ch-tools" id="c-tools"></div>
       <form id="c-form" class="ch-form" autocomplete="off"><textarea id="c-text" rows="1" autocapitalize="sentences" spellcheck="false" placeholder="インドネシア語で入力（改行できるよ）" maxlength="300"></textarea>
@@ -695,6 +696,7 @@ function renderChat(){
     </div>`;
   $("#x").addEventListener("click", () => { if (CH.mode === "scene" && !CH.end && CH.ti > 0) chQuitAsk(); else renderChatMenu(); });
   $("#c-ja").addEventListener("click", () => { S.settings.chatJa = !S.settings.chatJa; save(); $("#c-ja").classList.toggle("on", S.settings.chatJa); $("#c-log").classList.toggle("noja", !S.settings.chatJa); });
+  $("#c-word").addEventListener("click", () => { const on = S.settings.chatWord = !S.settings.chatWord; save(); $("#c-word").classList.toggle("on", on); $("#c-word").setAttribute("aria-pressed", on); $("#c-log").classList.toggle("noword", !on); toast(on ? "言葉の下に意味を出すよ" : "かくしたよ。言葉をタップすると意味が出るよ"); });
   $("#c-voice").addEventListener("click", () => { S.settings.chatVoice = !S.settings.chatVoice; save(); $("#c-voice").classList.toggle("on", S.settings.chatVoice); });
   $("#c-form").addEventListener("submit", e => { e.preventDefault(); chSend(); });
   const ta = $("#c-text"); ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; });
@@ -730,11 +732,13 @@ function chPush(html, cls){
   const d = document.createElement("div"); d.className = "ch-msg " + cls; d.innerHTML = html;
   log.appendChild(d); chScroll(); return d;
 }
+// 自分の吹き出し（意味は、言葉をタップしたときだけ。日本語と、改行のある文はそのまま）
+const chMine = t => `<div class="ch-u">${chJa(t) || /\n/.test(t) || !/[a-z]/i.test(t) ? esc(t) : chGlossHtml(t)}</div>`;
 // Bulan の吹き出し { id, ja, note }
 function chBulan(r, extra){
   if (!r) return;
   if (!r.noRec) chRec({ w: "b", id: r.id || "", ja: r.ja || "" });
-  const idPart = r.id ? `<div class="ch-id"><button class="speak sm" data-say="${esc(r.id)}" aria-label="読み上げ">${ic("speaker")}</button><span>${esc(r.id)}</span></div>` : "";
+  const idPart = r.id ? `<div class="ch-id"><button class="speak sm" data-say="${esc(r.id)}" aria-label="読み上げ">${ic("speaker")}</button><div class="ch-line">${chGlossHtml(r.id, r.ja)}</div></div>` : "";
   const jaPart = r.ja ? `<div class="${r.id ? "ch-ja" : "ch-jaonly"}">${esc(r.ja)}</div>` : "";
   const d = chPush(`<div class="ch-face"></div><div class="ch-b">${idPart}${jaPart}${extra || ""}</div>`, "bulan");
   if (d && typeof drawBulan === "function") { migrateOutfit(S); drawBulan(d.querySelector(".ch-face"), S.outfit.coord, r.mood || "happy", "face"); }
@@ -761,6 +765,13 @@ function chBulanTurn(){
 }
 function chLogClick(e){
   const s = e.target.closest("[data-say]"); if (s) return speak(s.dataset.say);
+  const w = e.target.closest(".ch-w"); if (w) return chGTap(w);
+  const cw = e.target.closest("[data-cw]");
+  if (cw) {   // 「こういう意味？」の文の、1語ずつの意味をひらく
+    const box = cw.parentNode; cw.setAttribute("aria-expanded", box.classList.toggle("open"));
+    if (!box.querySelector(".ch-cand-g")) box.insertAdjacentHTML("beforeend", `<div class="ch-cand-g">${chGlossHtml(cw.dataset.cw, cw.dataset.t)}</div>`);
+    return;
+  }
   const u = e.target.closest("[data-use]");
   if (u) { const i = $("#c-text"); if (i) { i.value = u.dataset.use; i.focus(); } return; }
   const lk = e.target.closest("[data-lok],[data-lng]");
@@ -775,7 +786,7 @@ function chSend(){
   if (!raw || CH.end) return;
   inp.value = ""; inp.style.height = "auto";
   chRec({ w: "me", t: raw });
-  chPush(`<div class="ch-u">${esc(raw)}</div>`, "me");
+  chPush(chMine(raw), "me");
   setTimeout(() => CH.mode === "scene" ? chAnswerScene(raw) : chAnswerFree(raw), 380);
 }
 // 直しの吹き出し
@@ -790,9 +801,9 @@ function chFixBox(raw, res, title){
   const lines = res.fixes.map(chFixText).filter(Boolean);
   const gid = res.fixes.map(f => CH_FIX_G[f.type] && CH_FIX_G[f.type](f)).find(Boolean);
   const g = gid && typeof GRAMMAR === "function" ? GRAMMAR(gid) : null;
-  const sent = shown ? esc(shown) : chDiff(orig, fixed) + (ask ? "?" : ".");
+  const text = shown || chShow(fixed, ask);
   return `<div class="ch-fix"><div class="ch-fix-h">${title || ic("pencil") + "こう言うと、もっといいよ"}</div>
-    ${changed ? `<div class="ch-fix-s"><button class="speak sm" data-say="${esc(shown || chShow(fixed, ask))}">${ic("speaker")}</button><span>${sent}</span></div>` : ""}
+    ${changed ? `<div class="ch-fix-s"><button class="speak sm" data-say="${esc(text)}">${ic("speaker")}</button><div class="ch-line">${chGlossHtml(text, shown ? res.tgt.pool.ja : null, shown ? null : chDiff(orig, fixed))}</div></div>` : ""}
     ${lines.map(l => `<div class="ch-fix-w">・${l}</div>`).join("")}
     ${g && !isMarkedG(g.id) ? `<button class="ch-chip" data-gmark="${esc(g.id)}">${ic("star-o")}「${esc(g.title)}」を苦手ノートへ</button>` : ""}</div>`;
 }
@@ -835,7 +846,7 @@ function chAnswerScene(raw){
     if (ng.o.g) S.weakG[ng.o.g] = (S.weakG[ng.o.g] || 0) + 1;
     const g = ng.o.g && GRAMMAR(ng.o.g);
     chBulan({ id: "", ja: "……おしい。" }, `<div class="ch-fix"><div class="ch-fix-w">${ng.o.why}</div>
-      <div class="ch-fix-s"><button class="speak sm" data-say="${esc(t.model)}">${ic("speaker")}</button><span>${esc(t.model)}</span></div>
+      <div class="ch-fix-s"><button class="speak sm" data-say="${esc(t.model)}">${ic("speaker")}</button><div class="ch-line">${chGlossHtml(t.model, t.mja)}</div></div>
       ${g && !isMarkedG(g.id) ? `<button class="ch-chip" data-gmark="${esc(g.id)}">${ic("star-o")}「${esc(g.title)}」を苦手ノートへ</button>` : ""}</div><div class="ch-jaonly">もう一度、打ってみて。</div>`);
     save(); return;
   }
@@ -892,7 +903,7 @@ function chNotUnderstood(raw, t){
     ${chCands(list)}<div class="ch-jaonly">${list === models || CH.tries >= 2 ? `お手本をまねして打ってみて。こまったら「› とばす」でもいいよ。` : "タップすると入力欄に入るよ。"}</div>`);
 }
 function chCands(list){
-  return `<div class="ch-cands">${list.map(c => `<button class="ch-cand" data-use="${esc(c.id.replace(/～/g, ""))}"><span class="ch-id-s">${esc(c.id)}</span><span class="ch-ja-s">${esc(c.ja || "")}</span></button>`).join("")}</div>`;
+  return `<div class="ch-cands">${list.map(c => `<div class="ch-cand-b"><button class="ch-cand" data-use="${esc(c.id.replace(/～/g, ""))}"><span class="ch-id-s">${esc(c.id)}</span><span class="ch-ja-s">${esc(c.ja || "")}</span></button><button type="button" class="ch-cand-w" data-cw="${esc(c.id)}" data-t="${esc(c.ja || "")}" aria-expanded="false">単語</button></div>`).join("")}</div>`;
 }
 function chJaHelp(raw, t){
   const near = chGuess(raw, [...(t ? [{ id: t.model, ja: t.mja }] : []), ...chDb().pool.values()], 3);
@@ -909,7 +920,7 @@ function chHint(){
 }
 function chSkip(){
   const t = CH.sc.turns[CH.ti];
-  chBulan({ id: "", ja: "……じゃあ、こう答えればよかったよ。" }, `<div class="ch-fix"><div class="ch-fix-s"><button class="speak sm" data-say="${esc(t.model)}">${ic("speaker")}</button><span>${esc(t.model)}</span></div><div class="ch-fix-w">${esc(t.mja)}</div></div>`);
+  chBulan({ id: "", ja: "……じゃあ、こう答えればよかったよ。" }, `<div class="ch-fix"><div class="ch-fix-s"><button class="speak sm" data-say="${esc(t.model)}">${ic("speaker")}</button><div class="ch-line">${chGlossHtml(t.model, t.mja)}</div></div><div class="ch-fix-w">${esc(t.mja)}</div></div>`);
   recDay().q++;
   CH.ti++; save();
   if (CH.ti >= CH.sc.turns.length) return setTimeout(chFinishScene, 900);
@@ -979,7 +990,7 @@ function chAnswerFree(raw){
   if (unk.length) CH.pending = unk[0];
   // 知っている言葉だけなら、1語ずつの意味を見せる（本にない文でも、正しいことがあるから）
   const toks = chSpell(chCanon(chTok(raw)).toks).toks;
-  const gloss = !unk.length && toks.length > 1 ? `<div class="ch-gloss">${toks.map(w => `<span><b>${esc(chDb().caseOf[w] || w)}</b>${esc(chWordJa(w) || "")}</span>`).join("")}</div>
+  const gloss = !unk.length && toks.length > 1 ? `<div class="ch-gloss">${chGlossHtml(chShow(toks))}</div>
     <div class="ch-jaonly">ぜんぶ知ってる言葉。本にある文とはちがうけど、通じるかも。似た文とくらべてみて。</div>` : "";
   if (near.length) chBulan({ id: "", ja: gloss ? "……1つずつ見ると、こういう言葉。" : "……こういう意味？" }, `${gloss}${unk.length ? `<div class="ch-fix-w">「${unk.map(esc).join("、")}」は、まだ図書室の本にない言葉かも。</div>` : ""}${chCands(near)}<div class="ch-jaonly">タップすると入力欄に入るよ。</div>`);
   else chBulan({ id: "", ja: unk.length ? `……「${unk[0]}」って、どういう意味？日本語で教えて。そしたら覚えるよ。` : "……ごめん、まだうまく答えられない。下のボタンの文から話してみて。" });

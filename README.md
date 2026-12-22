@@ -45,6 +45,7 @@
 - テーマ: `js/shop.js` の `THEMES` と、`index.html` の `[data-theme=名前]`（2か所: 地の色／「テーマごとの仕上げ」に見出しの絵・金属の色・四すみの飾り・部屋の光）。見出しの絵は `img/theme/<名前>.webp`、一覧用は `img/theme/t/`。使っているテーマの1枚だけ読みこむ。窓の外の天気は `js/home.js` の `windowWeather()`
 - 行事の家具: `js/campaign.js` の `CAMP_DECOR`（`ev` に行事の ID、`d` は一言の説明）。ごほうびの `decor` は、1つなら文字、2つなら配列
 - 部屋の画角: 絵の座標は 100×120 で、その上に天井を見せる分 `HOME_TOP`（18）をたす。変えるときは `.home-room` の縦横比と `tools/room-art/layers.py` の `TOP` もそろえる
+- 広い部屋の試作: `wide/`（リンクなし・記録にさわらない）。横に動かすと、奥行きの倍率 f ごとに絵がずれる。床と天井は「横ずらし＋かたむけ」。絵は `tools/room-art/wide.py` → `wpost.py`
 - 部屋のプレビュー: `js/studio.js`。ホームの「模様がえ」とショップの「インテリア」が同じ部品を使う。選んだものを、いまの自分の部屋に置いた姿で見せ、「買う」「使う」「置く」を押したときだけ `S.home` に書く。一覧は「持っているもの」と「まだ持っていないもの」の2段（`studioSections()`）
 - 飾り部屋: `js/room.js`（45個の飾りと置き場所）。絵は `img/room/<ID>.webp`、一覧用は `img/room/t/<ID>.webp`、背景は `trophy-room.webp`。実績を解除すると、`badge` が同じ飾りが部屋に届く。まだのものは影で見せる
 

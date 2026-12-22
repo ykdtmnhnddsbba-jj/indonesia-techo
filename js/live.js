@@ -347,7 +347,7 @@ class LivePic {
 /* ---------- 画面とのつなぎ ---------- */
 const CSS = `.live{position:absolute;inset:0;width:100%;height:100%;display:block}
 canvas.live.pet{inset:auto;width:calc(38% * var(--ps,1));height:auto;aspect-ratio:1;filter:none;opacity:1;transition:none;pointer-events:auto;touch-action:pan-y;bottom:0}
-.hero canvas.live.pet{left:-6%;width:calc(46% * var(--ps,1))}.stage canvas.live.pet{left:6%;bottom:8%}
+.hero canvas.live.pet{left:-6%;width:calc(46% * var(--ps,1))}.stage canvas.live.pet{left:calc(6% + var(--px,0%));bottom:8%}
 canvas.live.p{background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent) 50% 100%/76% 12% no-repeat}
 .live-heart{position:absolute;z-index:5;width:16px;height:16px;margin:-8px;pointer-events:none;fill:#e9a9c4;animation:liveUp 1.1s ease-out forwards}
 @keyframes liveUp{from{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}to{transform:translateY(-46px) scale(1);opacity:0}}`;
@@ -367,7 +367,7 @@ function place(sl, a){
   const L = sl.pic, cv = L.cv;
   if (sl.img && sl.img !== a.img) sl.img.style.visibility = "";
   sl.img = a.img; sl.host = a.host;
-  cv.className = "live" + (a.cls || ""); cv.style.setProperty("--ps", a.ps || 1);
+  cv.className = "live" + (a.cls || ""); cv.style.setProperty("--ps", a.ps || 1); cv.style.setProperty("--px", a.img.style.getPropertyValue("--px") || "0%");
   if (cv.parentNode !== a.host || cv.previousSibling !== a.img) a.img.after(cv);
   L.fit = () => {
     const w = cv.clientWidth, h = cv.clientHeight, [SW, SH] = L.s.size; if (!w || !h) return;

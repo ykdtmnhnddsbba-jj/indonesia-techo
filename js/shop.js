@@ -17,7 +17,7 @@ const THEMES = [
 ];
 // ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月 hening=静けさ bisik=ささやき rembulan=月 kado=プレゼント bintang=星。絵は img/pets/<ID>.webp ＋ _happy）
 // ev = キャンペーンでもらう季節限定のペット（しずくでは買えない。配る日は campaign.js の rewards に { pet: ID }）
-// sz = 表示の大きさの倍率（省略は1）。例: サモエドなら sz: 1.25
+// sz = 表示の大きさの倍率（省略は1）。px = きせかえの舞台で横にずらす分（%。マイナスは左）。はばの広い子が Bulan に重ならないように
 const PETS = [
   { id: "pet-malam", name: "マラム", kind: "黒猫", mean: "夜",       cost: 1800 },
   { id: "pet-madu",  name: "マドゥ", kind: "茶トラ猫", mean: "はちみつ", cost: 2000 },
@@ -25,7 +25,7 @@ const PETS = [
   { id: "pet-senja", name: "センジャ", kind: "三毛猫", mean: "夕ぐれ", cost: 2400 },
   { id: "pet-kabut", name: "カブット", kind: "青灰猫", mean: "きり",   cost: 2600 },
   { id: "pet-fajar",   name: "ファジャル", kind: "狐", mean: "夜明け", cost: 2800 },
-  { id: "pet-salju",   name: "サルジュ", kind: "サモエド", mean: "雪",     cost: 3000, sz: 1.25 },
+  { id: "pet-salju",   name: "サルジュ", kind: "サモエド", mean: "雪",     cost: 3000, sz: 1.18, px: -8 },
   { id: "pet-purnama", name: "プルナマ", kind: "オオカミ", mean: "満月",         cost: 3200, sz: 1.15 },
   { id: "pet-hening",  name: "ヘニン", kind: "フクロウ", mean: "静けさ",     cost: 2400 },
   { id: "pet-bisik",   name: "ビシク", kind: "ゆうれい", mean: "ささやき",       cost: 2600, sz: 0.9 },
@@ -86,7 +86,7 @@ function drawPet(host, id, mood){
   const urls = petImg(id, mood); let i = 0;
   const im = document.createElement("img");
   im.className = "pet"; im.alt = petOf(id).name;
-  im.style.setProperty("--ps", petOf(id).sz || 1);   // 種類ごとの大きさ（猫=1、大きい犬=1.25 など）
+  im.style.setProperty("--px", (petOf(id).px || 0) + "%"); im.style.setProperty("--ps", petOf(id).sz || 1);   // 種類ごとの大きさ（猫=1）
   im.onload = () => im.classList.add("in");
   im.onerror = () => { if (++i < urls.length) im.src = urls[i]; else im.remove(); };
   im.src = urls[0];

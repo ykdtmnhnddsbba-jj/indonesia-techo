@@ -626,6 +626,9 @@ for i,k,f in SEASON2: A(i,k,f)
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kazari.py')).read(),'kazari.py','exec'))  # 実績の飾りの追加分
 for i,k,f in KAZARI: A(i,k,f)
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cards.py')).read(),'cards.py','exec'))  # 単語カードの絵
+for _f in('cards2.py','cards3.py'):
+    _p=os.path.join(os.path.dirname(os.path.abspath(__file__)),_f)
+    if os.path.exists(_p): exec(compile(open(_p).read(),_f,'exec'))
 for i,k,f in CARDS: A(i,k,f)
 if __name__=='__main__':
     import fnmatch,traceback

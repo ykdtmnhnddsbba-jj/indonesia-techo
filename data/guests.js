@@ -5,7 +5,7 @@
    頼みごと t: find=部屋でさがす / give=飲み物や食べ物をわたす / book=色で本をえらぶ / count=本を数えてわたす
    talk: お客さまからの質問。どの答えでもいい。a = [答え, 訳, お客さまの返事, 訳]
    人の名前は辞書の言葉から: pelita=ランプ・ともしび / bayang=かげ / Tarsi=tarsius（メガネザル）から作った名前
-     hujan=雨 / angin=風 は教材の言葉。raja=王 / melati=ジャスミン は Wiktionary（Indonesian）で確認 */
+     hujan=雨 / angin=風 / warna=色 は教材の言葉。raja=王 / melati=ジャスミン / laut=海 / kura-kura=カメ（Kura はここから作った名前）は Wiktionary（Indonesian）で確認 */
 "use strict";
 const GUESTS = [
   { id: "pelita", name: "Pelita", yomi: "プリタ", kind: "ランプの灯りの女の子", mean: "名前の pelita は「ともしび」", col: "#f2b765", gift: "decor-gs-pelita",
@@ -158,7 +158,70 @@ const GUESTS = [
       { id: "Kapan ulang tahun kamu?", ja: "誕生日はいつ？", a: [["Bulan Maret.", "3月", "Saya tidak akan lupa.", "忘れないわ"], ["Bulan Agustus.", "8月", "Saya juga bulan Agustus!", "わたしも8月！"], ["Bulan Desember.", "12月", "Di Jepang dingin, ya!", "日本は寒いころね！"]] },
       { id: "Kamu suka lagu Indonesia?", ja: "インドネシアの歌は好き？", a: [["Ya, saya suka.", "うん、好き", "Saya senang! Terima kasih.", "うれしい！ ありがとう"], ["Saya belum tahu.", "まだ知らない", "Ayo mendengarkan musik bersama nanti.", "あとでいっしょに音楽を聴きましょう"]] }
     ],
-    story: { title: "花の名前", lines: [["Ibu saya suka bunga melati.", "母は、ジャスミンの花が好き。"], ["Nama saya dari bunga itu.", "わたしの名前は、その花から。"], ["Sekarang ibu saya jauh.", "いま、母は遠くにいる。"], ["Saya rindu ibu saya.", "母に会いたい。"], ["Di sini ada bunga, ada kamu. Saya senang.", "ここには花があって、あなたがいる。うれしいわ。"]] } }
+    story: { title: "花の名前", lines: [["Ibu saya suka bunga melati.", "母は、ジャスミンの花が好き。"], ["Nama saya dari bunga itu.", "わたしの名前は、その花から。"], ["Sekarang ibu saya jauh.", "いま、母は遠くにいる。"], ["Saya rindu ibu saya.", "母に会いたい。"], ["Di sini ada bunga, ada kamu. Saya senang.", "ここには花があって、あなたがいる。うれしいわ。"]] } },
+  { id: "laut", name: "Laut", yomi: "ラウト", kind: "夜の海の船長さん", mean: "名前の laut は「海」", col: "#7fa6f0", gift: "decor-gs-laut",
+    asks: [
+      { t: "find", id: "Saya cari bunga.", ja: "花をさがしているんだ", want: "bunga" },
+      { t: "give", id: "Saya cari kopi.", ja: "コーヒーをさがしているんだ", ok: ["kopi"] },
+      { t: "count", id: "Saya cari empat buku.", ja: "本を4冊さがしているんだ", n: 4 },
+      { t: "book", id: "Saya cari buku biru.", ja: "青い本をさがしているんだ", ok: "biru" },
+      { t: "give", id: "Saya lapar. Saya mau ikan.", ja: "おなかがすいた。魚がほしいな", ok: ["ikan"] },
+      { t: "find", id: "Saya punya ikan kecil. Dia di mana?", ja: "小さな魚を飼っているんだ。どこにいる？", want: "ikan" },
+      { t: "give", id: "Saya tidak mau teh. Saya mau kopi panas.", ja: "お茶はいらない。熱いコーヒーがほしいな", ok: ["kopi"] },
+      { t: "find", id: "Teh saya di mana?", ja: "ぼくのお茶はどこかな？", want: "teh" },
+      { t: "book", id: "Malam ini hitam. Saya mau buku putih.", ja: "今夜はまっ黒だ。白い本がほしいな", ok: "putih" },
+      { t: "find", id: "Saya mau melihat bulan. Di mana jendela?", ja: "月を見たいんだ。窓はどこ？", want: "jendela" },
+      { t: "count", id: "Saya libur. Saya mau membaca tujuh buku.", ja: "休みなんだ。本を7冊読みたいな", n: 7 }
+    ],
+    talk: [
+      { id: "Kamu suka pantai?", ja: "ビーチは好き？", a: [["Ya, saya suka pantai.", "うん、好き", "Bagus. Pantai malam juga indah.", "いいね。夜のビーチも美しいよ"], ["Saya belum pernah melihat pantai.", "まだ見たことがない", "Ayo melihat pantai bersama nanti.", "いつかいっしょに見よう"]] },
+      { id: "Kamu suka jalan-jalan?", ja: "おでかけは好き？", a: [["Ya, sangat suka!", "うん、大好き！", "Saya juga. Setiap hari saya pergi jauh.", "ぼくも。毎日、遠くへ行くよ"], ["Tidak, saya suka di rumah.", "ううん、家が好き", "Rumah juga bagus.", "家もいいよね"]] },
+      { id: "Kamu mau minum apa?", ja: "何を飲みたい？", a: [["Saya mau teh.", "お茶がいい", "Teh panas enak, ya.", "温かいお茶はおいしいよね"], ["Saya mau kopi.", "コーヒーがいい", "Saya juga suka kopi.", "ぼくもコーヒーが好きだ"], ["Saya mau air.", "水がいい", "Air sangat bagus.", "水はとてもいいね"]] },
+      { id: "Kamu tidur jam berapa?", ja: "何時に寝るの？", a: [["Jam sepuluh.", "10時", "Bagus. Saya tidur jam satu.", "いいね。ぼくは1時に寝るよ"], ["Jam sebelas.", "11時", "Jangan lupa tidur, ya.", "寝るのを忘れないでね"]] }
+    ],
+    story: { title: "夜の海", lines: [["Malam ini saya pergi jauh.", "今夜、ぼくは遠くへ行った。"], ["Di luar sangat dingin.", "外は、とても寒い。"], ["Saya melihat lampu kecil di sini.", "ここに、小さなあかりが見えた。"], ["Lampu itu perpustakaan kamu.", "そのあかりは、きみの図書室だった。"], ["Terima kasih, saya bisa pulang.", "ありがとう。ぼくは帰ることができる。"]] } },
+  { id: "kura", name: "Kura", yomi: "クラ", kind: "100歳のカメのおじいさん", mean: "インドネシア語で kura-kura は「カメ」", col: "#9cc79a", gift: "decor-gs-kura",
+    asks: [
+      { t: "find", id: "Permisi, saya cari bunga.", ja: "すまんが、花をさがしておるんじゃ", want: "bunga" },
+      { t: "give", id: "Permisi, saya cari kopi.", ja: "すまんが、コーヒーをさがしておるんじゃ", ok: ["kopi"] },
+      { t: "count", id: "Saya cari satu buku.", ja: "本を1冊さがしておるんじゃ", n: 1 },
+      { t: "book", id: "Saya cari buku kuning.", ja: "黄色い本をさがしておるんじゃ", ok: "kuning" },
+      { t: "give", id: "Saya haus. Ada air?", ja: "のどがかわいた。水はあるかな？", ok: ["air"] },
+      { t: "find", id: "Saya mau duduk. Kursi di mana?", ja: "すわりたいんじゃ。いすはどこかな？", want: "kursi" },
+      { t: "find", id: "Maaf, saya lupa. Di mana buku saya?", ja: "すまん、忘れてしもうた。わしの本はどこかな？", want: "buku" },
+      { t: "book", id: "Mata saya sakit. Saya mau buku hijau.", ja: "目が痛いのう。緑の本がいいな", ok: "hijau" },
+      { t: "give", id: "Saya tidak makan ikan. Saya makan buah.", ja: "魚は食べん。くだものを食べるんじゃ", ok: ["buah"] },
+      { t: "find", id: "Saya mencari foto. Itu foto lama.", ja: "写真をさがしておる。古い写真じゃ", want: "foto" },
+      { t: "count", id: "Pelan-pelan, saya bisa membaca lima buku.", ja: "ゆっくりなら、本を5冊読めるぞ", n: 5 }
+    ],
+    talk: [
+      { id: "Berapa umur kamu?", ja: "何歳かな？", a: [["Umur saya lima belas tahun.", "15歳", "Bagus! Umur saya seratus tahun.", "いいのう！ わしは100歳じゃ"], ["Saya kelas dua SMP.", "中学2年生", "Kelas dua SMP! Bagus!", "中学2年生か！ いいのう！"], ["Umur Anda berapa?", "あなたは何歳ですか？", "Seratus tahun! Saya sudah lama di sini.", "100歳じゃ！ ここにはもう長くおる"]] },
+      { id: "Kamu punya kakek?", ja: "おじいさんはおるかな？", a: [["Ya, saya punya kakek.", "うん、いるよ", "Bagus! Saya juga kakek.", "いいのう！ わしも、おじいさんじゃ"], ["Tidak punya.", "いないよ", "Saya bisa menjadi kakek kamu.", "わしが、おじいさんになろう"]] },
+      { id: "Kamu belajar setiap hari?", ja: "毎日勉強しておるのかな？", a: [["Ya, setiap hari.", "うん、毎日", "Kamu sangat pandai!", "とてもかしこいのう！"], ["Kadang-kadang.", "ときどき", "Tidak apa-apa. Pelan-pelan, ya.", "だいじょうぶ。ゆっくりでな"]] },
+      { id: "Kamu capek hari ini?", ja: "今日はつかれたかな？", a: [["Ya, saya capek.", "うん、つかれた", "Silakan duduk. Saya juga mau duduk.", "すわりなさい。わしもすわろう"], ["Tidak, saya baik.", "ううん、元気", "Bagus! Ayo membaca.", "いいのう！ 本を読もう"]] }
+    ],
+    story: { title: "ゆっくりの旅", lines: [["Umur saya seratus tahun.", "わしは100歳じゃ。"], ["Saya berjalan sangat pelan-pelan.", "とてもゆっくり歩く。"], ["Kalau capek, saya duduk, lalu berjalan.", "つかれたら、すわって、それからまた歩く。"], ["Kamu juga bisa. Pelan-pelan, ya.", "きみもできる。ゆっくりでな。"], ["Semangat! Kakek ada di sini.", "がんばれ！ おじいさんが、ここにおるぞ。"]] } },
+  { id: "warna", name: "Warna", yomi: "ワルナ", kind: "絵かきの子ゾウ", mean: "名前の warna は「色」", col: "#e89ab0", gift: "decor-gs-warna",
+    asks: [
+      { t: "find", id: "Halo! Saya cari bunga.", ja: "こんにちは！ お花をさがしてるの", want: "bunga" },
+      { t: "give", id: "Halo! Saya cari kopi.", ja: "こんにちは！ コーヒーをさがしてるの", ok: ["kopi"] },
+      { t: "count", id: "Saya cari enam buku.", ja: "本を6冊さがしてるの", n: 6 },
+      { t: "book", id: "Saya suka warna merah.", ja: "赤が好きなの", ok: "merah" },
+      { t: "find", id: "Saya mau menggambar. Di mana pensil?", ja: "絵をかきたいの。えんぴつはどこ？", want: "pensil" },
+      { t: "give", id: "Saya mau menggambar buah.", ja: "くだものの絵をかきたいの", ok: ["buah"] },
+      { t: "book", id: "Warna favorit saya biru.", ja: "お気に入りの色は青なの", ok: "biru" },
+      { t: "find", id: "Saya mau menggambar kucing. Dia di mana?", ja: "ネコの絵をかきたいの。どこにいる？", want: "kucing" },
+      { t: "give", id: "Saya mau menggambar roti.", ja: "パンの絵をかきたいの", ok: ["roti"] },
+      { t: "book", id: "Bunga itu kuning. Saya mau warna kuning.", ja: "あの花は黄色。黄色がほしいな", ok: "kuning" },
+      { t: "find", id: "Sekarang malam. Di mana lampu?", ja: "もう夜だね。ランプはどこ？", want: "lampu" }
+    ],
+    talk: [
+      { id: "Kamu suka menggambar?", ja: "絵をかくのは好き？", a: [["Ya, saya suka menggambar.", "うん、好き", "Ayo menggambar bersama!", "いっしょにかこう！"], ["Saya tidak pandai.", "うまくないの", "Tidak apa-apa! Menggambar itu seru.", "だいじょうぶ！ 絵をかくのは楽しいよ"]] },
+      { id: "Saya mau menggambar kamu. Boleh?", ja: "あなたの絵をかきたいな。いい？", a: [["Ya, boleh!", "うん、いいよ！", "Terima kasih! Silakan duduk.", "ありがとう！ どうぞ、すわって"], ["Jangan, saya mau menggambar kamu!", "だめ、わたしがあなたをかきたい！", "Saya? Saya senang!", "わたしを？ うれしい！"]] },
+      { id: "Warna malam apa?", ja: "夜は何色？", a: [["Hitam.", "黒", "Ya, malam hitam. Bulan putih.", "うん、夜は黒。月は白だね"], ["Biru.", "青", "Ya, malam ini biru.", "うん、今夜は青いね"], ["Ungu.", "むらさき", "Cantik! Perpustakaan ini juga ungu.", "きれい！ この図書室もむらさきだね"]] },
+      { id: "Telinga saya besar?", ja: "わたしの耳、大きい？", a: [["Ya, besar. Lucu!", "うん、大きい。かわいい！", "Terima kasih! Saya bisa mendengar kamu.", "ありがとう！ あなたの声が聞こえるよ"], ["Tidak, telinga kamu bagus.", "ううん、すてきな耳だよ", "Saya senang! Terima kasih!", "うれしい！ ありがとう！"]] }
+    ],
+    story: { title: "はじめての絵", lines: [["Saya suka menggambar bulan.", "月の絵をかくのが好き。"], ["Saya menggambar setiap hari.", "毎日、絵をかくの。"], ["Ada warna merah, ada warna biru.", "赤があって、青がある。"], ["Hari ini saya menggambar kamu.", "今日は、あなたをかいたよ。"], ["Ini untuk kamu. Terima kasih!", "これ、あなたに。ありがとう！"]] } }
 ];
 // 飲み物・食べ物のおぼんに出すもの
 const GUEST_FOOD = ["kopi", "teh", "air", "nasi", "roti", "ikan", "ayam", "buah"];

@@ -55,6 +55,11 @@ function mergeState(L, R, B){
   // 単語ごとの正解の回数: 多い方（図鑑のふちが下がらないように）
   out.wc = {};
   for (const src of [R.wc || {}, L.wc || {}]) for (const [w, n] of Object.entries(src)) out.wc[w] = Math.max(out.wc[w] || 0, n || 0);
+  // ペットといっしょに勉強した日: どちらかにあれば残す
+  if (L.bond || R.bond) {
+    out.bond = {};
+    for (const src of [R.bond || {}, L.bond || {}]) for (const [id, days] of Object.entries(src)) out.bond[id] = Object.assign(out.bond[id] || {}, days);
+  }
   out.owned = [...new Set([...(R.owned || []), ...(L.owned || [])])];
   out._owl = !!(L._owl || R._owl);
   // 章末テスト

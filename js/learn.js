@@ -633,6 +633,7 @@ function renderResult(){
   if (typeof magResult === "function") magResult(L, pct);
   if (L.mode !== "note" && rate === 1) S.stats.perfect++;
   if (new Date().getHours() >= 21) S._owl = true;
+  const bond = bondStudy();   // 連れているペットのなつき度（js/bond.js）
   save();
   const lvUp = levelOf(S.exp) > lvBefore;
   const got = checkBadges();
@@ -643,6 +644,7 @@ function renderResult(){
       <div class="big-rate">${pct}<span>%</span></div>
       ${L.mode !== "note" ? `<div class="pass-line"><div class="bar"><i style="width:${pct}%"></i></div><span style="left:${PASS_RATE * 100}%"></span></div><div class="hint">クリアライン ${PASS_RATE * 100}%</div>` : ""}
       <div class="r-duo"><div id="r-bulan"></div><div class="r-pet" id="r-pet"></div></div>
+      ${bondRow(bond)}
       <div class="card"><div class="stats">
         <div class="stat"><b>${c}/${total}</b><span>正解</span></div>
         <div class="stat"><b>+${drops}</b><span>月のしずく</span></div>
@@ -654,7 +656,7 @@ function renderResult(){
       <div class="bubble" style="margin:0 0 16px;text-align:left">${esc(line)}</div>
       ${buttons}
     </div>`;
-  mountBulan($("#r-bulan"), mood); lessonPet($("#r-pet"), mood === "happy" ? "happy" : "");
+  mountBulan($("#r-bulan"), mood); lessonPet($("#r-pet"), mood === "happy" ? "happy" : ""); bondShow(bond);
   const id = L.id;
   const back = L.mode === "lesson" && pass || L.mode === "test" ? "lessons" : "home";
   $("#done").addEventListener("click", () => exitLesson(back));

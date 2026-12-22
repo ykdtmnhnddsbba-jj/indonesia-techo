@@ -106,7 +106,7 @@ class LivePic {
     this.h = { r: 0, vr: 0, x: 0, vx: 0, y: 0, vy: 0, hop: 0, vhop: 0 };
     this.shut = 0; this.eyeMix = [0, 0]; this.restMix = [0, 0]; this.mouth = 0; this.gz = [0, 0];
     this.blinkAt = 1.5; this.blinkT = -1; this.swap = null; this.ear = [0, 0]; this.earAt = 3; this.earT = [-9, -9];
-    this.view = [512, 512, 1024]; this.busyUntil = 0;
+    this.view = [512, 512, 1024]; this.busyUntil = 0; this.acts = []; this.act = null; this.actAt = 0; this.g = REST;
     this.frame = this.frame.bind(this);
     const gl = this.gl = this.cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) throw new Error("webgl2");
@@ -256,6 +256,18 @@ class LivePic {
     this.h.vhop = Math.max(this.h.vhop, -this.s.hop * 1.5); this.h.vr = Math.min(this.h.vr, this.s.nod * 6);   // つづけて呼ばれても、とびすぎない
     this.kick();
   }
+  // しぐさをはじめる。wait 秒たってから
+  play(name, wait){ if (ACTS[name]) { this.next = name; this.actAt = this.t + (wait || 0); this.kick(); } }
+  gesture(){
+    const t = this.t;
+    if (!this.act && t > this.actAt && this.faces && (this.next || this.acts.length)) {
+      this.act = { d: ACTS[this.next || this.acts[Math.random() * this.acts.length | 0]], at: t }; this.next = null;
+    }
+    if (!this.act) return this.g = REST;
+    const { d, at } = this.act, e = t - at;
+    if (e >= d.s) { this.act = null; if (!this.next) this.actAt = t + 14 + Math.random() * 16; return this.g = REST; }
+    this.g = Object.assign({}, REST, d.f(e / d.s, e)); if (this.g.fun) this.fun = Math.max(this.fun, this.g.fun);
+  }
   mix(){ return [this.mood === "happy" ? 1 : 0, this.mood === "wow" ? 1 : 0]; }
   settle(){ this.eyeMix = this.mix(); this.restMix = this.mix(); this.shut = 0; this.swap = null; this.blinkT = -1; }
   kick(){ if (this.ready && !this.raf && this.visible && !document.hidden && this.cv.isConnected) { this.last = 0; this.raf = requestAnimationFrame(this.frame); } }
@@ -272,7 +284,7 @@ class LivePic {
   }
   tick(dt){
     const S = this.s, h = this.h, t = this.t += dt, happy = this.mood === "happy", wow = this.mood === "wow";
-    this.fun = toward(this.fun, 0, dt * .6);
+    this.fun = toward(this.fun, 0, dt * .6); this.gesture();
     // 頭：ゆっくりした自然なゆれ＋見ている方へ
     const n1 = Math.sin(t * .53) * .6 + Math.sin(t * .31 + 2) * .4, n2 = Math.sin(t * .37 + 1) * .6 + Math.sin(t * .83) * .25;
     const spring = (k, to, K, C) => { h["v" + k] += ((to - h[k]) * K - h["v" + k] * C) * dt; h[k] += h["v" + k] * dt; };
@@ -320,18 +332,18 @@ class LivePic {
     const gl = this.gl, S = this.s, R = this.rest, P = this.pos, W = this.w, h = this.h, t = this.t;
     const br = Math.sin(t * S.breath.speed), bu = S.breath.lift * (br * .5 + .5), bc = S.breath.swell * br, sw = S.sway * (Math.sin(t * .47 * (S.swaySpeed || 1)) * .7 + Math.sin(t * .79 * (S.swaySpeed || 1) + 1) * .3);
     const [px, py] = S.pivot, [ey, ep] = S.turn, E = S.ears || [], sd = this.sides, ec = this.ear.map(Math.cos), es = this.ear.map(Math.sin);
-    const hop = h.hop;
+    const hop = h.hop, G = this.g;
     for (let i = 0; i < this.n; i++) {
       let x = R[i * 2], y = R[i * 2 + 1]; const b = this.bones[i];
       if (b) { let X = 0, Y = 0; for (const [c, k, w] of b) { if (k < 0) { X += x * w; Y += y * w; } else { const m = this.chains[c].m, o = k * 6; X += (m[o] * x + m[o + 1] * y + m[o + 2]) * w; Y += (m[o + 3] * x + m[o + 4] * y + m[o + 5]) * w; } } x = X; y = Y; }
       else for (let k = 0; k < E.length; k++) { const w = W.ear[k][i]; if (w) { const cx = E[k][0], cy = E[k][1], dx = x - cx, dy = y - cy; x += w * (ec[k] * dx - es[k] * dy - dx); y += w * (es[k] * dx + ec[k] * dy - dy); } }
       for (let k = 0; k < sd.length; k++) { const w = sd[k].w[i]; if (w) { const q = sd[k].kn[i], a = q | 0, J = sd[k].c.jx; x += w * (J[a] + (J[a + 1] - J[a]) * (q - a)); } }
       const wh = W.head[i];
-      if (wh) { const a = h.r * wh, c = Math.cos(a), s = Math.sin(a), dx = x - px, dy = y - py; x = px + c * dx - s * dy + h.x * (ey * W.dep[i] + S.shift * wh); y = py + s * dx + c * dy + h.y * (ep * W.dep[i] + S.shift * .5 * wh); }
+      if (wh) { const a = (h.r + G.r) * wh, c = Math.cos(a), s = Math.sin(a), dx = x - px, dy = y - py; x = px + c * dx - s * dy + h.x * (ey * W.dep[i] + S.shift * wh); y = py + s * dx + c * dy + h.y * (ep * W.dep[i] + S.shift * .5 * wh) + G.dip * wh; }
       const sk = W.skirt[i];
       if (sk) x += sk * S.skirtMove * (Math.sin(t * 1.15 + x * .012) + .35 * Math.sin(t * 2.1 - x * .03)) - sk * h.vx * 2;
-      P[i * 2] = x + bc * W.chest[i] + sw * W.sway[i];
-      P[i * 2 + 1] = y - bu * W.up[i] + hop * W.sway[i];
+      P[i * 2] = x + bc * W.chest[i] + (sw + G.x) * W.sway[i];
+      P[i * 2 + 1] = y - bu * W.up[i] + hop * W.sway[i] - G.up;
     }
     const [vx, vy, vh] = this.view, W2 = this.cv.width, H2 = this.cv.height;
     gl.viewport(0, 0, W2, H2); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -339,10 +351,22 @@ class LivePic {
     gl.uniform4f(this.U.view, vx, vy, 2 / vh * H2 / W2, 2 / vh);
     gl.uniform2f(this.U.gaze, this.gz[0] * S.gaze[0], this.gz[1] * S.gaze[1]);
     gl.uniform2fv(this.U.eyeMix, this.eyeMix); gl.uniform2fv(this.U.restMix, this.restMix);
-    const e = this.shut; gl.uniform1f(this.U.shut, e * e * (3 - 2 * e)); gl.uniform1f(this.U.talk, this.mouth);
+    const e = Math.max(this.shut, G.shut); gl.uniform1f(this.U.shut, e * e * (3 - 2 * e)); gl.uniform1f(this.U.talk, this.mouth);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
   }
 }
+
+/* ---------- ペットのしぐさ（なつき度でふえる。js/bond.js） ----------
+   s: 長さ（秒）、f(p, t): p は 0→1、t は秒。返すもの … r 頭のかたむき、dip 頭を下げる、up とび上がり、x 体を横へ（足は動かない）、shut 目をとじる、fun しっぽ */
+const env = (p, a, b) => smooth(0, a, p) * (1 - smooth(b, 1, p));
+const ACTS = {
+  tilt:   { s: 2.4, f: p => ({ r: .25 * env(p, .18, .8) }) },
+  jump:   { s: 1.5, f: (p, t) => ({ up: 95 * Math.abs(Math.sin(t / 1.5 * Math.PI * 3)) * (1 - p * .45), fun: 1 }) },
+  dance:  { s: 4.2, f: (p, t) => { const e = env(p, .12, .85), w = Math.sin(t * 5.2); return { x: 62 * e * w, r: -.13 * e * w, up: 26 * e * Math.abs(w), fun: 1.2 }; } },
+  doze:   { s: 6.5, f: (p, t) => { const e = smooth(0, .3, p) * (1 - smooth(.86, .9, p)); return { dip: e * (28 + 7 * Math.sin(t * 2.2)), r: .13 * e, shut: smooth(.05, .2, p) * (1 - smooth(.86, .9, p)), up: p > .88 ? 45 * Math.sin((p - .88) / .12 * Math.PI) : 0 }; } },
+  cuddle: { s: 4.6, f: (p, t) => { const e = env(p, .2, .82), w = Math.sin(t * 3.4); return { x: e * (50 + 20 * w), r: e * (.17 + .06 * w), dip: 14 * e, shut: env(p, .16, .86), fun: .8 }; } }
+};
+const REST = { r: 0, dip: 0, up: 0, x: 0, shut: 0 };
 
 /* ---------- 画面とのつなぎ ---------- */
 const CSS = `.live{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -375,6 +399,12 @@ function place(sl, a){
     const x0 = a.crop === "full" ? (w - iw) / 2 : w * l, y0 = a.crop === "full" ? h - iw * SH / SW : h * t;
     L.view = [(w / 2 - x0) * f, (h / 2 - y0) * f, h * f];
   };
+  if (sl === slots.pet) {   // 勉強中の行（.mate-p）では、しぐさをしない。じゃまをしないように
+    const quiet = !!a.host.closest(".mate-p"); L.acts = quiet || typeof bondActs !== "function" ? [] : bondActs(a.id);
+    if (sl.on !== a.id + quiet) { sl.on = a.id + quiet; L.act = L.next = null; L.g = REST; L.actAt = L.t + 5 + Math.random() * 6; }
+    if (sl.want && !quiet) L.play(sl.want, .9);
+    sl.want = null;
+  }
   L.visible = true; L.resize(); L.draw(); a.img.style.visibility = "hidden";
 }
 async function show(sl, a){
@@ -427,6 +457,8 @@ window.Live = {
   // box: .bimg、img: いま出した絵、urls: [ふつう, 笑顔, 驚き]
   bulan(box, img, id, mood, crop, urls){ if (!box.closest("#modal")) show(slots.bulan, { host: box, img, id, mood, crop, urls, set: liveCoord(id) }); },
   pet(img, id, mood, urls, ps){ const slot = img.className === "hpet"; show(slots.pet, { host: img.parentNode, img, id, mood, crop: "full", urls, set: livePet(id), ps, cls: slot ? " p" : " p pet" }); },
+  // ペットのしぐさ。絵の用意がまだなら、出たときに
+  act(name){ const sl = slots.pet, L = sl.pic; if (!wanted()) return; if (L && L.ready && L.cv.isConnected && sl.img && sl.img.isConnected) L.play(name, .15); else sl.want = name; },
   // 口を動かす（ミリ秒を渡すと、その長さで止まる）
   talk(on, ms){ const L = slots.bulan.pic; if (!L) return; clearTimeout(L.mute); L.talking = on && L.faces ? 1 : 0; if (on) { L.busy((ms || 4000) / 1000); L.mute = setTimeout(() => { L.talking = 0; }, ms || 9000); } },
   refresh(){ for (const sl of Object.values(slots)) if (sl.last && sl.last.img.isConnected) show(sl, sl.last); }

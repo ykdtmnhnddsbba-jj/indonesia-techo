@@ -87,6 +87,7 @@ body.mg-on{overflow:hidden}
 /* ことば */
 .mg-star{background:var(--ac);color:#fff6ea;padding:16px 18px;margin:0 -24px 16px;padding-inline:24px}
 .mg-star b{display:block;font-size:34px;line-height:1.35;overflow-wrap:anywhere}.mg-star .mg-say{color:inherit}.mg-star span{font-size:16px}
+.mg-star:has(.mg-art){position:relative;padding-right:120px;min-height:116px}.mg-art{display:flex;position:absolute;right:20px;top:50%;width:88px;height:88px;transform:translateY(-50%)}.mg-art .zk-art{height:100%}
 .mg-words{list-style:none;margin:0;padding:0;columns:2;column-gap:20px}
 .mg-words li{break-inside:avoid}.mg-words button{width:100%;text-align:left;padding:7px 0;border-bottom:1px solid #2b22381f;line-height:1.35;min-height:44px}
 .mg-words b{display:block;font-size:16px;overflow-wrap:anywhere}.mg-in .mg-words span{font-size:13px;line-height:1.4}

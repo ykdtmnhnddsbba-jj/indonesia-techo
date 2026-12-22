@@ -110,7 +110,9 @@ function magIssue(ym){
   /* 服とペット */
   m.wear = magTop(log.wear).filter(([id]) => ITEMS.some(i => i.id === id) || (typeof campOutfit === "function" && campOutfit(id)));
   m.coord = m.wear.length ? m.wear[0][0] : m.on.length ? S.outfit.coord : "coord-pajama";
-  m.pet = (magTop(log.pet)[0] || [])[0]; if (m.pet && !petOf(m.pet)) m.pet = null;
+  const bond = {}; for (const [id, ds] of Object.entries(S.bond || {})) { const c = Object.keys(ds).filter(inM).length; if (c) bond[id] = c; }   // いっしょに勉強した日（js/bond.js）
+  m.pet = (magTop(bond)[0] || magTop(log.pet)[0] || [])[0]; if (m.pet && !petOf(m.pet)) m.pet = null;
+  m.petN = bond[m.pet] || 0;
   m.rest = !m.on.length && !m.words.length;
   m.art = m.first ? MAG_FIRST_COVER : MAG_COVER[mo - 1];
   m.pick = (arr, salt) => arr[hashStr(ym + salt) % arr.length];
@@ -179,7 +181,7 @@ function magPages(m){
   if (m.words.length) {
     const g = m.gen[0], star = m.top || m.words[hashStr(m.ym) % m.words.length];
     add("今月のことば", head("今月のことば", g && g.v >= 3 ? `いちばんふえたのは「${esc(g.g.name)}」。${g.v}語、仲間になった。` : `${m.words.length}語、本棚にしまった。`)
-      + `<div class="mg-star"><small>${m.top ? `いちばん正解したことば・${m.topN}回` : "Bulan のお気に入り"}</small><b>${esc(star.w)}${magSay(star.w)}</b><span>${esc(star.ja)}</span></div>
+      + `<div class="mg-star"><small>${m.top ? `いちばん正解したことば・${m.topN}回` : "Bulan のお気に入り"}</small><b>${esc(star.w)}${magSay(star.w)}</b><span>${esc(star.ja)}</span>${ZK_PIC[star.w] ? `<div class="mg-art">${zkArt(star, "", false)}</div>` : ""}</div>
       <ul class="mg-words">${m.words.map(w => `<li><button data-say="${esc(w.w)}"><b>${esc(w.w)}</b><span>${esc(w.ja)}</span></button></li>`).join("")}</ul><p class="mg-cap">ことばをタップすると、声が聞けるよ。</p>`);
   } else if (Object.keys(S.learned).length) {
     const old = ALL_WORDS().filter(w => S.learned[w.w]), o = shufflePick(old, m.ym, 4);
@@ -216,7 +218,7 @@ function magPages(m){
     const ws = (m.wear.length ? m.wear : [[m.coord, 1]]).slice(0, 4);
     const got = m.bms.length || m.badges.length;
     add("今月の着こなし", head("今月の着こなし", ws.length > 1 ? "いちばんよく着た服が、今月の表紙。" : "今月は、ずっとこれ。……気に入ってる。") + `<div class="mg-snap n${ws.length}">${ws.map(([id], i) => `<figure><img src="${i ? "img/bulan/t/" : IMG_DIR}${id}.webp?v=${IMG_VER}" alt="" decoding="async"><figcaption>${esc(magCoord(id).name)}</figcaption></figure>`).join("")}</div>
-      ${m.pet ? `<div class="mg-pet"><img src="${petThumb(m.pet)}" alt=""><p>となりには<b>${esc(petOf(m.pet).name)}</b>。原稿を書いてる間、ずっと足もとにいた。</p></div>` : ""}`);
+      ${m.pet ? `<div class="mg-pet"><img src="${petThumb(m.pet)}" alt=""><p>となりには<b>${esc(petOf(m.pet).name)}</b>。${m.petN > 1 ? `いっしょに勉強した日が、${m.petN}日。` : ""}原稿を書いてる間、ずっと足もとにいた。</p></div>` : ""}`);
     if (got) add("集めたもの", head("集めたもの") + `${m.bms.length ? `<h4>しおり ${m.bms.length}枚</h4><div class="mg-bms">${m.bms.slice(0, 8).map(b => `<span>${bmPic(b)}<small>${esc(b.name)}</small></span>`).join("")}</div>` : ""}
       ${m.badges.length ? `<h4>実績 ${m.badges.length}こ</h4><ul class="mg-bd">${m.badges.slice(0, 12).map(b => `<li>${icOf(b.ic)}<span>${esc(b.n)}</span></li>`).join("")}</ul>${m.badges.length > 12 ? `<p class="mg-cap">ほか ${m.badges.length - 12}こ</p>` : ""}` : ""}`);
   }

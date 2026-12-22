@@ -300,6 +300,7 @@
       if (toks.length && toks.length <= 3 && ((tp && tp.word) || E.ask)) {
         if (chJudge(raw, chIntentTargets(), {})) { F.ctx.expect = null; return null; }   // ふつうの文なら、ふつうに答える
         const w = toks.join(" ").replace(/^(saya|ya|tidak|itu) /, "").replace(/ (saja|ya|sekali)$/, "");
+        if (/\b(tidak|bukan|belum)\b/.test(w)) { F.ctx.expect = null; return null; }   // 打ち消しの文は「好きなもの」などとして覚えない（ふつうの判定で直す）
         if (tp) return { res: null, r: topicWord(tp, w, E) };
         if (E.fact) setFact(E.fact, w);
         const r = wordReply(w, E.mode || "ans") || line("gen.ack", { shape: "react" });

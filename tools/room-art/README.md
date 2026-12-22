@@ -12,6 +12,7 @@
 | `kazari.py` | 飾り部屋の飾り51個（`kz-*`。`items.py` が読みこむ） |
 | `kazari_rooms.py` | 飾り部屋6つの背景（hall・tower・green・vault・salon・nusa） |
 | `season2.py` | 行事ごとの小物の追加ぶん26個（`items.py` が読みこむ） |
+| `wide.py`・`wpost.py` | 横に2画面分ある部屋の絵。床 `wfloor-*`・天井 `wceil-*`・右の棚 `shelf2-*`（`wpost.py` で軽い WebP に） |
 | `themes.py`・`themes_bg.py` | テーマの見出しの絵（手前の物は Blender、空・雨・光は Python で描いて重ねる） |
 | `post.py` | 光のにじみと足もとの影をつけて、軽い WebP にする |
 | `thumbs.js` | 部屋の作りの一覧用の小さい絵を、サイトの画面から切り出す |
@@ -20,7 +21,7 @@
 
 ```
 python3.13 -m venv bv && bv/bin/pip install bpy svgelements numpy pillow   # はじめの1回（Python は bpy に合う版）
-node masks.js                                  # 柄（ダマスク柄は node m.js でできる motif.png を tex/m-damask.png に置く）
+node masks.js && node m.js                     # 柄（playwright が要る）（ダマスク柄は node m.js でできる motif.png を tex/m-damask.png に置く）
 bv/bin/python layers.py 'floor-*' 'wall-moon'  # 名前で選べる。全部なら '*'（trophy-room は sky-study-yoru のあと）
 bv/bin/python items.py 0/1 'decor-lamp'        # 小物。0/3・1/3・2/3 のように手分けできる
 bv/bin/python kazari_rooms.py hall tower    # 飾り部屋の背景（ART_S=26。1部屋で数分〜十数分。空の絵 sky-* のあと）
@@ -34,6 +35,8 @@ node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/r
 
 ## 絵を足すとき
 
+- 床と天井は、横長の絵も要る: `ART_S=28 bv/bin/python wide.py wfloor-名前 wceil-名前` → `bv/bin/python wpost.py out ../../img/room`。天井の柄は、くり返しを 10 に合わせる（合わないと、つなぎ目が出る）
+- 右の棚: `wide.py` の `wshelf()` に形を足す → `HOME_LAYERS` に `hl-shelf2-名前`。置き場所の座標がちがうときは `SHELF2_AT`。一覧の絵は `node thumbs.js URL th shelf2`
 - 床や壁紙: `layers.py` に描き方を足す → `js/home.js` の `HOME_LAYERS` に `hl-floor-名前` で1行足す
 - 小物: `items.py` に関数を足し、一覧に ID を書く → `HOME_DECOR` か `ROOM_ITEMS` に同じ ID で足す
 - 置き場所の座標（100×120）と絵の視点は、`lib.py` の `P()` と `front()` でそろえてある

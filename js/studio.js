@@ -1,7 +1,9 @@
 /* =========================================================
    部屋のスタジオ：インテリアのプレビュー
    - ホームの「模様がえ」と、ショップの「インテリア」の両方で使う
-   - 選ぶと、いまの自分の部屋に置いた姿がすぐ見える（まだ買っていないものも）。S には書かない
+   - 選ぶと、いまの自分の部屋に置いた姿がすぐ見える。S には書かない
+   - 模様がえの一覧は持っているものだけ。まだ持っていないものを見て・お試しして・買うのはショップ
+   - ショップでは、服などのタブと同じ並び（上に見本 → お試しの帯 → タブ → 一覧）
    - 買う・使う を押したときだけ S.home に書きこむ
    - 部屋の絵と横の動きは js/home.js の roomHtml() と roomMotion()。右側の物をえらぶと、部屋も右へ動く
    ========================================================= */
@@ -49,12 +51,13 @@ const studioOwned = id => layerOf(id) ? layerOwned(id) : decorOwned(id);
 const studioHave = id => studioOwned(id) || !!(S.twin && S.twin[id]);
 
 /* ---------- 描く ---------- */
-function mountStudio(mode, done){
+function mountStudio(mode, done, tabs){
   if (STUDIO.mode !== mode) { studioReset(); STUDIO.cat = mode === "home" ? null : "floor"; }
   STUDIO.mode = mode; STUDIO.done = done;
   if (mode === "shop" && !STUDIO.cat) STUDIO.cat = "floor";
   const host = $("#studio"); if (!host) return;
-  host.innerHTML = `<div class="studio-top"><div class="st-room"></div><div class="st-bar"></div></div><div class="st-panel"></div>`;
+  host.innerHTML = `<div class="studio-top"><div class="st-room"></div><div class="st-bar"></div></div>${tabs || ""}<div class="st-panel"></div>`;
+  host.classList.toggle("shop", mode === "shop");
   host.classList.toggle("open", !!STUDIO.cat);
   studioRoom(); studioBar(); studioPanel();
 }
@@ -106,9 +109,9 @@ function studioTry(id){
 }
 function studioBar(){
   const bar = $("#studio .st-bar"), id = STUDIO.tryId, it = id && studioItem(id), sp = STUDIO.slot && HOME_SPOTS[STUDIO.slot];
-  if (!it) {
-    const st = homeState().rooms[homeState().cur], v = sp && st.slots[STUDIO.slot];
-    bar.innerHTML = STUDIO.mode === "home" && STUDIO.cat ? `<div class="tryon plain"><div class="t">${sp ? `${sp.n}<small>${sp.k === "pet" ? "ペットをえらんでね" : "ここに置くものをえらんでね"}</small>` : `えらぶと、すぐ部屋で見られるよ`}</div>${v ? `<button class="no" id="st-off">はずす</button>` : ""}<button class="no" id="st-back">とじる</button></div>` : "";
+  if (!it) {   // 場所をえらんだときだけ、どこに置くかを出す
+    const v = sp && homeState().rooms[homeState().cur].slots[STUDIO.slot];
+    bar.innerHTML = STUDIO.mode === "home" && STUDIO.cat && sp ? `<div class="tryon plain"><div class="t">${sp.n}<small>${sp.k === "pet" ? "ペットをえらんでね" : "ここに置くものをえらんでね"}</small></div>${v ? `<button class="no" id="st-off">はずす</button>` : ""}</div>` : "";
   } else {
     const own = studioOwned(id), c = !own && evOf(it), short = it.cost - S.drops;
     const small = own ? "持っているよ" : c ? (campToday() > campDay(c.until || c.day) ? `「${esc(c.name)}」は終わったよ` : `「${esc(c.name)}」でもらえるよ（${campRange(c)}）`) : short > 0 ? `月のしずくがあと ${short} 足りない` : `${ic("drop")}${it.cost} で買えるよ`;
@@ -117,7 +120,6 @@ function studioBar(){
   }
   const on = (q, f) => { const b = bar.querySelector(q); b && b.addEventListener("click", f); };
   on("#st-no", () => studioTry(null));
-  on("#st-back", () => { studioReset(); STUDIO.cat = null; $("#studio").classList.remove("open"); studioRoom(); studioBar(); studioPanel(); });
   on("#st-off", () => { delete homeState().rooms[homeState().cur].slots[STUDIO.slot]; save(); studioRoom(); studioBar(); studioPanel(true); });
   on("#st-use", () => { studioUse(id); toast(`「${it.name}」を${layerOf(id) ? "使った" : "置いた"}よ`); studioTry(null); });
   on("#st-buy", () => {
@@ -141,7 +143,11 @@ function studioUse(id){
 
 /* ---------- 選ぶところ ---------- */
 function studioList(){
-  const cat = STUDIO.cat, home = STUDIO.mode === "home", own = d => studioOwned(d.id) ? 1 : 0;
+  const home = STUDIO.mode === "home", list = studioAll(STUDIO.cat);
+  return home && STUDIO.cat !== "pet" ? list.filter(d => studioOwned(d.id)) : list;   // 模様がえは、持っているものだけ
+}
+function studioAll(cat){
+  const home = STUDIO.mode === "home", own = d => studioOwned(d.id) ? 1 : 0;
   if (cat === "season") return HOME_DECOR.filter(evOf).sort((a, b) => evOf(a).start < evOf(b).start ? -1 : evOf(a).start > evOf(b).start ? 1 : 0);
   if (cat === "pet") return PETS.filter(p => S.owned.includes(p.id));
   if (cat.startsWith("o-")) {
@@ -150,7 +156,19 @@ function studioList(){
   }
   return catItems(cat);
 }
-// 上に「持っているもの」、下に「まだ持っていないもの」
+const catName = cat => cat === "season" ? "季節限定" : [...LAYER_CATS, ...O_CATS].find(c => c[0] === cat)[1].replace(/^[左右]の/, "");
+// 模様がえの一覧の下：まだ持っていないものがあれば、ショップへの入口を出す
+function studioMore(list){
+  const rest = studioAll(STUDIO.cat).some(d => !studioHave(d.id));
+  return `${list.length ? `<div class="items">${list.map(studioCard).join("")}</div>` : `<p class="st-empty">「${catName(STUDIO.cat)}」は、まだ持っていないよ。</p>`}
+    ${rest ? `<button class="st-shop" id="st-shop">ほかの「${catName(STUDIO.cat)}」は ショップで見る →</button>` : ""}`;
+}
+function studioToShop(){
+  const cat = STUDIO.cat;
+  HOME_EDIT = false; go("dress");
+  DRESS.tab = "decor"; STUDIO.mode = "shop"; STUDIO.cat = cat; renderDress();
+}
+// ショップ：上に「持っているもの」、下に「まだ持っていないもの」
 function studioSections(list){
   const have = list.filter(d => studioHave(d.id)), yet = list.filter(d => !studioHave(d.id)), season = STUDIO.cat === "season";
   const sec = (cls, title, note, ds) => `<section class="st-sec ${cls}"><h3>${title}<span>${ds.length}</span></h3>${note ? `<p class="sub">${note}</p>` : ""}${ds.length ? `<div class="items">${ds.map(studioCard).join("")}</div>` : ""}</section>`;
@@ -165,25 +183,47 @@ function studioCard(d){
   const cost = S.twin && S.twin[d.id] ? "実績でもらった" : here ? (l ? "使っている" : "置いてある") : other ? "ほかの部屋にある" : own ? "持っている" : c ? `${icOf(c.ic)} ${campRange(c).replace(/^\d+\//, "")}` : `${ic("drop")}${d.cost}`;
   return `<button class="item ${here ? "on" : ""} ${STUDIO.tryId === d.id ? "try" : ""} ${c && !own ? "season" : ""} ${studioHave(d.id) ? "" : "yet"}" data-st="${d.id}"><div class="thumb decor-thumb ${l ? "lthumb" : ""}">${l ? layerThumb(d.id) : decorArt(d)}</div>${esc(d.name)}${c ? `<div class="ev">${esc(c.name)}</div>` : ""}<div class="cost">${cost}</div></button>`;
 }
+// 横に1列のボタン。えらんでいるものが見える所まで動かし、続きがある側をうすくする
+function studioRow(row, left){
+  const fade = () => { row.classList.toggle("more-l", row.scrollLeft > 4); row.classList.toggle("more-r", row.scrollLeft + row.clientWidth < row.scrollWidth - 4); };
+  row.scrollLeft = left;
+  const on = row.querySelector(".on");
+  if (on) {
+    const a = on.offsetLeft - row.offsetLeft, b = a + on.offsetWidth;
+    if (a < row.scrollLeft + 24) row.scrollLeft = a - 40;
+    else if (b > row.scrollLeft + row.clientWidth - 24) row.scrollLeft = b - row.clientWidth + 40;
+  }
+  row.addEventListener("scroll", fade, { passive: true }); fade();
+}
 function studioPanel(keep){
-  const el = $("#studio .st-panel"), cat = STUDIO.cat;
-  if (!cat) {   // 模様がえの入口：部屋の作りの大きなボタン
+  const el = $("#studio .st-panel"), cat = STUDIO.cat, home = STUDIO.mode === "home";
+  const left = el.querySelector(".st-row")?.scrollLeft || 0;
+  if (!cat) {   // 模様がえの入口：部屋の作りを横1列で
     const L = roomLayers(homeState().cur);
-    el.innerHTML = `<div class="lcats"><div class="sub">部屋の作りをかえる（床・壁紙・窓など）</div>${LAYER_CATS.map(([c, n]) => `<button data-hcat="${c}"><span class="lthumb">${layerThumb(L[c])}</span>${n}</button>`).join("")}</div>
-      <div class="sub" style="text-align:center;margin-top:8px">飾りは、点線の場所をタップすると選べるよ。部屋を横に動かすと、右側にも置けるよ</div>`;
+    el.innerHTML = `<div class="lcats st-row">${LAYER_CATS.map(([c, n]) => `<button data-hcat="${c}"><span class="lthumb">${layerThumb(L[c])}</span>${n}</button>`).join("")}</div>
+      <p class="sub st-hint">飾りは、点線の場所をタップすると選べるよ</p>`;
+    studioRow(el.querySelector(".st-row"), left);
     el.querySelectorAll("[data-hcat]").forEach(b => b.addEventListener("click", () => { studioReset(); STUDIO.cat = b.dataset.hcat; studioOpen(); }));
     return;
   }
+  // 季節限定の分けは、模様がえでは持っているときだけ出す
+  const groups = STUDIO_GROUPS.filter(([id]) => !home || id !== "season" || HOME_DECOR.some(d => evOf(d) && studioOwned(d.id)));
   const g = groupOf(cat), cats = STUDIO_GROUPS.find(x => x[0] === g)[2], list = studioList();
-  const empty = cat === "pet" ? "まだペットがいないよ。きせかえの「ペット」でお迎えできる。" : "準備中";
-  el.innerHTML = `<div class="shop-tabs st-groups">${STUDIO_GROUPS.map(([id, n]) => `<button data-sgroup="${id}" class="${id === g ? "on" : ""}">${n}</button>`).join("")}</div>
-    ${cats.length ? `<div class="chips" style="margin-bottom:10px">${cats.map(([c, n]) => `<button data-scat="${c}" class="${cat === c ? "on" : ""}">${n}</button>`).join("")}</div>` : ""}
-    ${!list.length ? `<p class="sub">${empty}</p>` : cat === "pet" ? `<div class="items">${list.map(studioCard).join("")}</div>` : studioSections(list)}`;
+  const body = cat === "pet" ? (list.length ? `<div class="items">${list.map(studioCard).join("")}</div>` : `<p class="sub">まだペットがいないよ。きせかえの「ペット」でお迎えできる。</p>`)
+    : home ? studioMore(list) : list.length ? studioSections(list) : `<p class="sub">準備中</p>`;
+  el.innerHTML = `<div class="st-nav"><div class="st-groups">${groups.map(([id, n]) => `<button data-sgroup="${id}" class="${id === g ? "on" : ""}">${n}</button>`).join("")}</div>${home ? `<button id="st-back" aria-label="とじる">×</button>` : ""}</div>
+    ${cats.length ? `<div class="chips st-row">${cats.map(([c, n]) => `<button data-scat="${c}" class="${cat === c ? "on" : ""}">${n}</button>`).join("")}</div>` : ""}
+    ${body}`;
+  const row = el.querySelector(".st-row");
+  row && studioRow(row, left);
   const move = c => {
     studioReset(); STUDIO.cat = c; studioRoom(); studioBar(); studioPanel(); studioLook();
     const y = $("#studio").getBoundingClientRect().top + scrollY - 6;   // 下まで見ていたら、新しい一覧の先頭にもどす
     if (scrollY > y) scrollTo({ top: y });
   };
+  const back = el.querySelector("#st-back"), shop = el.querySelector("#st-shop");
+  back && back.addEventListener("click", () => { studioReset(); STUDIO.cat = null; $("#studio").classList.remove("open"); studioRoom(); studioBar(); studioPanel(); });
+  shop && shop.addEventListener("click", studioToShop);
   el.querySelectorAll("[data-sgroup]").forEach(b => b.addEventListener("click", () => move({ layer: "floor", obj: "o-shelf", season: "season" }[b.dataset.sgroup])));
   el.querySelectorAll("[data-scat]").forEach(b => b.addEventListener("click", () => move(b.dataset.scat)));
   el.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", () => {

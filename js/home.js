@@ -407,7 +407,10 @@ function bindHomeRoom(rerender){
   else {
     const el = app.querySelector(".home-room");
     roomMotion(el); drawHomeBulan("sleepy"); liveSlots(app); roomPeek(el);
-    $("#h-edit").addEventListener("click", () => { HOME_EDIT = true; rerender(); });
+    $("#h-edit").addEventListener("click", () => {
+      HOME_EDIT = true; rerender();
+      scrollTo({ top: $("#studio").getBoundingClientRect().top + scrollY - 52 });   // 部屋と切りかえのボタンが1画面に入る所へ
+    });
   }
   bindRoomTabs(rerender);
 }

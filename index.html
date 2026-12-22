@@ -793,6 +793,7 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 [data-theme=dawn]{--hero:url(img/theme/dawn.webp?v=1);--g0:#e8b08c;--g1:rgba(232,176,140,.55);--g2:rgba(232,176,140,.28);--g3:rgba(232,176,140,.13);--foil:linear-gradient(100deg,#cc8468,#ffeccc 32%,#e8a888 58%,#ffd4b0 82%,#c87e6c);--roomt:linear-gradient(200deg,rgba(255,170,120,.26),rgba(200,110,170,.12) 60%,transparent);--k1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='' fill='none' stroke='%23e8b08c' stroke-opacity='.7'%3E%3Cpath d='M1.500 23V8C1.500 4 4 1.500 8 1.500H23M4.200 19V13M13 4.200H19'/%3E%3Ccircle cx='9.500' cy='9.500' r='1.900' fill='%23e8b08c' stroke='none'/%3E%3Cpath d='M9.500 5v1.300M9.500 12.700V14M5 9.500h1.300M12.700 9.500H14M6.300 6.300l.900.900M11.800 11.800l.900.900M12.700 6.300l-.900.900M7.200 11.800l-.900.900'/%3E%3C/g%3E%3C/svg%3E");--k2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='matrix(-1 0 0 1 24 0)' fill='none' stroke='%23e8b08c' stroke-opacity='.7'%3E%3Cpath d='M1.500 23V8C1.500 4 4 1.500 8 1.500H23M4.200 19V13M13 4.200H19'/%3E%3Ccircle cx='9.500' cy='9.500' r='1.900' fill='%23e8b08c' stroke='none'/%3E%3Cpath d='M9.500 5v1.300M9.500 12.700V14M5 9.500h1.300M12.700 9.500H14M6.300 6.300l.900.900M11.800 11.800l.900.900M12.700 6.300l-.900.900M7.200 11.800l-.900.900'/%3E%3C/g%3E%3C/svg%3E");--k3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='matrix(1 0 0 -1 0 24)' fill='none' stroke='%23e8b08c' stroke-opacity='.7'%3E%3Cpath d='M1.500 23V8C1.500 4 4 1.500 8 1.500H23M4.200 19V13M13 4.200H19'/%3E%3Ccircle cx='9.500' cy='9.500' r='1.900' fill='%23e8b08c' stroke='none'/%3E%3Cpath d='M9.500 5v1.300M9.500 12.700V14M5 9.500h1.300M12.700 9.500H14M6.300 6.300l.900.900M11.800 11.800l.900.900M12.700 6.300l-.900.900M7.200 11.800l-.900.900'/%3E%3C/g%3E%3C/svg%3E");--k4:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='matrix(-1 0 0 -1 24 24)' fill='none' stroke='%23e8b08c' stroke-opacity='.7'%3E%3Cpath d='M1.500 23V8C1.500 4 4 1.500 8 1.500H23M4.200 19V13M13 4.200H19'/%3E%3Ccircle cx='9.500' cy='9.500' r='1.900' fill='%23e8b08c' stroke='none'/%3E%3Cpath d='M9.500 5v1.300M9.500 12.700V14M5 9.500h1.300M12.700 9.500H14M6.300 6.300l.900.900M11.800 11.800l.900.900M12.700 6.300l-.900.900M7.200 11.800l-.900.900'/%3E%3C/g%3E%3C/svg%3E");}
 .card>.h2:first-child{background:var(--paper),linear-gradient(90deg,var(--g3),transparent 70%)}
 </style>
+<link rel="stylesheet" href="css/sky.css?v=20261222a">
 </head>
 <body>
 <div id="sky" aria-hidden="true"><i class="beam"></i><i class="s1"></i><i class="s2"></i></div>
@@ -822,7 +823,7 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 <script src="data/lessons.js?v=20261219j"></script>
 <script src="data/bulan-lines.js?v=20261222e"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261222d"></script>
+<script src="js/learn.js?v=20261222w"></script>
 <script src="js/mate.js?v=20261222b"></script>
 <script src="js/badges.js?v=20261222b"></script>
 <script src="js/room.js?v=20261222c"></script>
@@ -837,6 +838,8 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 <script src="js/collect.js?v=20261222u"></script>
 <script src="js/campaign.js?v=20261222u"></script>
 <script src="js/twins.js?v=20261222a"></script>
+<script src="data/sky.js?v=20261222a"></script>
+<script src="js/sky.js?v=20261222a"></script>
 <script src="js/mood.js?v=20261222c"></script>
 <script>
 "use strict";
@@ -978,6 +981,7 @@ BADGES.forEach(b => Object.assign(b, BASE_BADGE_EXTRA[b.id] || { cat: "misc" }))
 const BADGE_DROPS = { bronze: 50, silver: 120, gold: 250 };   // 実績を解除したときのしずく
 BADGES.push(...moreBadges());
 if (typeof collectBadges === "function") BADGES.push(...collectBadges());
+BADGES.push(...skyBadges());
 if (typeof chatBadges === "function") BADGES.push(...chatBadges());
 function checkBadges(){
   const got = [];

@@ -103,6 +103,7 @@ function renderHome(){
       <div class="row" style="margin-top:12px"><span class="sub">Bulan の Lv.<b style="color:var(--moon);font-size:18px">${lv}</b></span>
         <div class="bar grow"><i style="width:${pct}%"></i></div></div>
       ${homeWeekMoons()}
+      ${homeSky()}
     </div>
     ${missionCard()}
     <button class="btn" id="go-study">${ic("books")}本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>
@@ -118,6 +119,7 @@ function renderHome(){
   $("#go-study").addEventListener("click", () => go("lessons"));
   $("#go-chat").addEventListener("click", goChat);
   $("#h-record").addEventListener("click", () => { REC_TAB = "cal"; REC_MONTH = null; go("record"); });
+  bindHomeSky();
   bindMission(app);
 }
 /* 本棚の上の部分（つづきボタン・特訓・本棚） */
@@ -578,7 +580,7 @@ function renderResult(){
       if (prev && (prev.pass === false || S.redo[L.id])) S.failed[L.id] = S.failed[L.id] || today();
       S.done[L.id] = { pass: true, best: Math.max(starsN, prev && prev.pass !== false ? prev.best : 0), rate: Math.max(pct, prev ? prev.rate || 0 : 0), times: (prev ? prev.times : 0) + 1, at: today() };
       delete S.redo[L.id];
-      for (const w of L.lesson.words) if (!L.miss.includes(w.w)) { if (!S.learned[w.w]) newWords++; S.learned[w.w] = today(); }
+      for (const w of L.lesson.words) if (!L.miss.includes(w.w)) { if (!S.learned[w.w]) { newWords++; S.learned[w.w] = today(); } }   // 日付は、はじめて覚えた日のまま
       if (newWords) shineAdd(L.id, newWords);
       S.stats.lessons++;
       head = "クリア！ 本を1冊、読みおえた";
@@ -650,6 +652,7 @@ function renderResult(){
         ${lvUp ? `<p style="color:var(--moon);font-weight:700;margin:12px 0 0">Bulan のレベルが ${levelOf(S.exp)} に上がった！</p><p class="sub" style="margin:4px 0 0">${esc(Talk.say("level"))}</p>` : ""}
         ${missW.length || missG.length ? `<p class="sub" style="margin:10px 0 0;text-align:left">まちがえたところ（苦手ノートに自動で入るよ）：${[...missW, ...missG.map(g => "文法「" + (GRAMMAR(g) || {}).title + "」")].map(esc).join("、")}</p>` : ""}
       </div>
+      ${skyResult()}
       ${shineShelf()}
       <div class="bubble" style="margin:0 0 16px;text-align:left">${esc(line)}</div>
       ${buttons}
@@ -657,6 +660,7 @@ function renderResult(){
   mountBulan($("#r-bulan"), mood); lessonPet($("#r-pet"), mood === "happy" ? "happy" : "");
   const id = L.id;
   const back = L.mode === "lesson" && pass || L.mode === "test" ? "lessons" : "home";
+  bindSkyResult();
   $("#done").addEventListener("click", () => exitLesson(back));
   $("#retry") && $("#retry").addEventListener("click", () => { hideFeedback(); startLesson(id, true); });
   $("#note") && $("#note").addEventListener("click", () => { exitLesson(); go("notebook"); });

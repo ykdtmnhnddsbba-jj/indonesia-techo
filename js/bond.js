@@ -97,3 +97,23 @@ function bondPage(p){
     if (!inLesson() && CUR_VIEW === "dress") renderDress();
   });
 }
+
+/* ---------- だれも連れていないとき：勉強をはじめる前に、連れていく子をえらぶ ----------
+   勉強をはじめる関数の先頭で呼ぶ。ポップアップを出したら true（はじめるのは then にまかせる）。
+   「ひとりで行く」をえらんだ日は、もう聞かない（この端末だけの覚え。記録には入れない） */
+const BOND_ASK = "indonesia.bondask";
+function bondAsk(then){
+  const mine = PETS.filter(p => S.owned.includes(p.id));
+  if (!mine.length || mine.some(p => p.id === S.pet)) return false;
+  try { if (localStorage.getItem(BOND_ASK) === today()) return false; } catch (e) { return false; }
+  const h = homeState(), here = h.rooms[h.cur].slots.p0;   // いまの部屋にいる子を先頭に
+  mine.sort((a, b) => (b.id === here) - (a.id === here));
+  openModal(`<div class="h2" style="margin:0">だれか連れていく？</div>
+    <p class="sub bond-lead" style="text-align:center">いっしょに勉強した子と、仲良くなれるよ。</p>
+    <div class="bond-list">${mine.map(p => `<button data-take="${p.id}"><img src="${petThumb(p.id)}" alt=""><b>${esc(p.name)}</b>${bondHearts(bondLv(p.id))}</button>`).join("")}</div>
+    <button class="btn ghost" style="margin-top:14px" id="bond-solo">今日はひとりで行く</button>`);
+  const start = () => { $("#modal").classList.remove("show"); then(); };
+  document.querySelectorAll("#modal-box [data-take]").forEach(b => b.addEventListener("click", () => { S.pet = b.dataset.take; save(); start(); }));
+  $("#bond-solo").addEventListener("click", () => { try { localStorage.setItem(BOND_ASK, today()); } catch (e) {} start(); });
+  return true;
+}

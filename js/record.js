@@ -338,6 +338,7 @@ function bindMission(root){
   b && b.addEventListener("click", startMission);
 }
 function startMission(){
+  if (bondAsk(() => startMission())) return;
   ensureLearnState();
   const all = ALL_WORDS(), ws = missionWords();
   if (ws.length < 3) return toast("覚えた単語が3つ以上になったら、ミッションができるよ");

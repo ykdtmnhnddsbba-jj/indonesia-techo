@@ -313,6 +313,7 @@ function chapterQuestions(ch){
 /* ========== レッスンの進行 ========== */
 let L = null;
 function startLesson(id, fromCards){
+  if (bondAsk(() => startLesson(id, fromCards))) return;
   ensureLearnState();
   const l = LESSONS[id];
   L = { mode: "lesson", id, lesson: l, step: fromCards ? "cards" : "talk", talkI: 0, cardI: 0, gI: 0, qs: lessonQuestions(l), qI: 0, correct: 0, miss: [], missG: [] };
@@ -320,6 +321,7 @@ function startLesson(id, fromCards){
   renderLesson();
 }
 function startChapterTest(chId){
+  if (bondAsk(() => startChapterTest(chId))) return;
   ensureLearnState();
   const ch = DATA.chapters.find(c => c.id === chId);
   const l = { id: "test-" + chId, title: `第${chId}章 章末テスト`, sub: "Ujian", talk: [], words: [], grammar: [] };
@@ -328,6 +330,7 @@ function startChapterTest(chId){
   renderLesson();
 }
 function startBookQuiz(){
+  if (bondAsk(() => startBookQuiz())) return;
   ensureLearnState();
   const all = ALL_WORDS();
   const ws = shuffle(bookFiltered()).slice(0, 10);
@@ -340,6 +343,7 @@ function startBookQuiz(){
   renderLesson();
 }
 function startNotebookQuiz(){
+  if (bondAsk(() => startNotebookQuiz())) return;
   ensureLearnState();
   const all = ALL_WORDS();
   const ws = notebookWords().slice(0, 10);

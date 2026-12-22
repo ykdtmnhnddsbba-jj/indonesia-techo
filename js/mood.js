@@ -76,6 +76,7 @@ function loadLive(){
   }, () => {});
 }
 function goChat(){
+  if (bondAsk(() => goChat())) return;
   loadChat().then(() => openChat(), () => { toast("読みこめなかった。通信を確認して、開き直してみてね"); });
 }
 

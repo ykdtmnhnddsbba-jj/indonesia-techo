@@ -1,7 +1,8 @@
 /* =========================================================
    コレクション：単語カード図鑑 と しおり集め
    - 単語カード: 覚えた単語（S.learned）が1枚ずつカードになる。ジャンル（words[].gen）ごとに集める
-     月光カード（金わく）: 正解5回の単語（全問正解のレッスンは1回分おまけ） → S.gold[単語] = 日付
+     段は 銅・銀・金・月光（js/level.js）。絵と見た目は js/zukan.js・css/zukan.css
+     月光になった日は S.gold[単語] = 日付（全問正解のレッスンは正解1回分おまけ）
      正解の回数は S.wc[単語]
    - しおり: S.bm[しおりID] = 日付
      ふつう … レッスンをクリアしたときにときどき（全問正解だと出やすい）。かぶったら しずく +10
@@ -10,7 +11,7 @@
    実績は collectBadges()（index.html で BADGES に足す）
    ========================================================= */
 "use strict";
-const GOLD_AT = 5;          // この回数正解すると月光カード
+const GOLD_AT = WORD_LEVELS[4].at;   // この回数正解すると月光カード
 const BM_DUP_DROPS = 10;    // かぶったしおりのしずく
 
 /* ---------- しおりの図鑑 ---------- */
@@ -84,11 +85,30 @@ const bmPic = (b, big) => `<img class="bm-pic" src="img/bookmark/${big ? "" : "t
 function ensureCollect(){
   S.wc = S.wc || {}; S.gold = S.gold || {}; S.bm = S.bm || {};
 }
-const NEW = { gold: [], bm: [], dupDrops: 0 };
+const NEW = { up: [], fin: [], bm: [], dupDrops: 0 };
 function collectCorrect(word){
   ensureCollect();
+  if (!ZK_SEEN) zkSnap();
   S.wc[word] = (S.wc[word] || 0) + 1;
-  if (S.wc[word] >= GOLD_AT && !S.gold[word] && S.learned[word]) { S.gold[word] = today(); NEW.gold.push(word); }
+}
+// レッスンの最初の正解の前の段。結果のときにくらべて、上がったカードだけ見せる
+let ZK_SEEN = null;
+function zkSnap(){ ensureCollect(); ZK_SEEN = {}; for (const w of ALL_WORDS()) ZK_SEEN[w.w] = wordLevel(S, w.w); }
+function zkLevelUps(L){
+  if (!ZK_SEEN) return;
+  const all = ALL_WORDS(), played = new Set([...(L.qs || []).map(q => q.w && q.w.w), ...(L.mode === "lesson" ? L.lesson.words.map(w => w.w) : [])]);
+  for (const w of all) {
+    const lv = wordLevel(S, w.w);
+    if (lv === 4 && !S.gold[w.w]) S.gold[w.w] = today();
+    if (played.has(w.w) && lv > ZK_SEEN[w.w]) NEW.up.push({ w: w.w, lv });
+  }
+  for (const { g, words } of zkGenres()) {
+    if (!words.some(w => NEW.up.some(u => u.w === w.w))) continue;
+    const min = f => Math.min(...words.map(f)), now = min(w => wordLevel(S, w.w));
+    if (now > min(w => ZK_SEEN[w.w])) NEW.fin.push(`「${g.name}」${WORD_LEVELS[now].name}コンプリート`);
+  }
+  NEW.up.sort((a, b) => b.lv - a.lv);
+  ZK_SEEN = null;
 }
 function giveBm(id){
   if (!bmOf(id)) return;
@@ -112,20 +132,23 @@ function collectAfterResult(L, rate, pass){
   }
   if (pass && L.mode === "test" && L.ch) giveBm("bm-ch" + L.ch.id);
   for (const b of BOOKMARKS) if (b.kind === "streak" && S.streak.best >= b.n) giveBm(b.id);
+  zkLevelUps(L);
   save();
 }
 // 新しく集めたものを見せる（実績の表示のあと）
 function collectShowNew(then){
-  const bms = NEW.bm.splice(0), gold = NEW.gold.splice(0), dup = NEW.dupDrops; NEW.dupDrops = 0;
+  const bms = NEW.bm.splice(0), up = NEW.up.splice(0), fin = NEW.fin.splice(0), dup = NEW.dupDrops; NEW.dupDrops = 0;
   const got = checkBadges();
   const next = () => showBadges(got, then);
-  if (!bms.length && !gold.length && !dup) return next();
+  if (!bms.length && !up.length && !dup) return next();
   const words = ALL_WORDS();
+  if (fin.length) stardust();
   openModal(`<div class="sub">コレクション</div>
     ${bms.length ? `<div class="h2" style="margin:6px 0 4px">しおりを見つけた</div><div class="bm-row">${bms.map(id => { const b = bmOf(id); return `<div class="bm ${b.kind}">${bmPic(b, true)}<div class="n">${esc(b.name)}</div>${b.kind !== "common" ? `<div class="tag">${BM_KIND[b.kind]}</div>` : ""}</div>`; }).join("")}</div>` : ""}
-    ${gold.length ? `<div class="h2" style="margin:10px 0 4px">月光カードになった</div><div class="gold-row">${gold.slice(0, 6).map(w => { const x = words.find(y => y.w === w); return x ? cardHtml(x, true) : ""; }).join("")}</div>${gold.length > 6 ? `<div class="sub">ほか ${gold.length - 6} 枚</div>` : ""}` : ""}
+    ${up.length ? `<div class="h2" style="margin:10px 0 4px">カードが光った</div><div class="zk-row ${["", "one", "two"][up.length] || ""}">${up.slice(0, 6).map(u => zkCard(S, words.find(w => w.w === u.w), { color: GENRE_COLOR[words.find(w => w.w === u.w).gen] })).join("")}</div>${up.length > 6 ? `<div class="sub" style="margin-top:6px">ほか ${up.length - 6} 枚</div>` : ""}` : ""}
+    ${fin.slice(0, 3).map(t => `<div class="zk-fin">${esc(t)}</div>`).join("")}
     ${dup ? `<div class="sub" style="margin-top:8px">持っているしおりは、しずく +${dup} に変えたよ</div>` : ""}
-    <div class="sub" style="margin-top:8px;color:var(--text)">${esc(Talk.say(bms.length ? "collect.bm" : "collect.gold"))}</div>
+    <div class="sub" style="margin-top:8px;color:var(--text)">${esc(Talk.say(bms.length ? "collect.bm" : up.some(u => u.lv === 4) ? "collect.gold" : "collect.up"))}</div>
     <button class="btn" style="margin-top:14px" data-close>しまっておく</button>`, next);
 }
 
@@ -134,42 +157,41 @@ const GENRE_COLOR = { greet: "#a68bd6", people: "#e0a3b8", num: "#8fb3c9", time:
   body: "#e89a9a", nature: "#7fc4c8", place: "#a0a8c8", things: "#c8b88a", school: "#8fd3b0", road: "#90b8e0", verb: "#b79be6",
   adj: "#f2a9c4", question: "#f0cf7a", grammar: "#a9a9c9", hobby: "#8fd3a0", casual: "#f0a985" };
 const genreOf = id => (DATA.genres || []).find(g => g.id === id) || { id, name: "そのほか", ic: "📖" };
-function cardHtml(w, big){
-  const g = genreOf(w.gen), gold = S.gold && S.gold[w.w];
-  return `<button class="wcard ${gold ? "gold" : ""} ${big ? "big" : ""}" data-card="${esc(w.w)}" style="--gc:${GENRE_COLOR[w.gen] || "#a68bd6"}">
-    <span class="gi">${icOf(g.ic)}</span>${gold ? `<span class="gm">${ic("home")}</span>` : ""}
-    <b>${esc(w.w)}</b><i>${esc(w.ja)}</i></button>`;
+let ZK_G = null, CARD_VIEW = "";
+// 種類ごとの単語（教材は変わらないので1回だけ作る）
+function zkGenres(){
+  if (!ZK_G) { const all = ALL_WORDS(); ZK_G = (DATA.genres || []).map(g => ({ g, words: all.filter(w => w.gen === g.id), color: GENRE_COLOR[g.id] || "#a68bd6" })).filter(x => x.words.length); }
+  return ZK_G;
 }
-let CARD_GENRE = "all";
 function collectCardsHtml(){
   ensureCollect();
-  const all = ALL_WORDS(), got = all.filter(w => S.learned[w.w]), goldN = got.filter(w => S.gold[w.w]).length;
-  const gens = (DATA.genres || []).filter(g => all.some(w => w.gen === g.id));
-  const list = all.filter(w => CARD_GENRE === "all" || w.gen === CARD_GENRE);
-  const byGen = CARD_GENRE === "all" ? gens : gens.filter(g => g.id === CARD_GENRE);
-  return `<div class="card"><div class="sub">${got.length} / ${all.length} 枚　・　月光カード ${goldN} 枚</div>
-    <div class="tbar" style="margin:8px 0"><i style="width:${Math.round(got.length / all.length * 100)}%"></i></div>
-    <div class="sub" style="font-size:12px">覚えた単語がカードになるよ。${GOLD_AT}回正解した単語は、金のわくの「月光カード」に（全問正解したレッスンは1回分おまけ）。</div>
-    <div class="chips" style="margin-top:10px"><button data-cg="all" class="${CARD_GENRE === "all" ? "on" : ""}">すべて</button>${gens.map(g => `<button data-cg="${g.id}" class="${CARD_GENRE === g.id ? "on" : ""}">${icOf(g.ic)}${esc(g.name)}</button>`).join("")}</div></div>
-    ${byGen.map(g => {
-      const ws = list.filter(w => w.gen === g.id), n = ws.filter(w => S.learned[w.w]).length, gn = ws.filter(w => S.gold[w.w]).length;
-      return `<div class="card"><div class="tcat"><b>${icOf(g.ic)}${esc(g.name)}</b><span>${n} / ${ws.length}${gn ? `　${ic("home")}${gn}` : ""}${n === ws.length ? "　コンプリート" : ""}</span></div>
-        <div class="wcards">${ws.map(w => S.learned[w.w] ? cardHtml(w) : `<div class="wcard none"><span>?</span></div>`).join("")}</div></div>`;
-    }).join("")}`;
+  const cur = zkGenres().find(x => x.g.id === CARD_VIEW);
+  if (cur) {
+    const got = cur.words.filter(w => S.learned[w.w]).length;
+    return `<div class="card"><button class="btn ghost" data-zback style="margin-bottom:12px">‹ 種類をえらぶ</button>${zkGenre(S, cur.g, cur.words, { color: cur.color,
+      tools: `<div class="zk-tools"><button class="btn" data-zquiz ${got >= 4 ? "" : "disabled"}>${got >= 4 ? "この種類で10問テスト" : "4枚集めるとテストができるよ"}</button></div>` })}</div>`;
+  }
+  const c = levelCounts(S, ALL_WORDS());
+  return `<div class="card"><div class="zk-head"><b>単語カード図鑑</b><span>${c[1]} / ${c[0]} 枚</span></div>
+    <div class="zk-seals">${WORD_LEVELS.slice(1).map(L => `<div class="zk-seal zk-${L.id}${c[L.n] === c[0] ? " done" : ""}"><span class="ring" style="--p:${c[L.n] / c[0] * 100}"><em>${c[L.n]}</em></span>${L.name}</div>`).join("")}</div>
+    <div class="sub" style="font-size:13px">覚えた単語がカードになるよ。正解${WORD_LEVELS[2].at}回で銀、${WORD_LEVELS[3].at}回で金、${WORD_LEVELS[4].at}回で月光。光ったカードは、もとにもどらない。</div></div>
+    ${zkIndex(S, zkGenres(), "")}`;
 }
 function bindCollectCards(rerender){
-  app.querySelectorAll("[data-cg]").forEach(b => b.addEventListener("click", () => { CARD_GENRE = b.dataset.cg; rerender(); }));
-  app.querySelectorAll("[data-card]").forEach(b => b.addEventListener("click", () => {
-    const w = ALL_WORDS().find(x => x.w === b.dataset.card); if (!w) return;
-    const n = (S.wc && S.wc[w.w]) || 0;
-    openModal(`<div class="wcard-view">${cardHtml(w, true)}</div>
-      <div class="sub" style="margin-top:8px">${esc(w.yomi || "")}</div>
-      ${w.ex ? `<p style="margin:8px 0 0">${esc(w.ex)}<br><span class="sub">${esc(w.exJa || "")}</span></p>` : ""}
-      <div class="sub" style="margin-top:8px;font-size:12px">${esc(genreOf(w.gen).name)}　・　正解 ${n} 回　・　覚えた日 ${esc(S.learned[w.w] || "")}${S.gold[w.w] ? `　・　月光カード ${esc(S.gold[w.w])}` : `　・　月光カードまで あと ${Math.max(0, GOLD_AT - n)} 回`}</div>
-      <button class="btn ghost" style="margin-top:12px" id="cv-say">${ic("speaker")}聞く</button>
-      <button class="btn" style="margin-top:10px" data-close>とじる</button>`);
-    $("#cv-say").addEventListener("click", () => speak(w.w));
-  }));
+  const on = (sel, f) => app.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => f(b)));
+  on("[data-zg]", b => { CARD_VIEW = b.dataset.zg; rerender(); scrollTo(0, 0); });
+  on("[data-zback]", () => { CARD_VIEW = ""; rerender(); scrollTo(0, 0); });
+  on("[data-zquiz]", () => { bookCh = 0; bookGen = CARD_VIEW; startBookQuiz(); });
+  on("[data-zk]", b => zkOpen(b.dataset.zk));
+}
+function zkOpen(word){
+  const x = zkGenres().find(x => x.words.some(w => w.w === word)); if (!x) return;
+  const i = x.words.findIndex(w => w.w === word), n = x.words.length, step = d => x.words[(i + d + n) % n].w;
+  openModal(`${zkDetail(S, x.words[i], { color: x.color, no: i + 1 })}
+    <div class="zk-tools" style="margin:14px 0 0"><button class="btn ghost" data-zstep="-1" aria-label="前のカード">‹</button><button class="btn" data-close style="flex:2">とじる</button><button class="btn ghost" data-zstep="1" aria-label="次のカード">›</button></div>`);
+  const box = $("#modal-box"); box.scrollTop = 0;
+  box.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say, !!b.dataset.slow)));
+  box.querySelectorAll("[data-zstep]").forEach(b => b.addEventListener("click", () => zkOpen(step(+b.dataset.zstep))));
 }
 
 /* ---------- しおり帳 ---------- */
@@ -208,6 +230,13 @@ function collectBadges(){
   add("gold10", "✨", "月光の束", "月光カードを10枚", "bronze", s => [golds(s), 10]);
   add("gold50", "🌟", "月光図鑑", "月光カードを50枚", "silver", s => [golds(s), 50]);
   add("gold150", "💫", "月の光をあつめる人", "月光カードを150枚", "gold", s => [golds(s), 150]);
+  // 種類のうち、全部のカードが lv 以上のものの数
+  const fin = (s, lv) => zkGenres().filter(x => x.words.every(w => wordLevel(s, w.w) >= lv)).length, G = (DATA.genres || []).length;
+  add("zk1", "🌟", "はじめてのコンプリート", "図鑑の1種類のカードを全部集める", "bronze", s => [fin(s, 1), 1]);
+  add("zk5", "✨", "図鑑の案内人", "図鑑の5種類のカードを全部集める", "silver", s => [fin(s, 1), 5]);
+  add("zkAll", "👑", "図鑑の司書", `図鑑の${G}種類のカードを全部集める`, "gold", s => [fin(s, 1), G]);
+  add("zkGold1", "💫", "金の棚", "図鑑の1種類を、全部金いじょうにする", "silver", s => [fin(s, 3), 1]);
+  add("zkMoon1", "🌙", "月光の棚", "図鑑の1種類を、全部月光にする", "gold", s => [fin(s, 4), 1]);
   add("bm1", "🔖", "はじめてのしおり", "しおりを1枚見つける", "bronze", s => [bms(s), 1]);
   add("bm10", "📑", "しおり帳", "しおりを10枚", "bronze", s => [bms(s), 10]);
   add("bm25", "🎀", "しおりコレクター", "しおりを25枚", "silver", s => [bms(s), 25]);

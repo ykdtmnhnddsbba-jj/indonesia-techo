@@ -45,7 +45,7 @@ function mergeState(L, R, B){
     out.done[id] = { pass, best: Math.max(a.pass !== false ? a.best || 0 : 0, b.pass !== false ? b.best || 0 : 0), rate: Math.max(a.rate || 0, b.rate || 0), times: Math.max(a.times || 0, b.times || 0), at: (a.at || "") > (b.at || "") ? a.at : b.at };
   }
   // どちらかにあれば残すもの（日付は早い方）
-  for (const k of ["learned", "badges", "failed", "visits", "gold", "bm"]) {
+  for (const k of ["learned", "badges", "failed", "visits", "gold", "bm", "magRead"]) {
     out[k] = {};
     for (const src of [R[k] || {}, L[k] || {}]) for (const [id, v] of Object.entries(src)) {
       const cur = out[k][id];
@@ -55,6 +55,11 @@ function mergeState(L, R, B){
   // 単語ごとの正解の回数: 多い方（図鑑のふちが下がらないように）
   out.wc = {};
   for (const src of [R.wc || {}, L.wc || {}]) for (const [w, n] of Object.entries(src)) out.wc[w] = Math.max(out.wc[w] || 0, n || 0);
+  // ペットといっしょに勉強した日: どちらかにあれば残す
+  if (L.bond || R.bond) {
+    out.bond = {};
+    for (const src of [R.bond || {}, L.bond || {}]) for (const [id, days] of Object.entries(src)) out.bond[id] = Object.assign(out.bond[id] || {}, days);
+  }
   out.owned = [...new Set([...(R.owned || []), ...(L.owned || [])])];
   out._owl = !!(L._owl || R._owl);
   // 章末テスト

@@ -156,10 +156,10 @@ function shopPetHtml(){
   const card = p => {
     const own = S.owned.includes(p.id), on = S.pet === p.id, x = p.ev && petSeason(p);
     const st = own ? (on ? "いっしょにいる" : "持っている") : x ? (x.over ? "おわったよ" : `${icOf(x.c.ic)} ${x.from}〜${x.to}`) : `${ic("drop")}${p.cost}`;
-    return `<button class="item ${p.ev ? "season" : ""} ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="${petThumb(p.id)}" alt="" loading="lazy" decoding="async"></div>${petNameHtml(p)}${x ? `<div class="ev">${esc(x.c.name)}</div>` : ""}<div class="cost">${st}</div></button>`;
+    return `<button class="item ${p.ev ? "season" : ""} ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="${petThumb(p.id)}" alt="" loading="lazy" decoding="async"></div>${petNameHtml(p)}${x ? `<div class="ev">${esc(x.c.name)}</div>` : ""}${own ? bondHearts(bondLv(p.id)) : ""}<div class="cost">${st}</div></button>`;
   };
   const season = PETS.filter(p => p.ev);
-  return `<div class="dress-sec">常設<small>しずくでお迎えできる子</small></div><div class="items">${PETS.filter(p => !p.ev).map(card).join("")}</div>
+  return `<button class="btn ghost bond-btn" data-bond="all">${ic("heart")}なかよし帳</button><div class="dress-sec">常設<small>しずくでお迎えできる子</small></div><div class="items">${PETS.filter(p => !p.ev).map(card).join("")}</div>
     ${season.length ? `<div class="dress-sec season">季節限定<small>行事のキャンペーンでもらえる子（買えないよ）</small></div><div class="items">${season.map(card).join("")}</div>` : ""}
     <p class="sub" style="font-size:12px;margin:10px 0 0">まだいない子をタップすると、Bulan のとなりで見られるよ。持っている子をもう一度タップすると、おうちに帰るよ。</p>`;
 }

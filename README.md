@@ -48,6 +48,7 @@
 - 広い部屋の試作: `wide/`（リンクなし・記録にさわらない）。横に動かすと、奥行きの倍率 f ごとに絵がずれる。床と天井は「横ずらし＋かたむけ」。絵は `tools/room-art/wide.py` → `wpost.py`
 - 部屋のプレビュー: `js/studio.js`。ホームの「模様がえ」とショップの「インテリア」が同じ部品を使う。選んだものを、いまの自分の部屋に置いた姿で見せ、「買う」「使う」「置く」を押したときだけ `S.home` に書く。一覧は「持っているもの」と「まだ持っていないもの」の2段（`studioSections()`）
 - 飾り部屋: `js/room.js`。部屋は6つ（`KZ_ROOMS`）、飾りは96個（`ROOM_ITEMS`。1行＝ID・名前・実績ID・横位置・下の位置・大きさ・種類・説明。座標は 100×150）。種類は `wall`（かべ）・`shelf`（棚）・`floor`（床）で、ホームのもようがえで置ける場所もこれで決まるので消さない。絵は `img/room/<ID>.webp`、一覧用は `img/room/t/<ID>.webp`、背景は `trophy-<部屋>.webp`（`trophy-room.webp` は前の1部屋のときのもの。今は使っていない）。実績を解除すると、`badge` が同じ飾りが部屋に届く。まだのものは影で見せる
+- 今夜のお客さま: `js/guest.js`・`css/guest.css`・台本 `data/guests.js`。毎晩1人が来て、手伝うと来館者名簿にサインが残る。記録は `S.guest = {日付: ID}` だけで、回数・仲良し度・おみやげ（3回目）・お話（5回目）はそこから数える。習った言葉だけでできた頼みごとを選ぶ。台本を足したら `node tools/guest-check.js`（何も出なければOK）。絵は `img/guest/<ID>.webp` と `_happy.webp`（800×1200）で、無地グレー背景の絵を `tools/guest-cut.py` で切り抜く。人を足すときは `GUESTS`・`GUEST_MARK`・おみやげ（`tools/room-art/guests.py`）・`css/guest.css` の `.f-`/`.w-` を足す。絵をかえたら `GUEST_VER` を上げる
   - 「NEW」の印は、その端末だけの記録（localStorage `indonesia.kazari`）。ドライブには入れない
 
 ## きろく（js/record.js）

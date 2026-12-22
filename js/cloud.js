@@ -45,7 +45,7 @@ function mergeState(L, R, B){
     out.done[id] = { pass, best: Math.max(a.pass !== false ? a.best || 0 : 0, b.pass !== false ? b.best || 0 : 0), rate: Math.max(a.rate || 0, b.rate || 0), times: Math.max(a.times || 0, b.times || 0), at: (a.at || "") > (b.at || "") ? a.at : b.at };
   }
   // どちらかにあれば残すもの（日付は早い方）
-  for (const k of ["learned", "badges", "failed", "visits", "gold", "bm", "magRead"]) {
+  for (const k of ["learned", "badges", "failed", "visits", "gold", "bm", "magRead", "guest"]) {
     out[k] = {};
     for (const src of [R[k] || {}, L[k] || {}]) for (const [id, v] of Object.entries(src)) {
       const cur = out[k][id];

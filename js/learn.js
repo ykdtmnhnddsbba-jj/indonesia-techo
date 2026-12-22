@@ -106,6 +106,7 @@ function renderHome(){
       ${homeSky()}
     </div>
     ${missionCard()}
+    ${homeGuest()}
     <button class="btn" id="go-study">${ic("books")}本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>
     <button class="btn ghost" id="go-chat" style="margin-top:10px">${ic("chat")}Bulan とおしゃべり</button>`;
   bindHomeRoom(renderHome);
@@ -120,6 +121,7 @@ function renderHome(){
   $("#go-chat").addEventListener("click", goChat);
   $("#h-record").addEventListener("click", () => { REC_TAB = "cal"; REC_MONTH = null; go("record"); });
   bindHomeSky();
+  bindHomeGuest();
   bindMission(app);
 }
 /* 本棚の上の部分（つづきボタン・特訓・本棚） */

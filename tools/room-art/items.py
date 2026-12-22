@@ -630,6 +630,8 @@ for _f in('cards2.py','cards3.py'):
     _p=os.path.join(os.path.dirname(os.path.abspath(__file__)),_f)
     if os.path.exists(_p): exec(compile(open(_p).read(),_f,'exec'))
 for i,k,f in CARDS: A(i,k,f)
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'guests.py')).read(),'guests.py','exec'))  # 今夜のお客さま
+for i,k,f in GUESTS: A(i,k,f)
 if __name__=='__main__':
     import fnmatch,traceback
     ids=[n for n in I if any(fnmatch.fnmatch(n,a) for a in sys.argv[2:])]; k,n=map(int,sys.argv[1].split('/'))

@@ -53,7 +53,7 @@ void main(){
     for (int i = 0; i < 7; i++) { mh = max(mh, ell(f, he[i])); mw = max(mw, ell(f, we[i])); }
     vec2 w = mix(restMix, eyeMix, me);
     if (!lids) w.x = max(w.x, me * shut);
-    if (w.x * mh > .002) c.rgb = mix(c.rgb, texture(H, fu).rgb, mh * w.x);
+    if (w.x * mh > .002) { vec4 h = texture(H, fu); if (lids) h.a = c.a; c = mix(c, h, mh * w.x); }   // ペットは口をあけると、りんかくも変わる
     if (w.y * mw > .002) c.rgb = mix(c.rgb, me > 0. ? eyes(1, f) : tex(1, f), mw * w.y);
     if (talk > .01) {
       vec2 r = clamp((f - mouth.xy) / vec2(mix(.8, 1., talk), mix(.3, 1., talk)), -mouth.zw, mouth.zw);

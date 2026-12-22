@@ -66,8 +66,8 @@ function mateQuizLine(q){
   if (i % 4 !== 0) return "";
   return Talk.say(q.type === "listen" ? "study.listen" : q.type === "spell" || q.type === "order" ? "study.write" : "study.think");
 }
-let mateW = 0;
-addEventListener("resize", () => {   // 向きをかえたとき（キーボードが出ただけのときは、そのまま）
+let mateW = innerWidth;
+addEventListener("resize", () => {   // 向きをかえたとき（キーボードが出ただけのときは、そのまま）。読みこみの途中にも呼ばれるので、$ は使わない
   if (mateW === innerWidth) return; mateW = innerWidth;
-  const el = $("#mate"); if (el) { mateFit(el, MATE.small); const m = MATE.mood; MATE.mood = ""; mateMood(m || "sleepy"); }
+  const el = document.querySelector("#mate"); if (el) { mateFit(el, MATE.small); const m = MATE.mood; MATE.mood = ""; mateMood(m || "sleepy"); }
 });

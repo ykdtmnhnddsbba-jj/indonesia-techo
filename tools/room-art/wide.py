@@ -25,7 +25,7 @@ def wceil(k):
         group(g.objs,P(c,5.2))
     for d in (0,10): area((1.5+d,-3.5,7.5),(d,3.2,2.2),4,300*b,'#ffdcb0'); area((-5+d,-2,5),(d,3.2,1.5),3,120*b,'#b9a6ff')
     front(-30,-TOP,230,17 if k in('vault','beam') else 13.5,2600); render('wceil-'+k); VP=lib.VP=(50,45)
-_c=src[src.index('def ceiling('):src.index('TOP=18')].replace('X=9; Z=9','X=5.03; Z=9')
+_c=src[src.index('def ceiling('):src.index('TOP=18')].replace('X=9; Z=9','X=5.0; Z=9')
 exec(compile(_c,'ceil','exec'))
 def wshelf(k):
     """右の大きい棚（2列）。右の画面で見た位置（横 62〜100）に置く"""

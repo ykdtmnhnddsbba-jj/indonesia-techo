@@ -234,8 +234,21 @@ body.in-lesson #app:has(.gcard){padding-bottom:20px}
 .trophy.got .ic{filter:none}
 .trophy.got.gold{border-color:#d9b866} .trophy.got.silver{border-color:#b8b8c8} .trophy.got.bronze{border-color:#b58560}
 .trophy:not(.got){opacity:.6}
-.home-room{position:relative;width:100%;aspect-ratio:100/138;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:4px 0 0}
-.home-room .home-bg{position:absolute;inset:0;width:100%;height:100%}
+.home-room{position:relative;container-type:inline-size;width:100%;aspect-ratio:100/138;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:4px 0 0}
+.home-room .home-bg{position:absolute;left:0;top:0;width:200cqw;height:138cqw}
+/* 横に2画面分の部屋（js/home.js の roomMotion）。横の動きはブラウザのスクロールにまかせる */
+.hr-scr{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;border-radius:inherit}.hr-scr::-webkit-scrollbar{display:none}
+.hr-track{position:relative;width:200%;height:100%}.hr-track>i{position:absolute;top:0;left:0;width:50%;height:100%;scroll-snap-align:start;pointer-events:none}.hr-track>i+i{left:50%}
+.hr-stage{position:sticky;left:0;width:50%;height:100%;overflow:hidden;background:#1d1430}
+.ly{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.ly>img,.cut img{position:absolute;display:block;max-width:none}.cut{position:absolute;overflow:hidden}
+.room-tint{position:absolute;inset:0;pointer-events:none}
+.hr-who,.hr-pet{position:absolute;inset:0;pointer-events:none}.hr-who .who,.hr-pet .hslot{pointer-events:auto}.hr-pet .hslot{touch-action:pan-y}
+.home-room.picking .who{pointer-events:none}
+.hr-go{position:absolute;top:57%;width:44px;height:64px;padding:0;border:0;background:none;color:var(--moon);z-index:4;opacity:0;pointer-events:none;transition:opacity .25s;cursor:pointer}.hr-go.on{opacity:1;pointer-events:auto}.hr-go.l{left:2px}.hr-go.r{right:2px}
+.hr-go span{display:grid;place-items:center;width:32px;height:52px;margin:auto;border-radius:99px;background:rgba(14,11,22,.66);border:1px solid var(--line)}.hr-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hr-go.r.on span{animation:hrgo 2.4s ease-in-out infinite}@keyframes hrgo{50%{transform:translateX(3px)}}
+.hr-dots{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:44px;height:5px;border-radius:9px;background:rgba(14,11,22,.7);z-index:4;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px var(--line)}.hr-dots i{position:absolute;left:0;top:0;width:50%;height:100%;border-radius:9px;background:var(--moon)}
+@media (prefers-reduced-motion:reduce){.hr-go.r.on span{animation:none}}
 .home-room .who{position:absolute;left:50%;bottom:1.7%;transform:translateX(-50%);height:69.6%;aspect-ratio:2/3;z-index:2;cursor:pointer}
 .home-room .who .bimg{height:100%}.home-room .who img{height:100%;width:auto;object-fit:contain}
 .hslot{position:absolute;padding:0;border:0;background:transparent;z-index:1}
@@ -299,7 +312,7 @@ body.in-lesson #app:has(.gcard){padding-bottom:20px}
 .st-room .swap{position:absolute;inset:0;opacity:0}.st-room .swap.in{opacity:1;transition:opacity .25s;position:relative}
 .st-room .home-room:has(+.swap.in){position:absolute;inset:0}
 .hslot.edit.now{border-style:solid;box-shadow:0 0 12px color-mix(in srgb,var(--moon) 45%,transparent)}
-.h-chip.st-before{left:50%;top:auto;bottom:8px;transform:translateX(-50%);white-space:nowrap;cursor:pointer;background:rgba(14,11,22,.86);padding:5px 12px}
+.h-chip.st-before{left:50%;top:auto;bottom:18px;transform:translateX(-50%);white-space:nowrap;cursor:pointer;background:rgba(14,11,22,.86);padding:5px 12px}
 #studio .h-chip.drops{left:8px}
 /* 一覧は2段: 持っているもの／まだ持っていないもの（絵を暗くして「まだ」の札をつける） */
 .st-sec h3{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:14px;color:var(--moon)}.st-sec h3 span{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
@@ -812,8 +825,8 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 <script src="js/mate.js?v=20261222b"></script>
 <script src="js/badges.js?v=20261222b"></script>
 <script src="js/room.js?v=20261222c"></script>
-<script src="js/home.js?v=20261222f"></script>
-<script src="js/studio.js?v=20261222d"></script>
+<script src="js/home.js?v=20261222h"></script>
+<script src="js/studio.js?v=20261222f"></script>
 <script src="js/record.js?v=20261222a"></script>
 <script src="../portal/lib/techo-google.js"></script>
 <script src="js/cloud.js?v=20261222c"></script>

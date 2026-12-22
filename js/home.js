@@ -1,7 +1,8 @@
 /* 月下図書室 ホーム（Bulan の家）
    ・部屋は4つ（HOME_ROOMS）。レベルでひらく。部屋ごとに雰囲気がちがい、テーマの色（CSS 変数）でも変わる
    ・部屋の作り（天井・壁紙・床・カーテン・窓枠・照明・ラグ・棚）は HOME_LAYERS から1つずつ選ぶ
-   ・置き場所（天井2・壁2・3段棚の上中下・床2・ペット）には、その場所に合う飾りだけ置ける
+   ・部屋は横に2画面分ある。左（HOME_SPOTS の side なし）はもとからの部屋、右（side: 1）は大きい棚と飾りの場所
+   ・置き場所（左: 天井2・壁2・3段棚・床2・ペット／右: 天井1・壁4・棚7・床2）には、その場所に合う飾りだけ置ける
      場所の種類は decorKind(d)：d.kind があればそれ、なければ art で決める（HANG_ART は天井）
      飾り = 実績で届いた飾り（js/room.js）＋ ショップで買ったインテリア（HOME_DECOR）
    ・保存: S.home = { cur: 部屋ID, rooms: { 部屋ID: { layers: { wall: ID, … }, slots: { w0: 飾りID, … } } } }
@@ -9,13 +10,13 @@
 "use strict";
 const HOME_ROOMS = [
   { id: "study",  name: "月の書斎",       lv: 1,  d: "Bulan のいつもの部屋",
-    def: { ceiling: "hl-ceil-plain", shelf: "hl-shelf-wood", wall: "hl-wall-stripe", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-arch", light: "hl-light-none", rug: "hl-rug-persia" }, tint: null },
+    def: { ceiling: "hl-ceil-plain", shelf: "hl-shelf-wood", wall: "hl-wall-stripe", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-arch", light: "hl-light-none", rug: "hl-rug-persia", shelf2: "hl-shelf2-wood", rug2: "hl-rug-geo" }, tint: null },
   { id: "nook",   name: "陽だまりの読書室", lv: 4,  d: "本に囲まれた、あたたかい小部屋",
-    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-books", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-square", light: "hl-light-pendant0", rug: "hl-rug-geo" }, tint: ["#ffb060", .10] },
+    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-books", floor: "hl-floor-plank", curtain: "hl-cur-drape", window: "hl-win-square", light: "hl-light-pendant0", rug: "hl-rug-geo", shelf2: "hl-shelf2-wood", rug2: "hl-rug-persia" }, tint: ["#ffb060", .10] },
   { id: "attic",  name: "星見の屋根裏",   lv: 7,  d: "天窓から星が見える2階",
-    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-wood", floor: "hl-floor-plank", curtain: "hl-cur-none", window: "hl-win-round", light: "hl-light-none", rug: "hl-rug-none" }, tint: ["#5a7cff", .12], roof: true },
+    def: { ceiling: "hl-ceil-beam", shelf: "hl-shelf-wood", wall: "hl-wall-wood", floor: "hl-floor-plank", curtain: "hl-cur-none", window: "hl-win-round", light: "hl-light-none", rug: "hl-rug-none", shelf2: "hl-shelf2-wood", rug2: "hl-rug-none" }, tint: ["#5a7cff", .12], roof: true },
   { id: "vault",  name: "ろうそくの地下書庫", lv: 10, d: "古い本が眠る、ひんやりした地下",
-    def: { ceiling: "hl-ceil-vault", shelf: "hl-shelf-wood", wall: "hl-wall-brick", floor: "hl-floor-stone", curtain: "hl-cur-none", window: "hl-win-small", light: "hl-light-lantern0", rug: "hl-rug-none" }, tint: ["#ff8a3a", .08], dark: true }
+    def: { ceiling: "hl-ceil-vault", shelf: "hl-shelf-wood", wall: "hl-wall-brick", floor: "hl-floor-stone", curtain: "hl-cur-none", window: "hl-win-small", light: "hl-light-lantern0", rug: "hl-rug-none", shelf2: "hl-shelf2-wood", rug2: "hl-rug-none" }, tint: ["#ff8a3a", .08], dark: true }
 ];
 /* 部屋の作り。cost 0 ははじめから持っている */
 const HOME_LAYERS = [
@@ -30,6 +31,13 @@ const HOME_LAYERS = [
   { id: "hl-shelf-wood",   cat: "shelf", name: "木の3段棚", cost: 0 },
   { id: "hl-shelf-white",  cat: "shelf", name: "白い3段棚", cost: 500 },
   { id: "hl-shelf-gothic", cat: "shelf", name: "金ぶちのアーチ棚", cost: 1000 },
+  // 右側の大きい棚（置き場所は SHELF2_AT）
+  { id: "hl-shelf2-wood",   cat: "shelf2", name: "大きい木の本棚", cost: 0 },
+  { id: "hl-shelf2-white",  cat: "shelf2", name: "白い大きな本棚", cost: 700 },
+  { id: "hl-shelf2-glass",  cat: "shelf2", name: "ガラス扉の飾り棚", cost: 1200 },
+  { id: "hl-shelf2-gothic", cat: "shelf2", name: "星空アーチの本棚", cost: 1400 },
+  { id: "hl-shelf2-ladder", cat: "shelf2", name: "はしごつきの高い本棚", cost: 1600 },
+  { id: "hl-shelf2-moon",   cat: "shelf2", name: "丸い月の本棚", cost: 1800 },
   // 壁紙
   { id: "hl-wall-stripe", cat: "wall", name: "しずかな縦じま", cost: 0 },
   { id: "hl-wall-books",  cat: "wall", name: "本棚の壁", cost: 0 },
@@ -77,7 +85,9 @@ const HOME_LAYERS = [
   { id: "hl-rug-phases",   cat: "rug", name: "月の満ち欠けラグ", cost: 900 },
   { id: "hl-rug-chart",    cat: "rug", name: "星座の天球儀ラグ", cost: 1200 }
 ];
-const LAYER_CATS = [["floor", "床"], ["wall", "壁紙"], ["window", "窓"], ["curtain", "カーテン"], ["rug", "ラグ"], ["light", "照明"], ["shelf", "棚"], ["ceiling", "天井"]];
+const LAYER_CATS = [["floor", "床"], ["wall", "壁紙"], ["window", "窓"], ["curtain", "カーテン"], ["rug", "左のラグ"], ["rug2", "右のラグ"], ["shelf", "左の棚"], ["shelf2", "右の棚"], ["light", "照明"], ["ceiling", "天井"]];
+const catItems = c => HOME_LAYERS.filter(l => l.cat === (c === "rug2" ? "rug" : c));   // 左右のラグは、同じ中からえらぶ
+const RIGHT_CATS = ["shelf2", "rug2"], LEFT_CATS = ["shelf", "rug"];
 /* 置き物（ショップ） */
 const HOME_DECOR = [
   { id: "decor-books",   name: "積みあげた本",         cost: 200,  art: "bookstack" },
@@ -120,14 +130,30 @@ const WALL_ARTS = ["tapestry", "frame", "clock", "mirror"];
 const FLOOR_ARTS = ["plant", "catbed", "telescope", "lantern", "floorlamp", "cushion", "globe"];
 const decorKind = d => d.kind || (WALL_ARTS.includes(d.art) ? "wall" : FLOOR_ARTS.includes(d.art) ? "floor" : "shelf");
 const KIND_NAMES = { ceiling: "天井から吊るす", wall: "壁にかける", shelf: "棚に置く", floor: "床に置く", pet: "ペット" };
-/* 置き場所。at = [左, 上, 幅, 高さ]（部屋の絵の 100×120 の座標） */
+/* 置き場所。at = [左, 上, 幅, 高さ]（部屋の絵の 100×120 の座標）。
+   side: 1 は右側で、右はしまで動かしたときの画面での座標。前からある場所の名前（c0〜p0）は、保存に使っているので変えない */
 const HOME_SPOTS = {
   c0: { k: "ceiling", at: [23, 4, 16, 27], n: "天井（左）" }, c1: { k: "ceiling", at: [62, 4, 16, 27], n: "天井（右）" },
   w0: { k: "wall", at: [78, 13, 19, 22], n: "かべ（上）" }, w1: { k: "wall", at: [79, 39, 17, 19], n: "かべ（下）" },
   s0: { k: "shelf", at: [4, 26, 18, 12], n: "棚の上段" }, s1: { k: "shelf", at: [4, 42, 18, 12], n: "棚の中段" }, s2: { k: "shelf", at: [4, 58, 18, 13], n: "棚の下段" },
   f0: { k: "floor", at: [1, 77, 22, 24], n: "左のゆか" }, f1: { k: "floor", at: [76, 70, 23, 27], n: "右のゆか" },
+  c2: { k: "ceiling", at: [23.5, 4, 13, 24], n: "右側の天井", side: 1 },
+  w2: { k: "wall", at: [2, 10, 20, 22], n: "右側のかべ（左上）", side: 1 }, w3: { k: "wall", at: [3, 38, 16, 21], n: "右側のかべ（左下）", side: 1 },
+  w4: { k: "wall", at: [38, 9, 24, 24], n: "右側のかべ（まん中）", side: 1 }, w5: { k: "wall", at: [21.5, 35, 12, 14], n: "右側のかべ（小さい場所）", side: 1 },
+  s3: { k: "shelf", at: null, n: "右の棚のいちばん上", side: 1 },
+  s4: { k: "shelf", at: null, n: "右の棚の上段（左）", side: 1 }, s5: { k: "shelf", at: null, n: "右の棚の上段（右）", side: 1 },
+  s6: { k: "shelf", at: null, n: "右の棚の中段（左）", side: 1 }, s7: { k: "shelf", at: null, n: "右の棚の中段（右）", side: 1 },
+  s8: { k: "shelf", at: null, n: "右の棚の下段（左）", side: 1 }, s9: { k: "shelf", at: null, n: "右の棚の下段（右）", side: 1 },
+  f2: { k: "floor", at: [1, 73, 24, 27], n: "右側の左のゆか", side: 1 }, f3: { k: "floor", at: [77, 80, 22, 22], n: "右側の右のゆか", side: 1 },
   p0: { k: "pet", at: [21, 94, 18, 18], n: "ペットの場所" }
 };
+// 右の棚の置き場所（s3〜s9）は、棚の形でちがう
+const SHELF2_BOX = [[75, 9.5, 14, 12.8], [66.5, 24.8, 15, 12.8], [83, 24.8, 15, 12.8], [66.5, 41, 15, 12.8], [83, 41, 15, 12.8], [66.5, 57.5, 15, 13], [83, 57.5, 15, 13]];
+const SHELF2_AT = {
+  "hl-shelf2-moon": [[75, 21.5, 14, 13], [70.5, 36.2, 10.5, 10.7], [83.3, 36.2, 10.5, 10.7], [66.5, 53.2, 15, 11.3], [83, 53.2, 15, 11.3], [66.5, 66.2, 15, 8.6], [83, 66.2, 15, 8.6]],
+  "hl-shelf2-ladder": [[76, 10.6, 13.5, 12.4], [70.3, 25, 13.3, 12.6], [84.2, 25, 13.3, 12.6], [70.3, 41, 13.3, 12.8], [84.2, 41, 13.3, 12.8], [70.3, 57.5, 13.3, 13], [84.2, 57.5, 13.3, 13]]
+};
+const spotAt = (k, L) => HOME_SPOTS[k].at || (SHELF2_AT[L.shelf2] || SHELF2_BOX)[k.slice(1) - 3];
 const layerOf = id => HOME_LAYERS.find(l => l.id === id);
 const decorOf = id => HOME_DECOR.find(d => d.id === id) || ROOM_ITEMS.find(i => i.id === id);
 const decorOwned = id => HOME_DECOR.some(d => d.id === id) ? S.owned.includes(id) : !!(ROOM_ITEMS.find(i => i.id === id) && S.badges[ROOM_ITEMS.find(i => i.id === id).badge]);
@@ -174,8 +200,10 @@ function roomLayers(rid){
 }
 
 /* ---------- 部屋の絵 ----------
-   100×120 の座標に、絵を奥から順に重ねる（どの絵も同じ視点で作ってあるので、場所はこのままでぴったり合う）
-   壁 → 窓の外の景色 → 窓 → カーテン → 天井 → 床 → ラグ → 棚 → 照明 */
+   座標は1画面が 横100×縦120。部屋は横に2画面分あり、カメラが 0（左はし）〜100（右はし）を動く。
+   絵を奥から順に重ねた板（.ly）を、奥行きに合わせて動かす。壁は1倍、手前の物ほど大きく動く。
+   床と天井は面なので、「横ずらし＋かたむけ」だけで正しい遠近になる（絵は tools/room-art/wide.py）。
+   カメラが 0 のときは、1画面だったころの部屋と同じ見え方 */
 const WINDOWS = { // d = 外の景色が見える形、box = そのはんい
   "hl-win-arch":   { box: [32, 10, 68, 50], d: "M32 50V28a18 18 0 0 1 36 0V50Z" },
   "hl-win-square": { box: [31, 13, 69, 49], d: "M31 13H69V49H31Z" },
@@ -211,53 +239,162 @@ function curtainSvg(id, W){
 /* 部屋の絵の座標は 横100×縦120。その上に HOME_TOP だけのばして、天井を見せる（index.html の .home-room の縦横比と、
    tools/room-art/layers.py の TOP も同じ数） */
 const HOME_TOP = 18, HOME_H = 120 + HOME_TOP;
-function homeBg(rid, L){
-  const r = roomDef(rid) || HOME_ROOMS[0], win = WINDOWS[L.window] ? L.window : "hl-win-arch", W = WINDOWS[win], [x0, y0, x1, y1] = W.box;
+const ROOF_K = 67;   // 屋根裏のななめの天井（x+y=28 の線）までの長さ
+const FLOOR_P = { hz: 12.7, k: 61.3 }, CEIL_P = { hz: 45, k: -39.8 }, FLAT_P = { hz: 45, k: -45 };   // hz = 地平線の高さ、k = 壁ぎわまでの長さ
+/* 動かし方 [横のび, かたむけ, ずらし] を、それぞれ [カメラ0のとき, カメラ1あたり] で持つ（ずらしは部屋のはばの 1/100） */
+const MOVE = {
+  slide: (f, at = 0) => [1, 0, 0, 0, at * f, -f],
+  plane: (g, at) => [1, 0, at / g.k, -1 / g.k, -at / g.k * (g.hz + HOME_TOP), (g.hz + HOME_TOP) / g.k],
+  roofL: () => [1, 1 / ROOF_K, 0, 1 / ROOF_K, 0, -(95 + HOME_TOP) / ROOF_K],
+  roofR: () => [1 + 100 / ROOF_K, -1 / ROOF_K, -100 / ROOF_K, 1 / ROOF_K, 1300 / ROOF_K, -13 / ROOF_K]
+};
+const cq = v => `${+(+v).toFixed(2)}cqw`;
+const boxAt = (x, y, w, h) => `left:${cq(x)};top:${cq(y + HOME_TOP)};width:${cq(w)};height:${cq(h)}`;
+const roomLy = (move, html, cls = "") => `<div class="ly ${cls}" data-mv="${move.map(v => +v.toFixed(6)).join()}">${html}</div>`;
+const roomImg = (id, x, y, w, h, css = "") => `<img src="${roomPic(id)}" alt="" draggable="false" decoding="async" style="${boxAt(x, y, w, h)};${css}">`;
+const poly = pts => `clip-path:polygon(${pts.map(([x, y]) => `${cq(x)} ${cq(y + HOME_TOP)}`).join()})`;
+function wallSvg(rid, L){
+  const win = WINDOWS[L.window] ? L.window : "hl-win-arch", W = WINDOWS[win], [x0, y0, x1, y1] = W.box;
   const pic = (id, x, y, w, h, a = "") => `<image href="${roomPic(id)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${a}/>`;
-  const ceil = L.ceiling || "hl-ceil-plain", tall = ceil === "hl-ceil-vault" || ceil === "hl-ceil-beam";
-  return `<svg class="home-bg" viewBox="0 ${-HOME_TOP} 100 ${HOME_H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-  <defs><clipPath id="hbWin"><path d="${W.d || "M0 0"}"/></clipPath>
-    <linearGradient id="hbEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-    ${r.dark ? `<radialGradient id="hbVig" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>` : ""}</defs>
-  <rect y="${-HOME_TOP}" width="100" height="${74 + HOME_TOP}" fill="#1d1430"/><rect y="74" width="100" height="46" fill="#2a1a22"/>
-  ${pic(L.wall, 0, 0, 100, 74)}
+  // 右半分は、壁紙をうら返してつなぐ
+  return `<svg class="home-bg" viewBox="0 ${-HOME_TOP} 200 ${HOME_H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="hbWin"><path d="${W.d || "M0 0"}"/></clipPath></defs>
+  <rect y="${-HOME_TOP}" width="200" height="${74 + HOME_TOP}" fill="#1d1430"/>
+  ${pic(L.wall, 0, 0, 100.2, 74)}${pic(L.wall, 0, 0, 100.2, 74, 'transform="matrix(-1 0 0 1 200 0)"')}
   <g transform="translate(0 ${WIN_DY})">
-    ${W.d ? `<image class="home-sky" href="${skyPic(rid)}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" preserveAspectRatio="xMidYMid slice" clip-path="url(#hbWin)"/>${windowWeather(W)}` : ""}
+    ${W.d ? `<g clip-path="url(#hbWin)"><image class="home-sky" href="${skyPic(rid)}" x="${x0 - 2.4}" y="${y0}" width="${x1 - x0 + 2.4}" height="${y1 - y0}" preserveAspectRatio="xMidYMid slice"/></g>${windowWeather(W)}` : ""}
     ${pic(win, 20, 2, 60, 56)}
     ${curtainSvg(L.curtain, W)}
-  </g>
-  ${r.roof ? pic(ceil + "-r", 0, -HOME_TOP, 100, 42 + HOME_TOP) : pic(ceil, 0, -HOME_TOP, 100, (tall ? 17 : 13.5) + HOME_TOP)}
-  ${pic(L.floor, 0, 74, 100, 46)}<rect y="74" width="100" height="5" fill="url(#hbEdge)"/>
-  ${L.rug === "hl-rug-none" ? "" : pic(L.rug, 0, 74, 100, 46)}
-  ${pic(L.shelf, 0, 4, 36, 74)}
-  ${L.light === "hl-light-none" ? "" : pic(L.light, 0, 0, 100, 30)}
-  ${r.tint ? `<rect y="${-HOME_TOP}" width="100" height="${HOME_H}" fill="${r.tint[0]}" opacity="${r.tint[1] / 2}"/>` : ""}
-  ${r.dark ? `<rect y="${-HOME_TOP}" width="100" height="${HOME_H}" fill="url(#hbVig)"/>` : ""}
-</svg>`;
+  </g></svg>`;
+}
+function ceilHtml(r, ceil){
+  const n = ceil.slice(8), tall = n === "vault" || n === "beam", H = HOME_TOP + (tall ? 17 : 13.5), wide = "hl-wceil-" + n;
+  // 模様の面はかたむけ、壁ぎわのかざりはまっすぐ動かす（1枚の絵を、面と壁の境目で切って使う）
+  const cut = (y0, y1, x, y, w, h) => `<div class="cut" style="${boxAt(-100, y0, 300, y1 - y0)}"><img src="${roomPic(wide)}" alt="" draggable="false" decoding="async" style="left:${cq(x + 100)};top:${cq(y - y0)};width:${cq(w)};height:${cq(h)}"></div>`;
+  if (!r.roof) return roomLy(MOVE.plane(CEIL_P, 50), cut(-HOME_TOP, 5.3, -80, -HOME_TOP, 260, H)) + roomLy(MOVE.slide(1, 50), cut(5.2, H - HOME_TOP, -80, -HOME_TOP, 260, H));
+  // 屋根裏: まん中のたいらな天井（高さ0）と、左右のななめの天井（前からある1画面の絵の、左と右のはしを使う）
+  const k = 45 / 39.8, flat = cut(-HOME_TOP, .1, 50 - 130 * k, 45 - 63 * k, 260 * k, H * k);
+  const m = pts => pts.map(([x, y]) => [100 - x, y]), slope = [[-1, -18], [19.2, -18], [28, 0], [-1, 29]], band = [[28.1, -.1], [34, 14.2], [34, 42], [-1, 42], [-1, 28.9]];
+  const side = (f, move, pts) => roomLy(move, roomImg(ceil + "-r", 0, -HOME_TOP, 100, 42 + HOME_TOP, poly(f(pts))));
+  const same = p => p;
+  return roomLy(MOVE.plane(FLAT_P, 50), flat) + roomLy(MOVE.slide(1, 50), `<div class="cut" style="${boxAt(-22, 0, 144, 14.2)};clip-path:polygon(0 0,100% 0,calc(100% - 6cqw) 100%,6cqw 100%)"><img src="${roomPic(wide)}" alt="" draggable="false" decoding="async" style="left:-58cqw;top:${cq(-HOME_TOP - 5.2)};width:260cqw;height:${cq(H)}"></div>`)
+    + side(same, MOVE.slide(1, 0), band) + side(m, MOVE.slide(1, 100), band) + side(same, MOVE.roofL(), slope) + side(m, MOVE.roofR(), slope);
+}
+function homeBg(rid, L){
+  const r = roomDef(rid) || HOME_ROOMS[0], none = id => /-none$/.test(id), edge = `<div style="${boxAt(-90, 74, 280, 5)};background:linear-gradient(rgba(0,0,0,.5),transparent)"></div>`;
+  return roomLy(MOVE.slide(1), wallSvg(rid, L))
+    + ceilHtml(r, L.ceiling || "hl-ceil-plain")
+    + roomLy(MOVE.plane(FLOOR_P, 50), roomImg(L.floor.replace("hl-", "hl-w"), -88, 74, 276, 46) + edge)
+    + (none(L.rug) ? "" : roomLy(MOVE.plane(FLOOR_P, 0), roomImg(L.rug, 0, 74, 100, 46)))
+    + (none(L.rug2) ? "" : roomLy(MOVE.plane(FLOOR_P, 100), roomImg(L.rug2, 0, 74, 100, 46)))
+    + roomLy(MOVE.slide(1.09), roomImg(L.shelf, 0, 4, 36, 74)) + roomLy(MOVE.slide(1.09, 100), roomImg(L.shelf2, 60, 4, 40, 74))
+    + (none(L.light) ? "" : [0, 100].map(at => roomLy(MOVE.slide(1, at), roomImg(L.light, 0, 0, 100, 30))).join(""))
+    + (r.tint ? `<div class="room-tint" style="background:${r.tint[0]};opacity:${r.tint[1] / 2}"></div>` : "")
+    + (r.dark ? `<div class="room-tint" style="background:radial-gradient(ellipse 75% 75%,transparent 50%,rgba(0,0,0,.4))"></div>` : "");
 }
 
 /* ---------- 画面 ---------- */
 // 飾りの置き場所ぜんぶ。edit(k, sp) が true の場所は、点線をつけてタップできるようにする
-function slotsHtml(slots, edit, on){
-  return Object.entries(HOME_SPOTS).map(([k, sp]) => {
-    const [x, y, w, hh] = sp.at, v = slots[k], ed = !!(edit && edit(k, sp));
+function slotsHtml(L, slots, edit, on){
+  const one = k => {
+    const sp = HOME_SPOTS[k], v = slots[k], ed = !!(edit && edit(k, sp));
     let inner = "";
     if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" data-pet="${v}" src="${petImg(v)[0]}" alt="" decoding="async">`; }
     else { const d = v && decorOf(v); if (d && (decorOwned(v) || k === on)) inner = decorArt(d, true); }
     if (!inner && !ed) return "";
-    return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${((y + HOME_TOP) / HOME_H * 100).toFixed(2)}%;width:${w}%;height:${(hh / HOME_H * 100).toFixed(2)}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
-  }).join("");
+    return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="${boxAt(...spotAt(k, L))}" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
+  };
+  // 同じ動きをする場所は、1枚の板にまとめる
+  const kinds = [["wall", 1], ["shelf", 1.09], ["ceiling", 1.04]], ks = Object.keys(HOME_SPOTS);
+  let out = "";
+  const put = (list, f, right, more = "") => { const html = list.map(one).join("") + more; if (html) out += roomLy(MOVE.slide(f, right ? 100 : 0), html, "sl"); };
+  for (const [kind, f] of kinds) for (const right of [0, 1]) put(ks.filter(k => HOME_SPOTS[k].k === kind && (HOME_SPOTS[k].side || 0) === right), f, right,
+    kind === "shelf" && right && L.shelf2 === "hl-shelf2-glass" ? roomImg("hl-shelf2-glassf", 60, 4, 40, 74, "pointer-events:none") : "");   // ガラス扉は、飾りの手前
+  for (const k of ks) if (HOME_SPOTS[k].k === "floor") { const at = HOME_SPOTS[k].at; put([k], (at[1] + at[3] - FLOOR_P.hz) / FLOOR_P.k, HOME_SPOTS[k].side); }
+  return { items: out, pet: one("p0") };
+}
+/* 部屋まるごと。チップやボタンは over に入れる（部屋といっしょに動かない） */
+function roomHtml(rid, L, slots, edit, on, cls, over){
+  const s = slotsHtml(L, slots, edit, on), arrow = d => `<svg viewBox="0 0 16 16"><path d="${d}"/></svg>`;
+  return `<div class="home-room room-${rid} ${cls}"><div class="hr-scr"><div class="hr-track"><i></i><i></i><div class="hr-stage">${homeBg(rid, L)}${s.items}
+    <div class="hr-who"><div id="h-bulan" class="who"></div></div><div class="hr-pet">${s.pet}</div></div></div></div>
+    <button class="hr-go l" aria-label="部屋の左側を見る"><span>${arrow("M10.5 3 5.5 8l5 5")}</span></button><button class="hr-go r" aria-label="部屋の右側を見る"><span>${arrow("m5.5 3 5 5-5 5")}</span></button><div class="hr-dots"><i></i></div>
+    ${over}</div>`;
+}
+/* ---------- 横に動かす ----------
+   指の動きはブラウザの横スクロールにまかせる（縦に動かせば、ページが動く）。止まっている間は何も計算しない。
+   Bulan とペットは歩かず、少しおくれてついてくる */
+const ROOM = { cam: 0, goal: null, el: null };   // cam: いま見ている所。画面を描き直しても、同じ所を見せる
+function roomMotion(el){
+  const q = s => el.querySelector(s), scr = q(".hr-scr"), who = q(".hr-who"), pet = q(".hr-pet"), dot = q(".hr-dots i"), sky = q(".home-sky"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const lys = [...el.querySelectorAll(".ly")].map(e => [e, e.dataset.mv.split(",").map(Number)]);
+  let U = scr.clientWidth / 100 || 1, drawn = -1, whoX = ROOM.cam, petX = ROOM.cam, last = 0, raf = 0, hop = 0;
+  const cam = () => Math.max(0, Math.min(100, scr.scrollLeft / U));
+  const lag = (a, c, max) => Math.max(-max, Math.min(max, (a - c) * .9));
+  function tick(now){
+    raf = 0;
+    const c = cam(), dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    if (c !== drawn) {
+      for (const [e, m] of lys) e.style.transform = `matrix(${(m[0] + m[1] * c).toFixed(5)},0,${(m[2] + m[3] * c).toFixed(5)},1,${((m[4] + m[5] * c) * U).toFixed(2)},0)`;
+      if (sky) sky.setAttribute("transform", `translate(${(Math.min(c, 60) * .04).toFixed(2)} 0)`);
+      dot.style.transform = `translateX(${c}%)`;
+      q(".hr-go.r").classList.toggle("on", c < 50); q(".hr-go.l").classList.toggle("on", c >= 50);
+      drawn = c;
+      if (ROOM.el === el) { ROOM.cam = c; if (ROOM.goal != null && Math.abs(c - ROOM.goal) < .5) ROOM.goal = null; }
+    }
+    if (calm) { whoX = petX = c; return; }
+    whoX += (c - whoX) * (1 - Math.exp(-dt * 7)); petX += (c - petX) * (1 - Math.exp(-dt * 4.5));
+    const a = lag(whoX, c, 16), b = lag(petX, c, 24), moving = Math.abs(c - petX) > .15 || Math.abs(c - whoX) > .15;
+    hop = moving ? hop + dt * 13 : 0;
+    who.style.transform = moving ? `translateX(${(a * U).toFixed(2)}px)` : "";
+    pet.style.transform = moving ? `translate(${(b * U).toFixed(2)}px,${(-Math.abs(Math.sin(hop)) * Math.min(1, Math.abs(b) / 4) * 1.6 * U).toFixed(2)}px)` : "";
+    if (moving) wake(); else whoX = petX = c;
+  }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const go = c => { ROOM.goal = c; scr.scrollTo({ left: c * U, behavior: calm ? "auto" : "smooth" }); };
+  scr.addEventListener("scroll", wake, { passive: true });
+  scr.addEventListener("pointerdown", () => { ROOM.goal = null; }, { passive: true });
+  q(".hr-go.r").addEventListener("click", () => go(100)); q(".hr-go.l").addEventListener("click", () => go(0));
+  new ResizeObserver(() => { const w = scr.clientWidth / 100; if (!w || w === U) return; const c = ROOM.el === el ? ROOM.cam : cam(); U = w; scr.scrollLeft = c * U; drawn = -1; wake(); }).observe(scr);
+  ROOM.el = el; el.roomGo = go;
+  const goal = ROOM.goal;
+  scr.scrollLeft = ROOM.cam * U; tick(performance.now());
+  if (goal != null) go(goal);
+}
+const roomLook = c => { if (c != null && ROOM.el && ROOM.el.isConnected) ROOM.el.roomGo(c); };
+// はじめて見る人に、少しだけ右を見せて、となりがあることを知らせる（一度でも右へ動かしたら、もうしない）
+const WIDE_KEY = "indonesia.wide";
+function roomPeek(el){
+  let seen = true;
+  try { seen = !!localStorage.getItem(WIDE_KEY); } catch (e) {}
+  if (seen || roomPeek.on) return;
+  const scr = el.querySelector(".hr-scr"), until = Date.now() + 90000;
+  let touched = false;
+  scr.addEventListener("pointerdown", () => { touched = true; }, { passive: true });
+  scr.addEventListener("scroll", () => { if (ROOM.cam > 60) try { localStorage.setItem(WIDE_KEY, "1"); } catch (e) {} }, { passive: true });
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  roomPeek.on = true;
+  const end = () => { clearInterval(timer); roomPeek.on = false; };
+  const timer = setInterval(() => {
+    if (!el.isConnected || touched || ROOM.cam > 2 || Date.now() > until) return end();
+    if (document.querySelector("#modal.show") || document.hidden) return;
+    end();
+    scr.style.scrollSnapType = "none";
+    const t0 = performance.now(), U = scr.clientWidth / 100;
+    requestAnimationFrame(function f(t){
+      const k = Math.max(0, Math.min(1, (t - t0) / 1700));
+      if (!touched && el.isConnected) scr.scrollLeft = Math.sin(k * Math.PI) ** 2 * 26 * U;
+      if (k < 1 && !touched && el.isConnected) requestAnimationFrame(f); else scr.style.scrollSnapType = "";
+    });
+  }, 1200);
 }
 const roomTabs = rid => `<div class="room-tabs">${HOME_ROOMS.map(r => `<button data-room="${r.id}" class="${r.id === rid ? "on" : ""} ${roomOpen(r) ? "" : "lock"}">${roomOpen(r) ? "" : ic("lock")}${esc(r.name)}${roomOpen(r) ? "" : `<small>Lv.${r.lv}</small>`}</button>`).join("")}</div>`;
 function renderHomeRoom(){
   const h = homeState(), rid = h.cur;
   // 模様がえ中は、部屋と選ぶところを js/studio.js が描く
   if (HOME_EDIT) return `${roomTabs(rid)}<div id="studio"></div>`;
-  return `${roomTabs(rid)}<div class="home-room room-${rid}">${homeBg(rid, roomLayers(rid))}${slotsHtml(h.rooms[rid].slots)}
-    <div id="h-bulan" class="who"></div>
-    <div class="h-chip lv">Lv.${levelOf(S.exp)}</div><div class="h-chip drops">${ic("drop")}${S.drops}</div>
-    <button class="h-chip edit-btn" id="h-edit">模様がえ</button>
-  </div>`;
+  return `${roomTabs(rid)}${roomHtml(rid, roomLayers(rid), h.rooms[rid].slots, null, null, "", `<div class="h-chip lv">Lv.${levelOf(S.exp)}</div><div class="h-chip drops">${ic("drop")}${S.drops}</div>
+    <button class="h-chip edit-btn" id="h-edit">模様がえ</button>`)}`;
 }
 function drawHomeBulan(mood){
   const el = $("#h-bulan"); if (!el) return;
@@ -268,7 +405,8 @@ function liveSlots(root){ const im = root && root.querySelector("img.hpet"); if 
 function bindHomeRoom(rerender){
   if (HOME_EDIT) mountStudio("home", () => { HOME_EDIT = false; rerender(); });
   else {
-    drawHomeBulan("sleepy"); liveSlots(app);
+    const el = app.querySelector(".home-room");
+    roomMotion(el); drawHomeBulan("sleepy"); liveSlots(app); roomPeek(el);
     $("#h-edit").addEventListener("click", () => { HOME_EDIT = true; rerender(); });
   }
   bindRoomTabs(rerender);

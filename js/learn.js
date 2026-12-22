@@ -103,6 +103,7 @@ function renderHome(){
       <div class="row" style="margin-top:12px"><span class="sub">Bulan の Lv.<b style="color:var(--moon);font-size:18px">${lv}</b></span>
         <div class="bar grow"><i style="width:${pct}%"></i></div></div>
       ${homeWeekMoons()}
+      ${homeSky()}
     </div>
     ${missionCard()}
     <button class="btn" id="go-study">${ic("books")}本棚へ<small style="display:block;font-weight:400;font-size:12px;opacity:.85">つぎ：${esc(next)}</small></button>
@@ -118,6 +119,7 @@ function renderHome(){
   $("#go-study").addEventListener("click", () => go("lessons"));
   $("#go-chat").addEventListener("click", goChat);
   $("#h-record").addEventListener("click", () => { REC_TAB = "cal"; REC_MONTH = null; go("record"); });
+  bindHomeSky();
   bindMission(app);
 }
 /* 本棚の上の部分（つづきボタン・特訓・本棚） */
@@ -531,6 +533,7 @@ function renderQuiz(){
 function answer(ok, q, ansText, sayText){
   S.stats.answered++;
   if (typeof recAnswer === "function") recAnswer(ok);
+  if (typeof magAnswer === "function") magAnswer(q, ok);   // 月刊誌の記録（苦手をへらす前に）
   const w = q.w;
   if (ok) {
     L.correct++; S.stats.correct++;
@@ -577,7 +580,7 @@ function renderResult(){
       if (prev && (prev.pass === false || S.redo[L.id])) S.failed[L.id] = S.failed[L.id] || today();
       S.done[L.id] = { pass: true, best: Math.max(starsN, prev && prev.pass !== false ? prev.best : 0), rate: Math.max(pct, prev ? prev.rate || 0 : 0), times: (prev ? prev.times : 0) + 1, at: today() };
       delete S.redo[L.id];
-      for (const w of L.lesson.words) if (!L.miss.includes(w.w)) { if (!S.learned[w.w]) newWords++; S.learned[w.w] = today(); }
+      for (const w of L.lesson.words) if (!L.miss.includes(w.w)) { if (!S.learned[w.w]) { newWords++; S.learned[w.w] = today(); } }   // 日付は、はじめて覚えた日のまま
       if (newWords) shineAdd(L.id, newWords);
       S.stats.lessons++;
       head = "クリア！ 本を1冊、読みおえた";
@@ -629,8 +632,10 @@ function renderResult(){
   drops += L.bonusDrops || 0;
   S.drops += drops; S.exp += exp;
   if (typeof recScore === "function") recScore(L.mission ? "mission" : L.mode, L.lesson.title, pct);
+  if (typeof magResult === "function") magResult(L, pct);
   if (L.mode !== "note" && rate === 1) S.stats.perfect++;
   if (new Date().getHours() >= 21) S._owl = true;
+  const bond = bondStudy();   // 連れているペットのなつき度（js/bond.js）
   save();
   const lvUp = levelOf(S.exp) > lvBefore;
   const got = checkBadges();
@@ -641,6 +646,7 @@ function renderResult(){
       <div class="big-rate">${pct}<span>%</span></div>
       ${L.mode !== "note" ? `<div class="pass-line"><div class="bar"><i style="width:${pct}%"></i></div><span style="left:${PASS_RATE * 100}%"></span></div><div class="hint">クリアライン ${PASS_RATE * 100}%</div>` : ""}
       <div class="r-duo"><div id="r-bulan"></div><div class="r-pet" id="r-pet"></div></div>
+      ${bondRow(bond)}
       <div class="card"><div class="stats">
         <div class="stat"><b>${c}/${total}</b><span>正解</span></div>
         <div class="stat"><b>+${drops}</b><span>月のしずく</span></div>
@@ -648,13 +654,15 @@ function renderResult(){
         ${lvUp ? `<p style="color:var(--moon);font-weight:700;margin:12px 0 0">Bulan のレベルが ${levelOf(S.exp)} に上がった！</p><p class="sub" style="margin:4px 0 0">${esc(Talk.say("level"))}</p>` : ""}
         ${missW.length || missG.length ? `<p class="sub" style="margin:10px 0 0;text-align:left">まちがえたところ（苦手ノートに自動で入るよ）：${[...missW, ...missG.map(g => "文法「" + (GRAMMAR(g) || {}).title + "」")].map(esc).join("、")}</p>` : ""}
       </div>
+      ${skyResult()}
       ${shineShelf()}
       <div class="bubble" style="margin:0 0 16px;text-align:left">${esc(line)}</div>
       ${buttons}
     </div>`;
-  mountBulan($("#r-bulan"), mood); lessonPet($("#r-pet"), mood === "happy" ? "happy" : "");
+  mountBulan($("#r-bulan"), mood); lessonPet($("#r-pet"), mood === "happy" ? "happy" : ""); bondShow(bond);
   const id = L.id;
   const back = L.mode === "lesson" && pass || L.mode === "test" ? "lessons" : "home";
+  bindSkyResult();
   $("#done").addEventListener("click", () => exitLesson(back));
   $("#retry") && $("#retry").addEventListener("click", () => { hideFeedback(); startLesson(id, true); });
   $("#note") && $("#note").addEventListener("click", () => { exitLesson(); go("notebook"); });

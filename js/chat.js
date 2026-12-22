@@ -929,11 +929,12 @@ function chFinishScene(){
     S.stats.chats = (S.stats.chats || 0) + 1;
   }
   S.drops += drops; S.exp += CH.ok * 3;
+  const bond = CH.ok ? bondStudy() : null;   // 連れているペットのなつき度（js/bond.js）
   save();
   const fixes = CH.fixes.length ? `<div class="ch-fix"><div class="ch-fix-h">きょうの直し</div>${CH.fixes.map(f => `<div class="ch-fix-w"><s>${esc(f.raw)}</s> → <b>${esc(f.fixed)}</b></div>`).join("")}</div>` : "";
   const endDef = { id: CH.perfect === n ? "Bagus sekali!" : "Terima kasih.", ja: CH.perfect === n ? "全部ひとりで言えた。……すごい。" : "おしゃべり、ありがとう。たのしかった。" };
   chBulan(typeof chFlowLine === "function" ? chFlowLine(CH.perfect === n ? "scene.perfect" : "scene.end", endDef) : endDef,
-    `<div class="ch-sum"><div><b>${CH.perfect}</b> / ${n}<span>一回で言えた</span></div><div><b>${ic("drop")}${drops}</b><span>月のしずく${again ? "（今日2回目）" : ""}</span></div></div>${fixes}
+    `<div class="ch-sum"><div><b>${CH.perfect}</b> / ${n}<span>一回で言えた</span></div><div><b>${ic("drop")}${drops}</b><span>月のしずく${again ? "（今日2回目）" : ""}</span></div></div>${bondRow(bond)}${fixes}
      <div class="row" style="margin-top:10px"><button class="btn ghost" id="c-menu">ほかの話題</button><button class="btn" id="c-retry">もう一度</button></div>`);
   $("#c-menu").addEventListener("click", renderChatMenu);
   $("#c-retry").addEventListener("click", () => startChat(sc));

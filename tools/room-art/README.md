@@ -12,7 +12,7 @@
 | `kazari.py` | 飾り部屋の飾り51個（`kz-*`。`items.py` が読みこむ） |
 | `kazari_rooms.py` | 飾り部屋6つの背景（hall・tower・green・vault・salon・nusa） |
 | `season2.py` | 行事ごとの小物の追加ぶん26個（`items.py` が読みこむ） |
-| `cards.py` | 単語カードの絵（`cd-*`。`items.py` が読みこむ） |
+| `cards.py`・`cards2.py`・`cards3.py` | 単語カードの絵147枚（`cd-*`。`items.py` が読みこむ）。1=食べ物、2=部品セット（動物 `critter`・人形 `doll`・月の顔 `mface`・箱とボール・矢印）、3=場所・乗り物・物・体・動き |
 | `wide.py`・`wpost.py` | 横に2画面分ある部屋の絵。床 `wfloor-*`・天井 `wceil-*`・右の棚 `shelf2-*`（`wpost.py` で軽い WebP に） |
 | `bookmarks.py`・`bookmarks_art.py` | しおり61枚（`img/bookmark/`）。前のファイルが台紙・ひも・花などの部品、後ろが1枚ごとの絵 |
 | `themes.py`・`themes_bg.py` | テーマの見出しの絵（手前の物は Blender、空・雨・光は Python で描いて重ねる） |
@@ -45,5 +45,5 @@ node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/r
 - しおり: `bookmarks_art.py` に `@bm('名前','上の色','下の色',…)` の関数を1つ足す → `js/collect.js` か `js/campaign.js` の `BOOKMARKS` に `bm-名前` で足す。絵を作り直したら `js/collect.js` の `BM_VER` を1つ上げる
   - 台紙の形で種類を分けている: ふつう・月＝角丸（既定）、章＝`arch`、行事＝`cut`、連続＝`notch`、イベント限定＝`peak`
   - 「第1章」などの字は、サイトの明朝を ttf にした `mincho.ttf` を使う（`fonts/mincho-a.woff2` を fonttools で変換して、このフォルダーに置く）
-- 単語カード: `cards.py` に関数を足して `CARDS` に書く → `ART_S=40 ART_OUT=out bv/bin/python items.py 0/1 'cd-*' && bv/bin/python post.py out ../../img/card it-cd` → `js/zukan.js` の `ZK_PIC` に足す
+- 単語カード: `cards*.py` に関数を足して一覧（`CARDS`・`P2`・`P3`）に書く → `ART_S=40 ART_OUT=out bv/bin/python items.py 0/1 'cd-*' && bv/bin/python post.py out ../../img/card it-cd` → `js/zukan.js` の `ZK_PIC` に足す
 - 置き場所の座標（100×120）と絵の視点は、`lib.py` の `P()` と `front()` でそろえてある

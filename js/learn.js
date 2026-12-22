@@ -372,16 +372,24 @@ function bindX(){
     $("#quit").addEventListener("click", () => { $("#modal").classList.remove("show"); exitLesson(); });
   });
 }
+/* お話・結果の画面に、連れているペットを出す */
+function lessonPet(el, mood){
+  if (!el || !S.pet || typeof petOf !== "function" || !petOf(S.pet)) return el && el.remove();
+  el.innerHTML = `<img class="hpet" data-pet="${S.pet}" src="${petImg(S.pet, mood)[0]}" alt="">`;
+  livePetOn(el.firstChild, S.pet, mood || "");
+}
 function afterCards(){ return (L.lesson.grammar || []).length ? "grammar" : "quiz"; }
 function renderTalk(){
   const l = L.lesson;
   app.innerHTML = topbar() + `
     <div class="h2" style="text-align:center;margin-top:10px">${esc(l.title)}<small>${esc(l.sub)}</small></div>
     <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">${esc(l.talk[L.talkI])}</div></div>
+    <div class="talk-pet" id="t-pet"></div>
     <button class="btn" id="nx">${L.talkI < l.talk.length - 1 ? "うん" : "単語を見る"}</button>
     ${L.talkI > 0 ? `<button class="btn ghost" id="bk" style="margin-top:10px">‹ ひとつ前の話</button>` : ""}
     ${S.done[l.id] && L.talkI < l.talk.length - 1 ? `<button class="btn ghost" id="skip" style="margin-top:10px">お話をとばして単語へ ›</button>` : ""}`;
-  mountBulan($("#t-bulan"), L.talkI === 0 ? "sleepy" : "happy");
+  mountBulan($("#t-bulan"), L.talkI === 0 ? "sleepy" : "happy"); lessonPet($("#t-pet"));
+  if (window.Live) Live.talk(true, Math.min(2600, 500 + l.talk[L.talkI].length * 60));
   bindX();
   $("#bk") && $("#bk").addEventListener("click", () => { L.talkI--; renderLesson(); });
   $("#skip") && $("#skip").addEventListener("click", () => { L.step = l.words.length ? "cards" : afterCards(); renderLesson(); });
@@ -395,15 +403,16 @@ function renderTestIntro(){
   app.innerHTML = topbar() + `
     <div class="h2" style="text-align:center;margin-top:10px">${esc(L.lesson.title)}<small>Ujian</small></div>
     <div class="talk"><div id="t-bulan" class="bulan"></div><div class="bubble">${esc(Talk.say("test.intro"))}<br>${L.qs.length}問、8択と書き取り。正解率 ${PASS_RATE * 100}% で合格。<br>合格しないと、次の棚には進めないよ。</div></div>
+    <div class="talk-pet" id="t-pet"></div>
     <button class="btn test" id="nx">はじめる</button>`;
-  mountBulan($("#t-bulan"), "wow");
+  mountBulan($("#t-bulan"), "wow"); lessonPet($("#t-pet"));
   bindX();
   $("#nx").addEventListener("click", () => { L.step = "quiz"; renderLesson(); });
 }
 function renderCard(){
   const w = L.lesson.words[L.cardI];
   app.innerHTML = topbar() + `
-    <div class="row" style="justify-content:space-between"><span class="sub">単語カード ${L.cardI + 1} / ${L.lesson.words.length}</span>${markBtn("w", w.w)}</div>
+    ${mateBar(`<span>カード ${L.cardI + 1} / ${L.lesson.words.length}</span>${markBtn("w", w.w)}`, L.cardI % 3 === 0 ? Talk.say("study.card") : "")}
     <div class="flash" id="flash"><div class="inner">
       <div class="face front"><div class="w">${esc(w.w)}</div><div class="y">${esc(w.yomi)}</div>
         <button class="speak" data-say="${esc(w.w)}" aria-label="発音を聞く">${ic("speaker")}</button>
@@ -415,7 +424,7 @@ function renderCard(){
     </div></div>
     <div class="row navrow"><button class="btn ghost bk" id="bk" ${canBackFromCard() ? "" : "disabled"} aria-label="前のカード">‹ もどる</button><button class="btn ghost slow" id="slow" aria-label="ゆっくり聞く">${ic("slow")}</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : "練習問題へ"}</button></div>
     <p class="hint">カタカナは目安。${ic("speaker")} で本物の音を聞いてね。覚えにくい単語は「${ic("star-o")}苦手」で印をつけておこう</p>`;
-  bindX(); bindMarks();
+  bindX(); bindMarks(); mateOn();
   $("#flash").addEventListener("click", e => { if (!e.target.closest("[data-say]")) $("#flash").classList.toggle("flip"); });
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); speak(b.dataset.say); }));
   $("#slow").addEventListener("click", () => speak(w.w, true));
@@ -438,10 +447,10 @@ function grammarCard(g){
 }
 function renderGrammar(){
   const gs = L.lesson.grammar, g = gs[L.gI];
-  app.innerHTML = topbar() + `<div class="sub" style="text-align:center">文法メモ ${L.gI + 1} / ${gs.length}</div>${grammarCard(g)}
+  app.innerHTML = topbar() + `${mateBar(`<span>文法メモ ${L.gI + 1} / ${gs.length}</span>`, L.gI === 0 ? Talk.say("study.grammar") : "")}${grammarCard(g)}
     <div class="row navrow" style="margin-top:14px"><button class="btn ghost bk" id="bk" aria-label="前にもどる">‹ もどる</button><button class="btn" id="nx">${L.gI < gs.length - 1 ? "つぎのメモ" : `練習問題へ（${L.qs.length}問）`}</button></div>
     <p class="hint">「もどる」で${L.gI > 0 ? "前のメモ" : "単語カード"}に。練習は正解率 ${PASS_RATE * 100}% でクリア</p>`;
-  bindX(); bindMarks();
+  bindX(); bindMarks(); mateOn();
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
   $("#nx").addEventListener("click", () => { if (L.gI < gs.length - 1) L.gI++; else L.step = "quiz"; renderLesson(); });
   $("#bk").addEventListener("click", () => {
@@ -482,8 +491,8 @@ function renderQuiz(){
       <div class="tokens" id="ans"></div><div class="tokens" id="pool" style="border-style:solid">${toks.map(o => `<button class="tok" data-i="${o.i}" data-t="${esc(o.t)}">${esc(o.t)}</button>`).join("")}</div>
       <div class="row"><button class="btn ghost" id="reset">やりなおす</button><button class="btn" id="check" disabled>こたえる</button></div>`;
   }
-  app.innerHTML = topbar() + `<div class="sub" style="text-align:center">${label} ${L.qI + 1} / ${L.qs.length}　<span style="color:var(--good)">○${L.correct}</span></div>` + body;
-  bindX();
+  app.innerHTML = topbar() + mateBar(`<span>${label} ${L.qI + 1} / ${L.qs.length}　<b>○${L.correct}</b></span>`, mateQuizLine(q)) + body;
+  bindX(); mateOn(q.type === "spell");
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
   if (q.type === "listen") { $("#play").addEventListener("click", () => speak(q.w.w)); setTimeout(() => speak(q.w.w), 300); }
   app.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
@@ -537,6 +546,7 @@ function answer(ok, q, ansText, sayText){
   }
   save();
   if (sayText) speak(sayText);
+  mateAnswer(ok, !!sayText);
   const fb = $("#feedback");
   fb.className = "feedback show " + (ok ? "ok" : "ng");
   $("#fb-msg").textContent = Talk.say(ok ? "correct" : "wrong", ok ? "Bagus!（いいね）" : "おしい……");
@@ -630,7 +640,7 @@ function renderResult(){
       <div class="h2 ${L.mode !== "note" && !pass ? "fail" : ""}" style="font-size:22px">${esc(head)}</div>
       <div class="big-rate">${pct}<span>%</span></div>
       ${L.mode !== "note" ? `<div class="pass-line"><div class="bar"><i style="width:${pct}%"></i></div><span style="left:${PASS_RATE * 100}%"></span></div><div class="hint">クリアライン ${PASS_RATE * 100}%</div>` : ""}
-      <div id="r-bulan" style="width:140px;margin:0 auto"></div>
+      <div class="r-duo"><div id="r-bulan"></div><div class="r-pet" id="r-pet"></div></div>
       <div class="card"><div class="stats">
         <div class="stat"><b>${c}/${total}</b><span>正解</span></div>
         <div class="stat"><b>+${drops}</b><span>月のしずく</span></div>
@@ -642,7 +652,7 @@ function renderResult(){
       <div class="bubble" style="margin:0 0 16px;text-align:left">${esc(line)}</div>
       ${buttons}
     </div>`;
-  mountBulan($("#r-bulan"), mood);
+  mountBulan($("#r-bulan"), mood); lessonPet($("#r-pet"), mood === "happy" ? "happy" : "");
   const id = L.id;
   const back = L.mode === "lesson" && pass || L.mode === "test" ? "lessons" : "home";
   $("#done").addEventListener("click", () => exitLesson(back));

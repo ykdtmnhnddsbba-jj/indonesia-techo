@@ -253,6 +253,7 @@ class LivePic {
     if (now) { this.settle(); return; }
     this.swap = { t: 0 }; this.busy(1);
     if (m === "wow") this.h.vhop -= this.s.hop * 1.2; if (m === "happy") { this.h.vhop -= this.s.hop * .7; this.h.vr += this.s.nod * 5; }
+    this.h.vhop = Math.max(this.h.vhop, -this.s.hop * 1.5); this.h.vr = Math.min(this.h.vr, this.s.nod * 6);   // つづけて呼ばれても、とびすぎない
     this.kick();
   }
   mix(){ return [this.mood === "happy" ? 1 : 0, this.mood === "wow" ? 1 : 0]; }
@@ -414,7 +415,7 @@ function pat(e){
 }
 // ペットの上に Bulan の枠が重なっていることがあるので、位置で見分ける
 const onPet = e => {
-  const L = slots.pet.pic; if (!L || !L.cv.isConnected || !e.target.closest || !e.target.closest(".home-room,.stage,.slot") || e.target.closest(".edit,.h-chip")) return false;
+  const L = slots.pet.pic; if (!L || !L.cv.isConnected || !e.target.closest || !e.target.closest(".home-room,.stage,.slot,.mate-p,.talk-pet,.r-pet") || e.target.closest(".edit,.h-chip")) return false;
   const r = L.cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; return x > .12 && x < .88 && y > .08 && y < 1;
 };
 addEventListener("click", e => { if (e.target.closest && e.target.closest(".who") && onPet(e)) e.stopPropagation(); }, true);

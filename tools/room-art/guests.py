@@ -26,3 +26,26 @@ def gf_bayang():   # 影のシルクハット
     group(g.objs,(0,0,3.0),(-.16,.1,0))
 GUESTS=[('gs-book-'+n,'shelf',lambda c=c:gs_book(*c)) for n,c in dict(merah=('#8a1a26','#c8283a'),putih=('#d8d2e2','#f8f4fc'),hitam=('#0e0c14','#262230'),biru=('#1c3c8a','#3a66c8'),hijau=('#1a5a38','#3a8a58'),kuning=('#c89418','#f0c440'),ungu=('#4a2a8a','#7a52c4')).items()]
 GUESTS+=[('decor-gs-pelita','shelf',gf_pelita),('decor-gs-tarsi','shelf',gf_tarsi),('decor-gs-bayang','shelf',gf_bayang)]
+def gf_hujan():   # 雨つぶのあかり
+    G=metal('gold'); lathe([(0,0),(1.9,0),(2.0,.2),(1.5,.5),(.5,.7),(.3,1.2),(0,1.2)],(0,0,0),G,48); torus((0,0,1.75),1.1,.13,G)
+    lathe([(0,1.2),(1.2,1.5),(2.2,2.5),(2.5,3.7),(2.1,5.1),(1.2,6.6),(.45,7.8),(0,8.6)],(0,0,0),glassy('#a8ccff',.3),72,2)
+    lathe([(0,0),(.7,.2),(1.0,.9),(.7,1.8),(.25,2.6),(0,3.0)],(0,0,2.4),grad_emit('#3a70d8','#c8e4ff',.6,1.1),48,2); point((0,-1.0,4),45,'#90b8ff',.4)
+    [lathe([(0,0),(.2,.08),(.27,.28),(.14,.56),(0,.8)],(x,-1.0,z),emit('#cfe6ff',1.1),20,1) for x,z in((-1.2,4.0),(1.1,4.7),(-.4,5.8),(1.3,2.9))]
+def gf_angin():   # 風の郵便受け
+    V=mat('#2c6a50',.45); D=mat('#1c4636',.5); G=metal('gold'); W=wood('#4a2a1c','#a06a42',.5,'z'); base_wood(2.2,1.4); cube((0,0,2.0),(.7,.7,3.0),W,.06)
+    cube((0,0,4.4),(4.6,3.0,2.6),V,.12); shape([[(2.3*math.cos(t),1.5*math.sin(t)) for t in[PI*i/32 for i in range(33)]]],3.0,V,(0,0,5.7),1,.08,UP)
+    cube((0,-1.52,5.3),(2.9,.12,.36),D,.03); torus((0,-1.6,3.7),.32,.07,G,UP)
+    with made() as g: cube((0,0,0),(2.7,.14,1.8),mat('#f4e8cc',.8),.03); tube([(-1.3,-.1,.86),(0,-.12,-.05),(1.3,-.1,.86)],.04,mat('#c8b48a',.7),smoothc=False); ball((0,-.14,-.02),.3,mat('#6a3a9a',.35),(1,.35,1))
+    group(g.objs,(0,-1.75,6.1),(.05,.12,0)); leaf((2.2,-.6,5.6),2.6,.5,G,.2,.1,.2)
+def gf_raja():   # 小さな王冠
+    Y=mat('#e8bc50',.35,.6,emit='#c08a28',es=.35)
+    C=cloth('#4a2a6e','#7a52a8',rough=.6); G=metal('gold'); cube((0,0,.7),(5.6,4.4,1.3),C,.55); [ball((sx*2.7,sy*2.1,.7),.3,G) for sx in(-1,1) for sy in(-1,1)]
+    lathe([(1.95,1.35),(2.1,1.35),(2.15,2.2),(1.98,2.2)],(0,0,0),G,64)
+    for i in range(8):
+        t=2*PI*i/8+PI/8; x,y=2.1*math.cos(t),2.1*math.sin(t); mesh([(2.08*math.cos(t-.37),2.08*math.sin(t-.37),2.1),(2.08*math.cos(t+.37),2.08*math.sin(t+.37),2.1),(2.45*math.cos(t),2.45*math.sin(t),4.3),(1.95*math.cos(t-.37),1.95*math.sin(t-.37),2.1),(1.95*math.cos(t+.37),1.95*math.sin(t+.37),2.1)],[(0,1,2),(4,3,2),(1,4,2),(3,0,2)],Y); ball((2.45*math.cos(t),2.45*math.sin(t),4.45),.24,G); ball((2.2*math.cos(t),2.2*math.sin(t),1.8),.2,mat(['#b83a5a','#5a7ad8'][i%2],.1,0,Coat_Weight=1.))
+def gf_melati():   # ジャスミンの鉢
+    K=cloth('#3a2456','#6a4a92',rough=.4); G=metal('gold'); L=LEAF(); F=mat('#fbf6ee',.6); lathe([(0,0),(1.3,0),(1.9,1.2),(2.1,2.4),(1.95,2.7),(1.7,2.6),(0,2.5)],(0,0,0),K,64,1); lathe([(2.0,1.9),(2.08,1.95),(2.12,2.15),(2.05,2.2)],(0,0,0),G,64,0)
+    R=random.Random(5); [leaf((R.uniform(-1.6,1.6),R.uniform(-.7,.9),R.uniform(2.8,5.8)),R.uniform(1.1,1.8),R.uniform(-1.6,1.6)+(3.1 if R.random()<.15 else 0),L,.42,R.uniform(-.6,.5)) for _ in range(46)]
+    for x,z,s in((-1.5,4.0,.5),(.1,3.7,.55),(1.5,4.3,.5),(-.7,5.4,.55),(.9,5.7,.5),(0,6.7,.45),(-1.9,5.4,.4),(2.0,5.6,.38)):
+        [ball((x+s*.72*math.cos(a),-1.35,z+s*.72*math.sin(a)),s*.5,F,(1.25,.35,.62),(0,-a,0),16) for a in[2*PI*k/5+.3 for k in range(5)]]; ball((x,-1.5,z),s*.24,mat('#f0d27a',.5),seg=12)
+GUESTS+=[('decor-gs-'+n,'shelf',f) for n,f in(('hujan',gf_hujan),('angin',gf_angin),('raja',gf_raja),('melati',gf_melati))]

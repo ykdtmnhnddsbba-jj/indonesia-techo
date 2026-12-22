@@ -13,6 +13,7 @@
 | `kazari_rooms.py` | 飾り部屋6つの背景（hall・tower・green・vault・salon・nusa） |
 | `season2.py` | 行事ごとの小物の追加ぶん26個（`items.py` が読みこむ） |
 | `wide.py`・`wpost.py` | 横に2画面分ある部屋の絵。床 `wfloor-*`・天井 `wceil-*`・右の棚 `shelf2-*`（`wpost.py` で軽い WebP に） |
+| `bookmarks.py`・`bookmarks_art.py` | しおり61枚（`img/bookmark/`）。前のファイルが台紙・ひも・花などの部品、後ろが1枚ごとの絵 |
 | `themes.py`・`themes_bg.py` | テーマの見出しの絵（手前の物は Blender、空・雨・光は Python で描いて重ねる） |
 | `post.py` | 光のにじみと足もとの影をつけて、軽い WebP にする |
 | `thumbs.js` | 部屋の作りの一覧用の小さい絵を、サイトの画面から切り出す |
@@ -27,6 +28,7 @@ bv/bin/python items.py 0/1 'decor-lamp'        # 小物。0/3・1/3・2/3 のよ
 bv/bin/python kazari_rooms.py hall tower    # 飾り部屋の背景（ART_S=26。1部屋で数分〜十数分。空の絵 sky-* のあと）
 bv/bin/python post.py out ../../img/room       # 後ろに floor などと書くと、その種類だけ
 bv/bin/python themes.py && bv/bin/python themes_bg.py out ../../img/theme   # テーマ
+bv/bin/python bookmarks.py 0/1 'bm-*' && bv/bin/python post.py out ../../img/bookmark bm   # しおり
 node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/room thumbs
 ```
 
@@ -39,4 +41,7 @@ node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/r
 - 右の棚: `wide.py` の `wshelf()` に形を足す → `HOME_LAYERS` に `hl-shelf2-名前`。置き場所の座標がちがうときは `SHELF2_AT`。一覧の絵は `node thumbs.js URL th shelf2`
 - 床や壁紙: `layers.py` に描き方を足す → `js/home.js` の `HOME_LAYERS` に `hl-floor-名前` で1行足す
 - 小物: `items.py` に関数を足し、一覧に ID を書く → `HOME_DECOR` か `ROOM_ITEMS` に同じ ID で足す
+- しおり: `bookmarks_art.py` に `@bm('名前','上の色','下の色',…)` の関数を1つ足す → `js/collect.js` か `js/campaign.js` の `BOOKMARKS` に `bm-名前` で足す。絵を作り直したら `js/collect.js` の `BM_VER` を1つ上げる
+  - 台紙の形で種類を分けている: ふつう・月＝角丸（既定）、章＝`arch`、行事＝`cut`、連続＝`notch`、イベント限定＝`peak`
+  - 「第1章」などの字は、サイトの明朝を ttf にした `mincho.ttf` を使う（`fonts/mincho-a.woff2` を fonttools で変換して、このフォルダーに置く）
 - 置き場所の座標（100×120）と絵の視点は、`lib.py` の `P()` と `front()` でそろえてある

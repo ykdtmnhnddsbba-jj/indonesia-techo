@@ -20,7 +20,8 @@ for f in sorted(glob.glob(SRC+'/*.png')):
     n=os.path.basename(f)[:-4]
     if only and not any(n.startswith(o) for o in only): continue
     im=Image.open(f); k=n.split('-')[0]
-    if k=='wall': save(im.convert('RGB'),n,70,900)
+    if k=='bm': save(im,n,80,360,85); save(im,'t/'+n,80,168,85)   # しおり（書き出し先は img/bookmark）
+    elif k=='wall': save(im.convert('RGB'),n,70,900)
     elif k=='floor': save(im.convert('RGB'),n,72,900)
     elif k in('trophy','dress'): save(im.convert('RGB'),n,72)
     elif k=='rug': save(clean(im,14),n,76,900)

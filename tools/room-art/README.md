@@ -10,6 +10,7 @@
 | `layers.py` | 部屋の作り（壁紙・床・天井・窓・カーテン・棚・照明・ラグ・外の景色・飾り部屋） |
 | `items.py` | 小物（1つにつき関数1つ。いちばん下の一覧に ID がある） |
 | `season2.py` | 行事ごとの小物の追加ぶん26個（`items.py` が読みこむ） |
+| `bookmarks.py`・`bookmarks_art.py` | しおり61枚（`img/bookmark/`）。前のファイルが台紙・ひも・花などの部品、後ろが1枚ごとの絵 |
 | `themes.py`・`themes_bg.py` | テーマの見出しの絵（手前の物は Blender、空・雨・光は Python で描いて重ねる） |
 | `post.py` | 光のにじみと足もとの影をつけて、軽い WebP にする |
 | `thumbs.js` | 部屋の作りの一覧用の小さい絵を、サイトの画面から切り出す |
@@ -23,6 +24,7 @@ bv/bin/python layers.py 'floor-*' 'wall-moon'  # 名前で選べる。全部な�
 bv/bin/python items.py 0/1 'decor-lamp'        # 小物。0/3・1/3・2/3 のように手分けできる
 bv/bin/python post.py out ../../img/room       # 後ろに floor などと書くと、その種類だけ
 bv/bin/python themes.py && bv/bin/python themes_bg.py out ../../img/theme   # テーマ
+bv/bin/python bookmarks.py 0/1 'bm-*' && bv/bin/python post.py out ../../img/bookmark bm   # しおり
 node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/room thumbs
 ```
 
@@ -33,4 +35,7 @@ node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/r
 
 - 床や壁紙: `layers.py` に描き方を足す → `js/home.js` の `HOME_LAYERS` に `hl-floor-名前` で1行足す
 - 小物: `items.py` に関数を足し、一覧に ID を書く → `HOME_DECOR` か `ROOM_ITEMS` に同じ ID で足す
+- しおり: `bookmarks_art.py` に `@bm('名前','上の色','下の色',…)` の関数を1つ足す → `js/collect.js` か `js/campaign.js` の `BOOKMARKS` に `bm-名前` で足す。絵を作り直したら `js/collect.js` の `BM_VER` を1つ上げる
+  - 台紙の形で種類を分けている: ふつう・月＝角丸（既定）、章＝`arch`、行事＝`cut`、連続＝`notch`、イベント限定＝`peak`
+  - 「第1章」などの字は、サイトの明朝を ttf にした `mincho.ttf` を使う（`fonts/mincho-a.woff2` を fonttools で変換して、このフォルダーに置く）
 - 置き場所の座標（100×120）と絵の視点は、`lib.py` の `P()` と `front()` でそろえてある

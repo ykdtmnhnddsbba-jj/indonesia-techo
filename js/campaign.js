@@ -79,22 +79,22 @@ if (typeof HOME_DECOR !== "undefined") HOME_DECOR.push(...CAMP_DECOR);
 if (typeof BOOKMARKS !== "undefined") {
   BM_KIND.campaign = "イベント限定";
   BOOKMARKS.push(
-    { id: "bm-xm-candle", name: "聖夜のキャンドル", bg: ["#3a1420", "#140810"], m: "candle", mc: "#ffd59a", kind: "campaign", how: "クリスマスキャンペーン（2026）" },
-    { id: "bm-xm-holly",  name: "ヒイラギと雪",     bg: ["#1d3326", "#0b160f"], m: "snow",   mc: "#e8f2ff", kind: "campaign", how: "クリスマスキャンペーン（2026）" },
-    { id: "bm-ny-ume",    name: "紅白の梅",         bg: ["#5a1626", "#24070e"], m: "flower",  mc: "#fff2f4", kind: "campaign", how: "お正月キャンペーン（2027）" },
-    { id: "bm-ny-sun",    name: "月と初日の出",     bg: ["#2a2350", "#c0606a"], m: "sunrise", mc: "#f6e2a8", kind: "campaign", how: "お正月キャンペーン（2027）" },
-    { id: "bm-vd-heart",  name: "ハートとリボン",   bg: ["#5a2236", "#200a12"], m: "heart",   mc: "#ffc0cc", kind: "campaign", how: "バレンタインキャンペーン（2027）" },
-    { id: "bm-vd-choco",  name: "いちごショコラ",   bg: ["#4a2418", "#1e0e08"], m: "ribbon",  mc: "#f0a0b4", kind: "campaign", how: "バレンタインキャンペーン（2027）" },
-    { id: "bm-ev-sakura",   name: "夜桜",             bg: ["#3a2340", "#140a18"], m: "sakura",   mc: "#f6c6d6", kind: "campaign", how: "お花見キャンペーン（2027）" },
-    { id: "bm-ev-tanabata", name: "天の川の短冊",     bg: ["#1a2450", "#0a0e22"], m: "tanabata", mc: "#b8d8ff", kind: "campaign", how: "七夕キャンペーン（2027）" },
-    { id: "bm-ev-merdeka",  name: "Merah Putih",      bg: ["#5a1418", "#24080a"], m: "flag",     mc: "#f4f1ec", kind: "campaign", how: "独立記念日キャンペーン（2027）" },
-    { id: "bm-ev-tsukimi",  name: "すすきと満月",     bg: ["#2a2340", "#0e0a18"], m: "tsukimi",  mc: "#f6e2a8", kind: "campaign", how: "お月見キャンペーン（2027）" },
-    { id: "bm-ev-batik",    name: "藍のバティック",   bg: ["#1e3458", "#0a1424"], m: "batik",    mc: "#f1e6cc", kind: "campaign", how: "バティックの日キャンペーン（2027）" },
-    { id: "bm-ev-pumpkin",  name: "月夜のかぼちゃ",   bg: ["#2a1438", "#100616"], m: "pumpkin",  mc: "#f08a32", kind: "campaign", how: "ハロウィンキャンペーン（2027）" },
-    { id: "bm-ev-hina",     name: "桃の花",           bg: ["#5a2a3a", "#200a14"], m: "flower",   mc: "#f6c6d6", kind: "campaign", how: "ひな祭りキャンペーン（2027）" },
-    { id: "bm-ev-tsuyu",    name: "あじさいの雨",     bg: ["#2a2a5a", "#0e0e24"], m: "rain",     mc: "#b8b0f0", kind: "campaign", how: "梅雨キャンペーン（2027）" },
-    { id: "bm-ev-matsuri",  name: "夏祭りの夜",       bg: ["#1a2440", "#0a0e1c"], m: "lamp",     mc: "#f0a032", kind: "campaign", how: "夏祭りキャンペーン（2027）" },
-    { id: "bm-ev-special",  name: "月夜のリボン",     bg: ["#3a2a5a", "#140e24"], m: "ribbon",   mc: "#e0c8ff", kind: "campaign", how: "特別な日キャンペーン（2027）" }
+    { id: "bm-xm-candle", name: "聖夜のキャンドル", kind: "campaign", how: "クリスマスキャンペーン（2026）" },
+    { id: "bm-xm-holly",  name: "ヒイラギと雪",     kind: "campaign", how: "クリスマスキャンペーン（2026）" },
+    { id: "bm-ny-ume",    name: "紅白の梅",         kind: "campaign", how: "お正月キャンペーン（2027）" },
+    { id: "bm-ny-sun",    name: "月と初日の出",     kind: "campaign", how: "お正月キャンペーン（2027）" },
+    { id: "bm-vd-heart",  name: "ハートとリボン",   kind: "campaign", how: "バレンタインキャンペーン（2027）" },
+    { id: "bm-vd-choco",  name: "いちごショコラ",   kind: "campaign", how: "バレンタインキャンペーン（2027）" },
+    { id: "bm-ev-sakura",   name: "夜桜",             kind: "campaign", how: "お花見キャンペーン（2027）" },
+    { id: "bm-ev-tanabata", name: "天の川の短冊",     kind: "campaign", how: "七夕キャンペーン（2027）" },
+    { id: "bm-ev-merdeka",  name: "Merah Putih",      kind: "campaign", how: "独立記念日キャンペーン（2027）" },
+    { id: "bm-ev-tsukimi",  name: "すすきと満月",     kind: "campaign", how: "お月見キャンペーン（2027）" },
+    { id: "bm-ev-batik",    name: "藍のバティック",   kind: "campaign", how: "バティックの日キャンペーン（2027）" },
+    { id: "bm-ev-pumpkin",  name: "月夜のかぼちゃ",   kind: "campaign", how: "ハロウィンキャンペーン（2027）" },
+    { id: "bm-ev-hina",     name: "桃の花",           kind: "campaign", how: "ひな祭りキャンペーン（2027）" },
+    { id: "bm-ev-tsuyu",    name: "あじさいの雨",     kind: "campaign", how: "梅雨キャンペーン（2027）" },
+    { id: "bm-ev-matsuri",  name: "夏祭りの夜",       kind: "campaign", how: "夏祭りキャンペーン（2027）" },
+    { id: "bm-ev-special",  name: "月夜のリボン",     kind: "campaign", how: "特別な日キャンペーン（2027）" }
   );
 }
 
@@ -314,7 +314,7 @@ function rewardIcon(r, secret){
   }
   if (r.pet) return `<div class="cr-ic cr-pet"><img src="${petThumb(r.pet)}" alt=""></div>`;
   if (r.decor) return `<div class="cr-ic">${rewardDecors(r).map(d => decorArt(d)).join("")}</div>`;
-  if (r.bm) { const b = bmOf(r.bm); return `<div class="cr-ic cr-bm">${bmSvg(b)}</div>`; }
+  if (r.bm) { const b = bmOf(r.bm); return `<div class="cr-ic cr-bm">${bmPic(b)}</div>`; }
   return `<div class="cr-ic cr-drop">${ic("drop")}<b>${r.drops}</b></div>`;
 }
 // 衣装は当日まで（絵がまだのときも）ひみつ

@@ -4,8 +4,8 @@
    - あとから来ても大丈夫: 「開催してから今日までの日数」ぶん、まだのスタンプをまとめて受けとれる
    - 最終日（行事の当日）のスタンプが目玉（衣装）。当日にならないと受けとれない
    - 受けとった記録: S.camp[キャンペーンID] = { got: [番号…] }（クラウド同期は和集合）
-   - ごほうび: { drops } / { bm: しおりID } / { decor: 家具ID } / { coord: 衣装ID }（いくつか同時も可）
-   新しい行事は CAMPAIGNS に足すだけ。家具は HOME_DECOR、しおりは BOOKMARKS に ev つきで足す
+   - ごほうび: { drops } / { bm: しおりID } / { decor: 家具ID } / { coord: 衣装ID } / { pet: ペットID }（いくつか同時も可）
+   新しい行事は CAMPAIGNS に足すだけ。ペットは shop.js の PETS に ev つきで足す。家具は HOME_DECOR、しおりは BOOKMARKS に ev つきで足す
    ========================================================= */
 "use strict";
 
@@ -124,8 +124,8 @@ const CAMPAIGNS = [
       { decor: "decor-xm-wreath" },
       { drops: 200, label: "月のしずく" },
       { decor: "decor-xm-candles" },
-      { decor: "decor-xm-stocking", bm: "bm-xm-holly" },
-      { decor: ["decor-xm-tree", "decor-xm-snowman"] },
+      { pet: "pet-kado", decor: "decor-xm-stocking", bm: "bm-xm-holly" },
+      { pet: "pet-bintang", decor: ["decor-xm-tree", "decor-xm-snowman"] },
       { decor: "decor-xm-dome", coord: "coord-xmas", drops: 300 }
     ] },
   { id: "ny2027", name: "月夜のお正月", en: "Selamat Tahun Baru", start: "2026-12-26", day: "2027-01-01", until: "2027-01-07",
@@ -312,6 +312,7 @@ function rewardIcon(r, secret){
       ? `<div class="cr-ic cr-secret"><img src="img/bulan/m/coord-hoodie.webp?v=${IMG_VER}" alt=""><b>?</b></div>`
       : `<div class="cr-ic cr-coord"><img src="img/bulan/m/${o.id}.webp?v=${IMG_VER}" alt=""></div>`;
   }
+  if (r.pet) return `<div class="cr-ic cr-pet"><img src="${petThumb(r.pet)}" alt=""></div>`;
   if (r.decor) return `<div class="cr-ic">${rewardDecors(r).map(d => decorArt(d)).join("")}</div>`;
   if (r.bm) { const b = bmOf(r.bm); return `<div class="cr-ic cr-bm">${bmSvg(b)}</div>`; }
   return `<div class="cr-ic cr-drop">${ic("drop")}<b>${r.drops}</b></div>`;
@@ -325,6 +326,7 @@ function campSecret(r){
 function rewardName(r){
   const parts = [];
   if (r.coord) { const o = campOutfit(r.coord); parts.push(campSecret(r) ? "ひみつの衣装" : `衣装「${o.name}」`); }
+  if (r.pet) { const p = petOf(r.pet); parts.push(`ペット「${p.name}」（${p.kind}）`); }
   for (const d of rewardDecors(r)) parts.push(`家具「${d.name}」`);
   if (r.bm) parts.push(`しおり「${bmOf(r.bm).name}」`);
   if (r.drops) parts.push(`しずく ${r.drops}`);
@@ -337,10 +339,21 @@ function giveReward(c, r){
     else if (d.cost) S.drops += d.cost;   // ショップで買っていたら、値段ぶんのしずくを返す
   }
   if (r.bm) { ensureCollect(); if (!S.bm[r.bm]) S.bm[r.bm] = today(); }
+  if (r.pet) {
+    if (!S.owned.includes(r.pet)) S.owned.push(r.pet);
+    if (!S.pet) S.pet = r.pet;   // だれも連れていないときは、そのままいっしょに来る
+    const h = homeState(), slots = h.rooms[h.cur].slots;
+    if (!slots.p0) slots.p0 = r.pet;   // ホームの「ペットの場所」があいていれば、そこにいる
+  }
   // 衣装はキャンペーンの記録で持つ（絵ができたら ITEMS に入り、きせかえに出る）
 }
-// 衣装の絵ができたら、きせかえに出す
+// 受けとった記録から持ち物をそろえる。衣装は、絵ができたらきせかえに出す
 function campOutfitsSync(){
+  // ペット: 受けとった記録があれば必ず持っている（ペットが足される前の版で受けとった日があっても、もらい損ねない）
+  for (const c of CAMPAIGNS) {
+    const got = (S.camp && S.camp[c.id] && S.camp[c.id].got) || [];
+    c.rewards.forEach((r, i) => { if (r.pet && got.includes(i) && !S.owned.includes(r.pet)) S.owned.push(r.pet); });
+  }
   for (const o of CAMP_OUTFITS) {
     if (!o.ready) continue;
     const c = CAMPAIGNS.find(x => x.id === o.ev), st = c && S.camp && S.camp[c.id];
@@ -370,6 +383,19 @@ function campRange(c){
 function seasonWhy(x){
   const where = `${x.c.name}（${campRange(x.c)}）`;
   return x.over ? `${where}でもらえた服。このキャンペーンは終わったよ` : `${where}のキャンペーンで、当日にもらえるよ`;
+}
+
+/* ---------- 季節限定のペット（きせかえの「ペット」で使う） ---------- */
+// もらえる日（from）と受けとりの終わり（to）
+function petSeason(p){
+  const c = CAMPAIGNS.find(x => x.id === p.ev), i = c.rewards.findIndex(r => r.pet === p.id), md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const from = campDay(c.start), to = campDay(c.until || c.day);
+  from.setDate(from.getDate() + i);
+  return { c, from: md(from), to: md(to), open: campToday() >= from, over: campToday() > to };
+}
+function petSeasonWhy(p){
+  const x = petSeason(p);
+  return x.over ? `${x.c.name}でもらえた子。このキャンペーンは終わったよ` : x.open ? `${x.c.name}のスタンプで、いまもらえるよ（${x.to}まで）` : `${x.c.name}のスタンプで、${x.from}からもらえるよ（${x.to}まで）`;
 }
 
 /* ---------- ホームのバナー ---------- */
@@ -437,8 +463,8 @@ function campShow(then, id){
     openModal(`<div class="camp-card ${c.cls}"><div class="sub">${icOf(c.ic)} ${esc(c.name)}</div>
       <div class="h2" style="margin:6px 0">受けとった！</div>
       <div class="crs got-list">${list.map(i => `<div class="cr got">${rewardIcon(c.rewards[i], false)}<div class="cr-n">${esc(rewardName(c.rewards[i]))}</div></div>`).join("")}</div>
-      <div class="sub" style="font-size:12px;margin-top:6px">${list.some(i => c.rewards[i].decor) ? "家具は、ホームの「模様がえ」で置けるよ。" : ""}${list.some(i => c.rewards[i].bm) ? "しおりは「実績」のしおり帳に。" : ""}${finalGot ? ((campOutfit(c.rewards[c.rewards.length - 1].coord) || {}).ready ? "衣装は、きせかえに届いたよ。" : "衣装は、できあがったらきせかえに届くよ。") : ""}</div>
-      <div class="bubble" style="margin:10px 0 0;text-align:left">${esc(Talk.say(finalGot ? (c.finalTalk || "camp.final") : (c.claimTalk || "camp.claim"), "……どうぞ。"))}</div>
+      <div class="sub" style="font-size:12px;margin-top:6px">${list.some(i => c.rewards[i].pet) ? "ペットは、きせかえの「ペット」やホームの「模様がえ」で選べるよ。" : ""}${list.some(i => c.rewards[i].decor) ? "家具は、ホームの「模様がえ」で置けるよ。" : ""}${list.some(i => c.rewards[i].bm) ? "しおりは「実績」のしおり帳に。" : ""}${finalGot ? ((campOutfit(c.rewards[c.rewards.length - 1].coord) || {}).ready ? "衣装は、きせかえに届いたよ。" : "衣装は、できあがったらきせかえに届くよ。") : ""}</div>
+      <div class="bubble" style="margin:10px 0 0;text-align:left">${esc(Talk.say(finalGot ? (c.finalTalk || "camp.final") : list.some(i => c.rewards[i].pet) ? "shop.petbuy" : (c.claimTalk || "camp.claim"), "……どうぞ。"))}</div>
       <button class="btn" style="margin-top:12px" data-close>やった</button></div>`, () => {
         const got = checkBadges();
         showBadges(got, () => { if (CUR_VIEW === "home") renderHome(); then && then(); });

@@ -15,7 +15,8 @@ const THEMES = [
   { id: "theme-sakura", name: "夜桜",           cost: 3200, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
   { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "ヤシの木のむこうから、朝がくる" }
 ];
-// ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月 hening=静けさ bisik=ささやき rembulan=月。絵は img/pets/<ID>.webp ＋ _happy）
+// ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月 hening=静けさ bisik=ささやき rembulan=月 kado=プレゼント bintang=星。絵は img/pets/<ID>.webp ＋ _happy）
+// ev = キャンペーンでもらう季節限定のペット（しずくでは買えない。配る日は campaign.js の rewards に { pet: ID }）
 // sz = 表示の大きさの倍率（省略は1）。例: サモエドなら sz: 1.25
 const PETS = [
   { id: "pet-malam", name: "マラム", kind: "黒猫", mean: "夜",       cost: 1800 },
@@ -28,7 +29,9 @@ const PETS = [
   { id: "pet-purnama", name: "プルナマ", kind: "オオカミ", mean: "満月",         cost: 3200, sz: 1.15 },
   { id: "pet-hening",  name: "ヘニン", kind: "フクロウ", mean: "静けさ",     cost: 2400 },
   { id: "pet-bisik",   name: "ビシク", kind: "ゆうれい", mean: "ささやき",       cost: 2600, sz: 0.9 },
-  { id: "pet-rembulan", name: "ルンブラン", kind: "月の精", mean: "月",    cost: 3400, sz: 0.9 }
+  { id: "pet-rembulan", name: "ルンブラン", kind: "月の精", mean: "月",    cost: 3400, sz: 0.9 },
+  { id: "pet-kado",    name: "カド", kind: "ペンギン", mean: "プレゼント", cost: 0, ev: "xmas2026", sz: 0.95 },
+  { id: "pet-bintang", name: "ビンタン", kind: "トナカイ", mean: "星",     cost: 0, ev: "xmas2026", sz: 1.15 }
 ];
 const PET_SOON = ["？？？", "？？？", "？？？"];
 
@@ -135,7 +138,8 @@ function shopPetBar(){
   let bar = "";
   if (tp) {
     const short = tp.cost - S.drops;
-    bar = `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}（${esc(petKind(tp))}）<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `${ic("drop")}${tp.cost} で迎えられるよ`}</small></div>
+    bar = tp.ev ? `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}（${esc(petKind(tp))}）<small>季節限定　${esc(petSeasonWhy(tp))}</small></div><button class="no" id="pet-no">もどす</button></div>`
+      : `<div class="tryon"><div class="t">お試し中：${esc(tp.name)}（${esc(petKind(tp))}）<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `${ic("drop")}${tp.cost} で迎えられるよ`}</small></div>
       ${short <= 0 ? `<button class="buy" id="pet-buy">お迎えする</button>` : ""}<button class="no" id="pet-no">もどす</button></div>`;
   }
   return bar;
@@ -147,12 +151,14 @@ function shopPetHtml(){
       <p class="sub" style="margin:6px 0 0">Bulan のそばにいてくれる、小さな友だち。……いま、図書室に来る準備をしてるところ。もう少し待っててね。</p></div>
       <div class="items">${soon}</div>`;
   }
-  const cards = PETS.map(p => {
-    const own = S.owned.includes(p.id), on = S.pet === p.id;
-    const st = own ? (on ? "いっしょにいる" : "持っている") : `${ic("drop")}${p.cost}`;
-    return `<button class="item ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="${petThumb(p.id)}" alt="" loading="lazy" decoding="async"></div>${petNameHtml(p)}<div class="cost">${st}</div></button>`;
-  }).join("");
-  return `<div class="items">${cards}</div>
+  const card = p => {
+    const own = S.owned.includes(p.id), on = S.pet === p.id, x = p.ev && petSeason(p);
+    const st = own ? (on ? "いっしょにいる" : "持っている") : x ? (x.over ? "おわったよ" : `${icOf(x.c.ic)} ${x.from}〜${x.to}`) : `${ic("drop")}${p.cost}`;
+    return `<button class="item ${p.ev ? "season" : ""} ${on ? "on" : ""} ${SHOP.tryPet === p.id ? "try" : ""}" data-pet-id="${p.id}"><div class="thumb pet-thumb"><img src="${petThumb(p.id)}" alt="" loading="lazy" decoding="async"></div>${petNameHtml(p)}${x ? `<div class="ev">${esc(x.c.name)}</div>` : ""}<div class="cost">${st}</div></button>`;
+  };
+  const season = PETS.filter(p => p.ev);
+  return `<div class="dress-sec">常設<small>しずくでお迎えできる子</small></div><div class="items">${PETS.filter(p => !p.ev).map(card).join("")}</div>
+    ${season.length ? `<div class="dress-sec season">季節限定<small>行事のキャンペーンでもらえる子（買えないよ）</small></div><div class="items">${season.map(card).join("")}</div>` : ""}
     <p class="sub" style="font-size:12px;margin:10px 0 0">まだいない子をタップすると、Bulan のとなりで見られるよ。持っている子をもう一度タップすると、おうちに帰るよ。</p>`;
 }
 function bindShopPet(rerender){
@@ -167,7 +173,7 @@ function bindShopPet(rerender){
   no && no.addEventListener("click", () => { SHOP.tryPet = null; rerender(); });
   buy && buy.addEventListener("click", () => {
     const p = petOf(SHOP.tryPet);
-    if (!p || S.owned.includes(p.id)) return;
+    if (!p || p.ev || S.owned.includes(p.id)) return;
     if (S.drops < p.cost) { toast(`月のしずくがあと ${p.cost - S.drops} 足りない`); return; }
     S.drops -= p.cost; S.owned.push(p.id); S.pet = p.id; SHOP.tryPet = null;
     DRESS.say = Talk.say("shop.petbuy", "ようこそ、月下図書室へ。……新しい友だち。");

@@ -92,6 +92,8 @@ function mergeState(L, R, B){
   const seenSc = new Set();
   out.scores = [...(L.scores || []), ...(R.scores || [])].filter(x => { const k = x.at + "|" + x.n; if (seenSc.has(k)) return false; seenSc.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 300);
   out.diary = Object.assign({}, R.diary || {}, L.diary || {});
+  // 月刊誌の記録: 端末ごと・月ごとに、大きい方（js/maglog.js）
+  if (L.mlog || R.mlog) out.mlog = mergeMlog(L.mlog, R.mlog);
   out.updated_at = new Date().toISOString();
   return out;
 }

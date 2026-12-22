@@ -1,0 +1,169 @@
+/* =========================================================
+   部屋のスタジオ：インテリアのプレビュー
+   - ホームの「模様がえ」と、ショップの「インテリア」の両方で使う
+   - 選ぶと、いまの自分の部屋に置いた姿がすぐ見える（まだ買っていないものも）。S には書かない
+   - 買う・使う を押したときだけ S.home に書きこむ
+   - 部屋の絵は js/home.js の homeBg() と slotsHtml()
+   ========================================================= */
+const STUDIO = { mode: "shop", cat: "floor", slot: null, tryId: null, before: false, done: null };
+const O_CATS = [["o-ceiling", "吊るすもの"], ["o-wall", "壁かざり"], ["o-shelf", "棚の小物"], ["o-floor", "床の置き物"]];
+const STUDIO_GROUPS = [["layer", "部屋の作り", LAYER_CATS], ["obj", "置くもの", O_CATS], ["season", "季節限定", []]];
+const groupOf = cat => cat === "season" ? "season" : cat && (cat.startsWith("o-") || cat === "pet") ? "obj" : "layer";
+const evOf = d => d.ev && typeof CAMPAIGNS !== "undefined" ? CAMPAIGNS.find(c => c.id === d.ev) : null;
+function studioReset(){ STUDIO.tryId = null; STUDIO.slot = null; STUDIO.before = false; }
+
+/* いま部屋に見せるもの（プレビュー中なら、置いた姿） */
+function studioView(){
+  const h = homeState(), rid = h.cur, L = roomLayers(rid), slots = { ...h.rooms[rid].slots }, id = STUDIO.tryId;
+  let on = null;
+  if (id) {
+    const l = layerOf(id);
+    if (l) { if (!STUDIO.before) L[l.cat] = id; }
+    else {
+      on = trySlot(id, slots);
+      if (!STUDIO.before) { for (const k in slots) if (slots[k] === id) delete slots[k]; slots[on] = id; }
+    }
+  }
+  return { rid, L, slots, on: STUDIO.before ? null : on };
+}
+// 飾りを置く場所: 選んだ場所 → もう置いてある場所 → 空いている場所 → 最初の場所
+function trySlot(id, slots){
+  const d = decorOf(id), ks = Object.keys(HOME_SPOTS).filter(k => HOME_SPOTS[k].k === decorKind(d));
+  return ks.includes(STUDIO.slot) ? STUDIO.slot : ks.find(k => slots[k] === id) || ks.find(k => !slots[k]) || ks[0];
+}
+const studioItem = id => layerOf(id) || decorOf(id);
+const studioOwned = id => layerOf(id) ? layerOwned(id) : decorOwned(id);
+
+/* ---------- 描く ---------- */
+function mountStudio(mode, done){
+  if (STUDIO.mode !== mode) { studioReset(); STUDIO.cat = mode === "home" ? null : "floor"; }
+  STUDIO.mode = mode; STUDIO.done = done;
+  if (mode === "shop" && !STUDIO.cat) STUDIO.cat = "floor";
+  const host = $("#studio"); if (!host) return;
+  host.innerHTML = `<div class="studio-top"><div class="st-room"></div><div class="st-bar"></div></div><div class="st-panel"></div>`;
+  host.classList.toggle("open", !!STUDIO.cat);
+  studioRoom(); studioBar(); studioPanel();
+}
+function studioRoom(){
+  const v = studioView(), box = $("#studio .st-room"), home = STUDIO.mode === "home", id = STUDIO.tryId, tryDecor = id && !layerOf(id);
+  const kind = tryDecor ? decorKind(decorOf(id)) : null;
+  // 点線の場所: 飾りを見ているときは置ける場所だけ。模様がえで何も見ていないときは全部
+  const edit = STUDIO.before ? null : tryDecor ? (k, sp) => sp.k === kind : home && !id && (!STUDIO.cat || groupOf(STUDIO.cat) === "obj") ? () => true : null;
+  const el = document.createElement("div");
+  el.className = `home-room room-${v.rid} ${edit && !tryDecor ? "editing" : ""}`;
+  el.innerHTML = `${homeBg(v.rid, v.L)}${slotsHtml(v.slots, edit, v.on)}<div id="h-bulan" class="who"></div>
+    <div class="h-chip drops">${ic("drop")}${S.drops}</div>
+    ${home ? `<button class="h-chip edit-btn" id="st-done">できた</button>` : ""}
+    ${id ? `<button class="h-chip st-before" id="st-before">${STUDIO.before ? "プレビューにもどす" : "いまの部屋とくらべる"}</button>` : ""}`;
+  // 前の絵の上に重ねて、ふわっと入れかえる（ちらつかせない）
+  const old = box.querySelector(".home-room:last-child");
+  box.appendChild(el);
+  drawBulan(el.querySelector(".who"), S.outfit.coord, "sleepy", "full");
+  if (old) {
+    old.querySelectorAll("[id]").forEach(e => { if (!e.closest("svg")) e.removeAttribute("id"); });
+    el.classList.add("swap");
+    const pics = [...el.querySelectorAll(".home-bg image")].map(i => i.getAttribute("href"));
+    const ready = pics.map(u => { const im = new Image(); im.src = u; return im.decode ? im.decode().catch(() => {}) : null; });
+    Promise.race([Promise.all(ready), new Promise(r => setTimeout(r, 1500))]).then(() => { el.classList.add("in"); setTimeout(() => old.remove(), 260); });
+  }
+  const done = el.querySelector("#st-done"), bf = el.querySelector("#st-before");
+  done && done.addEventListener("click", () => { studioReset(); STUDIO.cat = null; STUDIO.done(); });
+  bf && bf.addEventListener("click", () => { STUDIO.before = !STUDIO.before; studioRoom(); });
+  el.querySelectorAll("[data-hslot]").forEach(b => b.addEventListener("click", () => {
+    if (!b.classList.contains("edit")) return;
+    const k = b.dataset.hslot;
+    STUDIO.slot = k;
+    if (tryDecor) { studioRoom(); studioBar(); return; }        // 見ている飾りを、その場所に動かす
+    STUDIO.cat = HOME_SPOTS[k].k === "pet" ? "pet" : "o-" + HOME_SPOTS[k].k;
+    studioOpen();
+  }));
+}
+function studioOpen(){
+  const host = $("#studio");
+  host.classList.add("open"); studioRoom(); studioBar(); studioPanel();
+  const y = host.getBoundingClientRect().top + scrollY - 6;
+  if (scrollY < y - 4 || scrollY > y + 200) scrollTo({ top: y, behavior: "smooth" });
+}
+function studioTry(id){
+  STUDIO.before = false; STUDIO.tryId = id;
+  studioRoom(); studioBar(); studioPanel(true);
+}
+function studioBar(){
+  const bar = $("#studio .st-bar"), id = STUDIO.tryId, it = id && studioItem(id), sp = STUDIO.slot && HOME_SPOTS[STUDIO.slot];
+  if (!it) {
+    const st = homeState().rooms[homeState().cur], v = sp && st.slots[STUDIO.slot];
+    bar.innerHTML = STUDIO.mode === "home" && STUDIO.cat ? `<div class="tryon plain"><div class="t">${sp ? `${sp.n}<small>${sp.k === "pet" ? "ペットをえらんでね" : "ここに置くものをえらんでね"}</small>` : `えらぶと、すぐ部屋で見られるよ`}</div>${v ? `<button class="no" id="st-off">はずす</button>` : ""}<button class="no" id="st-back">とじる</button></div>` : "";
+  } else {
+    const own = studioOwned(id), c = !own && evOf(it), short = it.cost - S.drops;
+    const small = own ? "持っているよ" : c ? (campToday() > campDay(c.until || c.day) ? `「${esc(c.name)}」は終わったよ` : `「${esc(c.name)}」でもらえるよ（${campRange(c)}）`) : short > 0 ? `月のしずくがあと ${short} 足りない` : `${ic("drop")}${it.cost} で買えるよ`;
+    bar.innerHTML = `<div class="tryon"><div class="t">${own ? "" : "お試し中："}${esc(it.name)}<small>${small}${layerOf(id) ? "" : `<br>点線をタップすると、場所をかえられるよ`}</small></div>
+      ${own ? `<button class="buy" id="st-use">${layerOf(id) ? "使う" : "置く"}</button>` : !c && short <= 0 ? `<button class="buy" id="st-buy">買う</button>` : ""}<button class="no" id="st-no">もどす</button></div>`;
+  }
+  const on = (q, f) => { const b = bar.querySelector(q); b && b.addEventListener("click", f); };
+  on("#st-no", () => studioTry(null));
+  on("#st-back", () => { studioReset(); STUDIO.cat = null; $("#studio").classList.remove("open"); studioRoom(); studioBar(); studioPanel(); });
+  on("#st-off", () => { delete homeState().rooms[homeState().cur].slots[STUDIO.slot]; save(); studioRoom(); studioBar(); studioPanel(true); });
+  on("#st-use", () => { studioUse(id); toast(`「${it.name}」を${layerOf(id) ? "使った" : "置いた"}よ`); studioTry(null); });
+  on("#st-buy", () => {
+    if (studioOwned(id) || it.ev || S.drops < it.cost) return;
+    S.drops -= it.cost; S.owned.push(id); studioUse(id);
+    toast(`「${it.name}」を買って、部屋に${layerOf(id) ? "使った" : "置いた"}よ`);
+    const got = checkBadges(); studioTry(null); showBadges(got);
+  });
+}
+// いまの部屋に使う（飾りは1つずつなので、ほかの場所にあれば動かす）
+function studioUse(id){
+  const h = homeState(), st = h.rooms[h.cur], l = layerOf(id);
+  if (l) st.layers[l.cat] = id;
+  else {
+    const k = trySlot(id, st.slots);
+    for (const r of Object.values(h.rooms)) for (const q in r.slots) if (r.slots[q] === id) delete r.slots[q];
+    st.slots[k] = id;
+  }
+  save();
+}
+
+/* ---------- 選ぶところ ---------- */
+function studioList(){
+  const cat = STUDIO.cat, home = STUDIO.mode === "home", own = d => studioOwned(d.id) ? 1 : 0;
+  if (cat === "season") return HOME_DECOR.filter(evOf);
+  if (cat === "pet") return PETS.filter(p => S.owned.includes(p.id));
+  if (cat.startsWith("o-")) {
+    const k = cat.slice(2), twin = d => S.twin && S.twin[d.id];   // 実績でもらった同じ飾りがあれば、そちらだけ出す
+    const list = [...HOME_DECOR.filter(d => (!d.ev || own(d)) && !(home && twin(d))), ...(home ? ROOM_ITEMS.filter(own) : [])].filter(d => decorKind(d) === k);
+    return home ? list.sort((a, b) => own(b) - own(a)) : list;
+  }
+  const list = HOME_LAYERS.filter(l => l.cat === cat);
+  return home ? list.sort((a, b) => own(b) - own(a)) : list;
+}
+function studioCard(d){
+  const h = homeState(), st = h.rooms[h.cur], L = roomLayers(h.cur), l = layerOf(d.id), cat = STUDIO.cat;
+  if (cat === "pet") return `<button class="item ${st.slots.p0 === d.id ? "on" : ""}" data-spet="${d.id}"><div class="thumb pet-thumb"><img src="${petThumb(d.id)}" alt="" loading="lazy" decoding="async"></div>${petNameHtml(d)}</button>`;
+  const own = studioOwned(d.id), c = evOf(d), here = l ? L[l.cat] === d.id : Object.values(st.slots).includes(d.id);
+  const other = !l && !here && Object.values(h.rooms).some(r => Object.values(r.slots).includes(d.id));
+  const cost = S.twin && S.twin[d.id] ? "実績でもらった" : here ? (l ? "使っている" : "置いてある") : other ? "ほかの部屋にある" : own ? "持っている" : c ? `${icOf(c.ic)} ${campRange(c).replace(/^\d+\//, "")}` : `${ic("drop")}${d.cost}`;
+  return `<button class="item ${here ? "on" : ""} ${STUDIO.tryId === d.id ? "try" : ""} ${c && !own ? "season" : ""}" data-st="${d.id}"><div class="thumb decor-thumb ${l ? "lthumb" : ""}">${l ? layerThumb(d.id) : decorArt(d)}</div>${esc(d.name)}${c ? `<div class="ev">${esc(c.name)}</div>` : ""}<div class="cost">${cost}</div></button>`;
+}
+function studioPanel(keep){
+  const el = $("#studio .st-panel"), cat = STUDIO.cat;
+  if (!cat) {   // 模様がえの入口：部屋の作りの大きなボタン
+    const L = roomLayers(homeState().cur);
+    el.innerHTML = `<div class="lcats"><div class="sub">部屋の作りをかえる（床・壁紙・窓など）</div>${LAYER_CATS.map(([c, n]) => `<button data-hcat="${c}"><span class="lthumb">${layerThumb(L[c])}</span>${n}</button>`).join("")}</div>
+      <div class="sub" style="text-align:center;margin-top:8px">飾りは、点線の場所をタップすると選べるよ</div>`;
+    el.querySelectorAll("[data-hcat]").forEach(b => b.addEventListener("click", () => { studioReset(); STUDIO.cat = b.dataset.hcat; studioOpen(); }));
+    return;
+  }
+  const g = groupOf(cat), cats = STUDIO_GROUPS.find(x => x[0] === g)[2], list = studioList();
+  const empty = cat === "pet" ? "まだペットがいないよ。きせかえの「ペット」でお迎えできる。" : "準備中";
+  el.innerHTML = `<div class="shop-tabs st-groups">${STUDIO_GROUPS.map(([id, n]) => `<button data-sgroup="${id}" class="${id === g ? "on" : ""}">${n}</button>`).join("")}</div>
+    ${cats.length ? `<div class="chips" style="margin-bottom:10px">${cats.map(([c, n]) => `<button data-scat="${c}" class="${cat === c ? "on" : ""}">${n}</button>`).join("")}</div>` : `<p class="sub" style="font-size:12px;margin:0 0 8px">行事のキャンペーンでもらえるもの。タップすると、部屋に置いた姿が見られるよ。</p>`}
+    <div class="items">${list.length ? list.map(studioCard).join("") : `<p class="sub">${empty}</p>`}</div>`;
+  const move = c => { studioReset(); STUDIO.cat = c; studioRoom(); studioBar(); studioPanel(); };
+  el.querySelectorAll("[data-sgroup]").forEach(b => b.addEventListener("click", () => move({ layer: "floor", obj: "o-shelf", season: "season" }[b.dataset.sgroup])));
+  el.querySelectorAll("[data-scat]").forEach(b => b.addEventListener("click", () => move(b.dataset.scat)));
+  el.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.st;
+    studioTry(STUDIO.tryId === id ? null : id);
+  }));
+  el.querySelectorAll("[data-spet]").forEach(b => b.addEventListener("click", () => { homeState().rooms[homeState().cur].slots.p0 = b.dataset.spet; save(); studioRoom(); studioBar(); studioPanel(true); }));
+}

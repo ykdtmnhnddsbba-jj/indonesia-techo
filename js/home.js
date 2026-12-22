@@ -218,33 +218,41 @@ function homeBg(rid, L){
 }
 
 /* ---------- 画面 ---------- */
-function renderHomeRoom(){
-  const h = homeState(), rid = h.cur, st = h.rooms[rid], L = roomLayers(rid);
-  const lv = levelOf(S.exp);
-  const tabs = `<div class="room-tabs">${HOME_ROOMS.map(r => `<button data-room="${r.id}" class="${r.id === rid ? "on" : ""} ${roomOpen(r) ? "" : "lock"}">${roomOpen(r) ? "" : ic("lock")}${esc(r.name)}${roomOpen(r) ? "" : `<small>Lv.${r.lv}</small>`}</button>`).join("")}</div>`;
-  const slots = Object.entries(HOME_SPOTS).map(([k, sp]) => {
-    const [x, y, w, hh] = sp.at;
-    const v = st.slots[k];
+// 飾りの置き場所ぜんぶ。edit(k, sp) が true の場所は、点線をつけてタップできるようにする
+function slotsHtml(slots, edit, on){
+  return Object.entries(HOME_SPOTS).map(([k, sp]) => {
+    const [x, y, w, hh] = sp.at, v = slots[k], ed = !!(edit && edit(k, sp));
     let inner = "";
     if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" src="${petImg(v)[0]}" alt="" decoding="async">`; }
-    else { const d = v && decorOwned(v) && decorOf(v); if (d) inner = decorArt(d, true); }
-    if (!inner && !HOME_EDIT) return "";
-    return `<button class="hslot ${inner ? "has" : ""} ${HOME_EDIT ? "edit" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${y / 1.2}%;width:${w}%;height:${hh / 1.2}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
+    else { const d = v && decorOf(v); if (d && (decorOwned(v) || k === on)) inner = decorArt(d, true); }
+    if (!inner && !ed) return "";
+    return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${y / 1.2}%;width:${w}%;height:${hh / 1.2}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
   }).join("");
-  return `${tabs}<div class="home-room room-${rid} ${HOME_EDIT ? "editing" : ""}">${homeBg(rid, L)}${slots}
+}
+const roomTabs = rid => `<div class="room-tabs">${HOME_ROOMS.map(r => `<button data-room="${r.id}" class="${r.id === rid ? "on" : ""} ${roomOpen(r) ? "" : "lock"}">${roomOpen(r) ? "" : ic("lock")}${esc(r.name)}${roomOpen(r) ? "" : `<small>Lv.${r.lv}</small>`}</button>`).join("")}</div>`;
+function renderHomeRoom(){
+  const h = homeState(), rid = h.cur;
+  // 模様がえ中は、部屋と選ぶところを js/studio.js が描く
+  if (HOME_EDIT) return `${roomTabs(rid)}<div id="studio"></div>`;
+  return `${roomTabs(rid)}<div class="home-room room-${rid}">${homeBg(rid, roomLayers(rid))}${slotsHtml(h.rooms[rid].slots)}
     <div id="h-bulan" class="who"></div>
-    <div class="h-chip lv">Lv.${lv}</div><div class="h-chip drops">${ic("drop")}${S.drops}</div>
-    <button class="h-chip edit-btn" id="h-edit">${HOME_EDIT ? "できた" : "模様がえ"}</button>
-  </div>${HOME_EDIT ? `<div class="lcats"><div class="sub">部屋の作りをかえる（床・壁紙・窓など）</div>${LAYER_CATS.map(([c, n]) => `<button data-hcat="${c}"><span class="lthumb">${layerThumb(L[c])}</span>${n}</button>`).join("")}</div><div class="sub" style="text-align:center;margin-top:8px">飾りは、点線の場所をタップすると、そこに置けるものだけ出てくるよ</div>` : ""}`;
+    <div class="h-chip lv">Lv.${levelOf(S.exp)}</div><div class="h-chip drops">${ic("drop")}${S.drops}</div>
+    <button class="h-chip edit-btn" id="h-edit">模様がえ</button>
+  </div>`;
 }
 function drawHomeBulan(mood){
   const el = $("#h-bulan"); if (!el) return;
   migrateOutfit(S); drawBulan(el, S.outfit.coord, mood, "full");
 }
 function bindHomeRoom(rerender){
-  drawHomeBulan("sleepy");
-  $("#h-edit").addEventListener("click", () => { HOME_EDIT = !HOME_EDIT; rerender(); });
-  app.querySelectorAll("[data-hcat]").forEach(b => b.addEventListener("click", () => { LAYER_CAT = b.dataset.hcat; pickLayer(rerender); }));
+  if (HOME_EDIT) mountStudio("home", () => { HOME_EDIT = false; rerender(); });
+  else {
+    drawHomeBulan("sleepy");
+    $("#h-edit").addEventListener("click", () => { HOME_EDIT = true; rerender(); });
+  }
+  bindRoomTabs(rerender);
+}
+function bindRoomTabs(rerender){
   app.querySelectorAll("[data-room]").forEach(b => b.addEventListener("click", () => {
     const r = roomDef(b.dataset.room);
     if (!roomOpen(r)) {
@@ -257,80 +265,5 @@ function bindHomeRoom(rerender){
     }
     homeState().cur = r.id; save(); rerender();
   }));
-  app.querySelectorAll("[data-hslot]").forEach(b => b.addEventListener("click", () => { if (HOME_EDIT) pickDecor(b.dataset.hslot, rerender); }));
 }
-function closeModal(){ const c = document.querySelector(".modal.show [data-close]"); c && c.click(); }
-function pickDecor(slot, rerender){
-  const h = homeState(), rid = h.cur, st = h.rooms[rid], sp = HOME_SPOTS[slot];
-  let list, empty;
-  if (sp.k === "pet") {
-    list = (typeof PETS !== "undefined" ? PETS : []).filter(p => S.owned.includes(p.id)).map(p => ({ id: p.id, name: p.name, pet: true, html: petNameHtml(p) }));
-    empty = (typeof PETS !== "undefined" && PETS.length) ? "まだペットがいないよ。きせかえの「ペット」でお迎えできる。" : "ペットは準備中。お迎えできるようになったら、ここに置けるよ。";
-  } else {
-    list = [...HOME_DECOR.filter(d => S.owned.includes(d.id) && !(S.twin && S.twin[d.id])), ...ROOM_ITEMS.filter(i => S.badges[i.badge])].filter(d => decorKind(d) === sp.k);
-    empty = `まだ${KIND_NAMES[sp.k]}ものがないよ。実績をとると飾りが届くし、きせかえの「インテリア」でも買える。`;
-  }
-  const used = Object.values(h.rooms).flatMap(r => Object.entries(r.slots).filter(([k]) => !(r === st && k === slot)).map(([, v]) => v));
-  openModal(`<div class="h2" style="font-size:18px">${esc(roomDef(rid).name)}・${sp.n}</div><div class="sub">${sp.k === "pet" ? "ペットの場所だよ" : KIND_NAMES[sp.k] + "ものだけ置けるよ"}</div>
-    ${list.length ? `<div class="dpick">${list.map(d => `<button data-pick="${d.id}" class="${st.slots[slot] === d.id ? "on" : ""}" ${used.includes(d.id) ? "disabled" : ""}><span>${d.pet ? `<img src="${petThumb(d.id)}" alt="" loading="lazy" decoding="async">` : decorArt(d)}</span>${d.html || esc(d.name)}${used.includes(d.id) ? "<small>ほかに置いてある</small>" : ""}</button>`).join("")}</div>`
-      : `<p class="sub">${empty}</p>`}
-    <div class="row" style="margin-top:12px">${st.slots[slot] ? `<button class="btn ghost" id="d-off">はずす</button>` : ""}<button class="btn ghost" data-close>とじる</button></div>`);
-  document.querySelectorAll(".modal.show [data-pick]").forEach(b => b.addEventListener("click", () => { st.slots[slot] = b.dataset.pick; save(); closeModal(); rerender(); }));
-  const off = document.querySelector(".modal.show #d-off");
-  off && off.addEventListener("click", () => { delete st.slots[slot]; save(); closeModal(); rerender(); });
-}
-/* 部屋の作り（床・壁紙など）を選ぶ。まだ持っていないものは、ここから買うこともできる */
-let LAYER_CAT = "floor";
-const layerThumb = (id, big) => /-none$/.test(id) ? `<i class="nolayer">なし</i>` : `<img src="${roomPic(id, true)}" alt="" ${big ? "" : 'loading="lazy" '}decoding="async">`;
-function pickLayer(rerender){
-  const h = homeState(), rid = h.cur, st = h.rooms[rid], L = roomLayers(rid);
-  const draw = () => {
-    const items = HOME_LAYERS.filter(l => l.cat === LAYER_CAT).sort((a, b) => layerOwned(b.id) - layerOwned(a.id));
-    openModal(`<div class="h2" style="font-size:18px">${esc(roomDef(rid).name)}の作り</div>
-      <div class="chips" style="margin-top:8px">${LAYER_CATS.map(([c, n]) => `<button data-lcat="${c}" class="${LAYER_CAT === c ? "on" : ""}">${n}</button>`).join("")}</div>
-      <div class="dpick">${items.map(l => `<button data-layer="${l.id}" class="${L[LAYER_CAT] === l.id ? "on" : ""} ${layerOwned(l.id) ? "" : "buy"}"><span class="lthumb">${layerThumb(l.id)}</span>${esc(l.name)}${layerOwned(l.id) ? "" : `<small>${ic("drop")}${l.cost} で買える</small>`}</button>`).join("")}</div>
-      <button class="btn ghost" style="margin-top:12px" data-close>とじる</button>`);
-    const use = id => { st.layers[LAYER_CAT] = id; L[LAYER_CAT] = id; save(); rerender(); draw(); };
-    document.querySelectorAll(".modal.show [data-lcat]").forEach(b => b.addEventListener("click", () => { LAYER_CAT = b.dataset.lcat; draw(); }));
-    document.querySelectorAll(".modal.show [data-layer]").forEach(b => b.addEventListener("click", () => {
-      const l = layerOf(b.dataset.layer);
-      if (layerOwned(l.id)) use(l.id); else buyDecor(l, { html: layerThumb(l.id, true), layer: true }, () => { use(l.id); closeModal(); });
-    }));
-  };
-  draw();
-}
-
-/* ---------- ショップの「インテリア」タブ ---------- */
-let DECOR_CAT = "floor";
-const DECOR_TABS = [...LAYER_CATS, ["o-ceiling", "吊るすもの"], ["o-wall", "壁かざり"], ["o-shelf", "棚の小物"], ["o-floor", "床の置き物"]];
-function shopDecorHtml(){
-  const cat = DECOR_CAT;
-  let cards;
-  if (cat.startsWith("o-")) {
-    const k = cat.slice(2);
-    cards = HOME_DECOR.filter(d => decorKind(d) === k && (!d.ev || S.owned.includes(d.id))).map(d => `<button class="item" data-decor="${d.id}"><div class="thumb decor-thumb">${decorArt(d)}</div>${esc(d.name)}<div class="cost">${S.twin && S.twin[d.id] ? "実績でもらった" : S.owned.includes(d.id) ? "持っている" : `${ic("drop")}${d.cost}`}</div></button>`).join("");
-  } else {
-    cards = HOME_LAYERS.filter(l => l.cat === cat && l.cost > 0).map(l => `<button class="item" data-hlayer="${l.id}"><div class="thumb decor-thumb lthumb">${layerThumb(l.id)}</div>${esc(l.name)}<div class="cost">${S.owned.includes(l.id) ? "持っている" : `${ic("drop")}${l.cost}`}</div></button>`).join("");
-  }
-  return `<div class="chips" style="margin-bottom:10px">${DECOR_TABS.map(([c, n]) => `<button data-dcat="${c}" class="${cat === c ? "on" : ""}">${n}</button>`).join("")}</div>
-    <div class="items">${cards || `<p class="sub">準備中</p>`}</div>
-    <p class="sub" style="font-size:12px;margin:10px 0 0">買ったものは、ホームの「模様がえ」で置けるよ。床や壁紙は、部屋ごとに選べる。</p>`;
-}
-/* 買う。done は買ったあとにすること */
-function buyDecor(it, art, done){
-  if (S.owned.includes(it.id)) { toast(S.twin && S.twin[it.id] ? "実績でもらった飾りと同じだよ。ホームの「模様がえ」で使えるよ" : "ホームの「模様がえ」で使えるよ"); return; }
-  if (S.drops < it.cost) { toast(`月のしずくがあと ${it.cost - S.drops} 足りない`); return; }
-  openModal(`<div class="ritem-big ${art.layer ? "lthumb" : ""}">${art.html}</div><div class="h2" style="font-size:18px">${esc(it.name)}</div><div class="sub">${ic("drop")}${it.cost} で買う？（いま ${S.drops}）</div>
-    <div class="row" style="margin-top:14px"><button class="btn ghost" data-close>やめる</button><button class="btn" id="decor-buy">買う</button></div>`);
-  document.querySelector(".modal.show #decor-buy").addEventListener("click", () => {
-    if (S.drops < it.cost || S.owned.includes(it.id)) return;
-    S.drops -= it.cost; S.owned.push(it.id); save(); closeModal();
-    const got = checkBadges(); done(); showBadges(got);
-  });
-}
-function bindShopDecor(rerender){
-  app.querySelectorAll("[data-dcat]").forEach(b => b.addEventListener("click", () => { DECOR_CAT = b.dataset.dcat; rerender(); }));
-  const bought = it => () => { toast(`「${it.name}」を買った。ホームの「模様がえ」で使えるよ`); rerender(); };
-  app.querySelectorAll("[data-decor]").forEach(b => b.addEventListener("click", () => { const d = HOME_DECOR.find(x => x.id === b.dataset.decor); buyDecor(d, { html: decorArt(d, true) }, bought(d)); }));
-  app.querySelectorAll("[data-hlayer]").forEach(b => b.addEventListener("click", () => { const l = layerOf(b.dataset.hlayer); buyDecor(l, { html: layerThumb(l.id, true), layer: true }, bought(l)); }));
-}
+const layerThumb = id => /-none$/.test(id) ? `<i class="nolayer">なし</i>` : `<img src="${roomPic(id, true)}" alt="" loading="lazy" decoding="async">`;

@@ -351,7 +351,7 @@ window.GAIDEN = {
         { ja: "わたしはお茶がいちばん好き。", t: "Saya paling suka teh.", x: "daripada sekali", why: "paling は suka の前にも置ける。" },
         { ja: "お茶はコーヒーより安い。", t: "Teh lebih murah daripada kopi.", x: "paling mahal", why: "lebih murah（もっと安い）＋ daripada kopi（コーヒーより）。" }
       ] },
-    { id: "x14", t: "文をつなぐ糸", s: "Benang Kalimat", see: "3-8・4-6・5-7", lead: "と・でも・だから・もし",
+    { id: "x14", t: "文と文をつなぐ", s: "Benang Kalimat", see: "3-8・4-6・5-7", lead: "と・でも・だから・もし",
       pages: [
         ["短い文が書けるようになったら、糸でつなごう。まずは、この3本。",
           { tbl: [["糸", "意味"], ["dan", "と・そして"], ["atau", "それとも・または"], ["tetapi", "でも（会話では tapi）"]] },

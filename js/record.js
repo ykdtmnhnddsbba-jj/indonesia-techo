@@ -78,15 +78,16 @@ function moonSvg(ph, s, uid){
 let REC_TAB = "cal", REC_MONTH = null;
 function renderRecord(){
   recState();
-  const tabs = [["cal", "月のカレンダー"], ["graph", "グラフ"], ["diary", "Bulan の日記"]];
+  const tabs = [["cal", "カレンダー"], ["graph", "グラフ"], ["diary", "日記"], ["mag", "月刊誌"]];
   app.innerHTML = logo() + `<div class="h2" style="margin:4px 4px 0">きろく<small>Catatan Belajar</small></div>
-    <div class="tabs ntabs">${tabs.map(([k, n]) => `<button data-rtab="${k}" class="${REC_TAB === k ? "on" : ""}">${n}</button>`).join("")}</div>
-    ${missionCard()}
-    <div id="rec-body">${REC_TAB === "cal" ? calHtml() : REC_TAB === "graph" ? graphHtml() : diaryHtml()}</div>`;
+    <div class="tabs ntabs rtabs">${tabs.map(([k, n]) => `<button data-rtab="${k}" class="${REC_TAB === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    ${REC_TAB === "mag" ? "" : missionCard()}
+    <div id="rec-body">${REC_TAB === "cal" ? calHtml() : REC_TAB === "graph" ? graphHtml() : REC_TAB === "mag" ? magTabHtml() : diaryHtml()}</div>`;
   app.querySelectorAll("[data-rtab]").forEach(b => b.addEventListener("click", () => { REC_TAB = b.dataset.rtab; renderRecord(); }));
   bindMission(app);
   if (REC_TAB === "cal") bindCal();
   if (REC_TAB === "graph") bindGraph();
+  if (REC_TAB === "mag") magBind(app);
 }
 
 /* カレンダー */

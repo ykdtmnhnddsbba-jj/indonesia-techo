@@ -4,7 +4,7 @@
    - 来られなかった日があっても、まだ会っていない（来た回数の少ない）お客さまが待っていてくれる
    - 習った言葉（S.learned）だけでできた頼みごとを選ぶ。まちがえても何も減らない */
 "use strict";
-const GUEST_VER = "2", GUEST_GIFT = 3, GUEST_STORY = 5;   // 何回目で、おみやげ・お話
+const GUEST_VER = "3", GUEST_GIFT = 3, GUEST_STORY = 5;   // 何回目で、おみやげ・お話
 const GUEST_RANKS = [[1, "はじめまして"], [2, "顔なじみ"], [3, "友だち"], [5, "なかよし"], [10, "親友"]];
 HOME_DECOR.push(   // おみやげ（お店には出ない）
   { id: "decor-gs-pelita", name: "火の子のびん", cost: 0, kind: "shelf", ev: "guest", d: "Pelita のおみやげ" },

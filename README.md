@@ -146,6 +146,7 @@ Web Speech API（`id-ID`）。インドネシア語の声がない端末では�
 - 重くしないため: 最初の表示がすんでから読む（`loadLive()`、index.html の `LIVE_FILES`）、見えていない間は止まる、ふだんは1秒30コマ、絵は表示の大きさに縮めて持つ
 - 止める: 設定の「Bulan とペットを動かす」（`S.settings.motion`）。端末の「動きを減らす」がオンなら、はじめから止まっている
 - **服を足すとき**: `tools/motion/measure.py` で `face` をはかり、`COORDS` に、髪と体の境目（`L` / `R`）・すそ（`skirt`）・ゆれるもの（`move`）を書く。ペットは `PETS` に、目・口・首の位置とゆれるものを書く
+- 顔のかたむきがちがう服は、まばたきで目のまわりがよごれる。`eyeShift(左, 右)` で左右の目を別々にずらす（例: singer）
 - 確認: https://ykdtmnhnddsbba-jj.github.io/indonesia-techo/motion/?c=coord-hoodie&p=pet-madu で1つずつ見られる（サイトからのリンクはない。ひみつの服も見えるので、娘には教えない）
 - 直したら、index.html の `LIVE_FILES` と `motion/index.html` の `?v=` を上げる
 

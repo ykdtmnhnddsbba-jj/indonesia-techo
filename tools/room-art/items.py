@@ -327,7 +327,7 @@ def cushion(cl,emb):
             for sy in(-1,1):
                 ball((sx*H*1.02,sy*H*.94,0),.2,G); [tube([(sx*H*1.03,sy*H*.95,0),(sx*(H*1.03+.75*math.cos(a)),sy*(H*.95+.75*math.sin(a)),random.uniform(-.1,.1))],.03,G,smoothc=False) for a in[.3+.12*i for i in range(9)]]
         s=1.35; o=shape([[(a*s/17,b*s/17) for a,b in p] for p in (pts(EMB['moon'],120) if emb=='moon' else [star(5,17,7.4)])],.1,G,(0,0,1.27),1,.03)
-    group(g.objs,(0,0,3.75),(PI/2-.2,0,.0))
+    group(g.objs,(0,0,2.3),(.5,0,.32),.97)   # 床に置いて、ななめ上から見たところ
 def mirror():
     G=metal('gold',.2); o=lathe([(2.35,0),(2.6,0),(2.95,.15),(3.0,.4),(2.8,.55),(2.5,.5),(2.35,.3)],(0,0,0),G,96); o.rotation_euler=UP; o.scale=(1,1.36,1); o.location=(0,0,4.75); m=bpy.data.materials.new('mi'); mm=pic_grad('#2a2f66','#b9a6e8'); o=lathe([(0,.25),(2.45,.25)],(0,0,0),mm,64,0); o.rotation_euler=UP; o.scale=(1,1.36,1); o.location=(0,0,4.75)
     [ball((2.8*math.cos(a),-.5,4.75+2.8*1.36*math.sin(a)),.13,G,seg=12) for a in[i*PI/18 for i in range(36)]]; emblem('moon',0,9.15,.8,G,-.3,.25); [tube([(s*.7,-.3,8.75),(s*1.5,-.3,9.2),(s*2.1,-.3,8.6),(s*1.6,-.3,8.3)],.11,G) for s in(-1,1)]; [tube([(s*.3,-.3,.75),(s*1.2,-.3,.45),(s*1.7,-.3,1.1),(s*1.3,-.3,1.25)],.1,G) for s in(-1,1)]; ball((0,-.4,.75),.3,gem()); W=mat('#ffffff',.5,0,emit='#ffffff',es=.6,Alpha=.35); plate([[(-1.5,.6),(-1.1,.6),(.5,3.0),(-.1,3.0)]],.01,W,0,4.4,-.3,1,0); plate([[(-.8,.0),(-.62,.0),(.95,2.4),(.75,2.4)]],.01,W,0,4.4,-.3,1,0); [plate([star(4,r,r*.25)],.02,mat('#ffffff',.5,0,emit='#fff4cc',es=1),x,z,-.32,1,.0) for x,z,r in((1.0,3.0,.45),(1.4,3.9,.22))]

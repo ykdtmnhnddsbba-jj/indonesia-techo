@@ -33,6 +33,8 @@ function trySlot(id, slots){
 }
 const studioItem = id => layerOf(id) || decorOf(id);
 const studioOwned = id => layerOf(id) ? layerOwned(id) : decorOwned(id);
+// 一覧の「持っているもの」に入れるか（実績で同じ飾りをもらっているものもふくむ）
+const studioHave = id => studioOwned(id) || !!(S.twin && S.twin[id]);
 
 /* ---------- 描く ---------- */
 function mountStudio(mode, done){
@@ -130,11 +132,16 @@ function studioList(){
   if (cat === "pet") return PETS.filter(p => S.owned.includes(p.id));
   if (cat.startsWith("o-")) {
     const k = cat.slice(2), twin = d => S.twin && S.twin[d.id];   // 実績でもらった同じ飾りがあれば、そちらだけ出す
-    const list = [...HOME_DECOR.filter(d => (!d.ev || own(d)) && !(home && twin(d))), ...(home ? ROOM_ITEMS.filter(own) : [])].filter(d => decorKind(d) === k);
-    return home ? list.sort((a, b) => own(b) - own(a)) : list;
+    return [...HOME_DECOR.filter(d => (!d.ev || own(d)) && !(home && twin(d))), ...(home ? ROOM_ITEMS.filter(own) : [])].filter(d => decorKind(d) === k);
   }
-  const list = HOME_LAYERS.filter(l => l.cat === cat);
-  return home ? list.sort((a, b) => own(b) - own(a)) : list;
+  return HOME_LAYERS.filter(l => l.cat === cat);
+}
+// 上に「持っているもの」、下に「まだ持っていないもの」
+function studioSections(list){
+  const have = list.filter(d => studioHave(d.id)), yet = list.filter(d => !studioHave(d.id)), season = STUDIO.cat === "season";
+  const sec = (cls, title, note, ds) => `<section class="st-sec ${cls}"><h3>${title}<span>${ds.length}</span></h3>${note ? `<p class="sub">${note}</p>` : ""}${ds.length ? `<div class="items">${ds.map(studioCard).join("")}</div>` : ""}</section>`;
+  return sec("have", "持っているもの", have.length ? "" : "まだないよ。", have)
+    + (yet.length ? sec("yet", "まだ持っていないもの", season ? "行事のキャンペーンでもらえるよ。タップすると、部屋でお試しできる。" : "タップすると、部屋でお試しできるよ。気に入ったら、そのまま買える。", yet) : "");
 }
 function studioCard(d){
   const h = homeState(), st = h.rooms[h.cur], L = roomLayers(h.cur), l = layerOf(d.id), cat = STUDIO.cat;
@@ -142,7 +149,7 @@ function studioCard(d){
   const own = studioOwned(d.id), c = evOf(d), here = l ? L[l.cat] === d.id : Object.values(st.slots).includes(d.id);
   const other = !l && !here && Object.values(h.rooms).some(r => Object.values(r.slots).includes(d.id));
   const cost = S.twin && S.twin[d.id] ? "実績でもらった" : here ? (l ? "使っている" : "置いてある") : other ? "ほかの部屋にある" : own ? "持っている" : c ? `${icOf(c.ic)} ${campRange(c).replace(/^\d+\//, "")}` : `${ic("drop")}${d.cost}`;
-  return `<button class="item ${here ? "on" : ""} ${STUDIO.tryId === d.id ? "try" : ""} ${c && !own ? "season" : ""}" data-st="${d.id}"><div class="thumb decor-thumb ${l ? "lthumb" : ""}">${l ? layerThumb(d.id) : decorArt(d)}</div>${esc(d.name)}${c ? `<div class="ev">${esc(c.name)}</div>` : ""}<div class="cost">${cost}</div></button>`;
+  return `<button class="item ${here ? "on" : ""} ${STUDIO.tryId === d.id ? "try" : ""} ${c && !own ? "season" : ""} ${studioHave(d.id) ? "" : "yet"}" data-st="${d.id}"><div class="thumb decor-thumb ${l ? "lthumb" : ""}">${l ? layerThumb(d.id) : decorArt(d)}</div>${esc(d.name)}${c ? `<div class="ev">${esc(c.name)}</div>` : ""}<div class="cost">${cost}</div></button>`;
 }
 function studioPanel(keep){
   const el = $("#studio .st-panel"), cat = STUDIO.cat;
@@ -156,9 +163,13 @@ function studioPanel(keep){
   const g = groupOf(cat), cats = STUDIO_GROUPS.find(x => x[0] === g)[2], list = studioList();
   const empty = cat === "pet" ? "まだペットがいないよ。きせかえの「ペット」でお迎えできる。" : "準備中";
   el.innerHTML = `<div class="shop-tabs st-groups">${STUDIO_GROUPS.map(([id, n]) => `<button data-sgroup="${id}" class="${id === g ? "on" : ""}">${n}</button>`).join("")}</div>
-    ${cats.length ? `<div class="chips" style="margin-bottom:10px">${cats.map(([c, n]) => `<button data-scat="${c}" class="${cat === c ? "on" : ""}">${n}</button>`).join("")}</div>` : `<p class="sub" style="font-size:12px;margin:0 0 8px">行事のキャンペーンでもらえるもの。タップすると、部屋に置いた姿が見られるよ。</p>`}
-    <div class="items">${list.length ? list.map(studioCard).join("") : `<p class="sub">${empty}</p>`}</div>`;
-  const move = c => { studioReset(); STUDIO.cat = c; studioRoom(); studioBar(); studioPanel(); };
+    ${cats.length ? `<div class="chips" style="margin-bottom:10px">${cats.map(([c, n]) => `<button data-scat="${c}" class="${cat === c ? "on" : ""}">${n}</button>`).join("")}</div>` : ""}
+    ${!list.length ? `<p class="sub">${empty}</p>` : cat === "pet" ? `<div class="items">${list.map(studioCard).join("")}</div>` : studioSections(list)}`;
+  const move = c => {
+    studioReset(); STUDIO.cat = c; studioRoom(); studioBar(); studioPanel();
+    const y = $("#studio").getBoundingClientRect().top + scrollY - 6;   // 下まで見ていたら、新しい一覧の先頭にもどす
+    if (scrollY > y) scrollTo({ top: y });
+  };
   el.querySelectorAll("[data-sgroup]").forEach(b => b.addEventListener("click", () => move({ layer: "floor", obj: "o-shelf", season: "season" }[b.dataset.sgroup])));
   el.querySelectorAll("[data-scat]").forEach(b => b.addEventListener("click", () => move(b.dataset.scat)));
   el.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", () => {

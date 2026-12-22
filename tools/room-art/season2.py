@@ -25,13 +25,15 @@ def ny_daruma():
     for s in(-1,1): ball((s*.72,-2.95,4.3),.46,mat('#ffffff',.3),(1,.35,1)); ball((s*.72,-3.1,4.28),.24,B,(1,.35,1)); ball((s*.66,-3.2,4.38),.07,mat('#ffffff',.2),seg=10); tube([(s*1.5,-2.45,4.85),(s*1.05,-2.8,5.25),(s*.4,-3.0,5.0)],.17,B,taper=(.4,1.2,.7)); tube([(s*.25,-3.12,3.55),(s*.85,-2.92,3.6),(s*1.4,-2.55,3.2)],.1,B,taper=(1,1,.3)); ball((s*1.25,-2.72,3.85),.24,mat('#f2a0a0',.8),(1,.3,.7),seg=14)
     tube([(-.22,-3.13,3.35),(0,-3.14,3.24),(.22,-3.13,3.35)],.05,B); emblem('moon',0,1.75,.72,G,-2.62,.08).rotation_euler if 0 else None; plate([crescent(.7)],.1,G,0,1.7,-2.72,1,.03).rotation_euler=(PI/2+.45,0,0); [tube([(s*(1.2+.25*k),-2.55+.12*k,2.6),(s*(1.75+.2*k),-2.15+.1*k,2.0),(s*(1.6+.2*k),-2.0+.1*k,1.2)],.06,G) for s in(-1,1) for k in range(3)]; [flower5((s*2.35,-1.75,4.9),.4,mat('#fdf3f6',.5),mat('#e8c060',.5)) for s in(-1,1)]; ball((0,-2.35,5.75),.2,G)
 def vd_cushion():
-    F=cloth('#8a2440','#c84a68',T('m-damask'),'#e88aa4',(2.6,3.9),rough=.75,weave=20,foil_metal=0,sheen='#ffd0dc'); G=metal('gold',.35); h=heart(3.4); r=Matrix_rot(1.25); c0=Vector((0,0,3.95)); n=len(h)
-    for sd in(1,-1):
-        vs=[];K=14
-        for j in range(K+1): k=1-j/K; vs+=[tuple(r@Vector((x*k,(z-.5)*k+.5,sd*1.25*math.sqrt(1-k**2.6)))+c0) for x,z in h]
-        mesh(vs,[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(K) for i in range(n)],F,True)
-    tube([tuple(r@Vector((x,z,0))+c0) for x,z in h],.13,G,closed=True,smoothc=False); plate([crescent(.8)],.1,G,0,4.35,-1.75,1,.03).rotation_euler=(1.25,0,0)
-    P1=cloth('#d88aa0','#f6c4d2',rough=.8,weave=20); ribbon(None,2.3,5.9,.35,('#d07a94','#f4b8c8')).location.y=-1.4
+    with made() as g:
+        F=cloth('#8a2440','#c84a68',T('m-damask'),'#e88aa4',(2.6,3.9),rough=.75,weave=20,foil_metal=0,sheen='#ffd0dc'); G=metal('gold',.35); h=heart(3.4); r=Matrix_rot(1.25); c0=Vector((0,0,3.95)); n=len(h)
+        for sd in(1,-1):
+            vs=[];K=14
+            for j in range(K+1): k=1-j/K; vs+=[tuple(r@Vector((x*k,(z-.5)*k+.5,sd*1.25*math.sqrt(1-k**2.6)))+c0) for x,z in h]
+            mesh(vs,[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(K) for i in range(n)],F,True)
+        tube([tuple(r@Vector((x,z,0))+c0) for x,z in h],.13,G,closed=True,smoothc=False); plate([crescent(.8)],.1,G,0,4.35,-1.75,1,.03).rotation_euler=(1.25,0,0)
+        P1=cloth('#d88aa0','#f6c4d2',rough=.8,weave=20); ribbon(None,2.3,5.9,.35,('#d07a94','#f4b8c8')).location.y=-1.4
+    c=Vector((0,0,3.95)); t=-.75; group(g.objs,tuple(Vector((0,0,2.5))-mathutils.Matrix.Rotation(t,3,'X')@c),(t,0,0))   # 床に置いて、ななめ上から見たところ
 def Matrix_rot(a): return mathutils.Matrix.Rotation(a,3,'X')
 def vd_mobile():
     G=metal('gold'); rope((0,0,8.6),(0,0,10.2),.025,CORD()); torus((0,0,8.35),1.75,.09,G,(.25,0,0)); [rope((0,0,9.3),(1.72*math.cos(a),1.72*math.sin(a)*.95,8.35+.4*math.sin(a)),.018,CORD()) for a in(0,PI,PI/2,-PI/2)]; plate([heart(1.25)],.5,cloth('#8a2440','#c84a68',rough=.8,weave=20,sheen='#ffd0dc'),0,4.6,0,1,.12); plate([heart(1.0),heart(.93)],.75,G,0,4.62,0,1,.01); rope((0,0,9.3),(0,0,5.4),.018,CORD())

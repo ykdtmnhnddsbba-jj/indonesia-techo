@@ -159,31 +159,37 @@ def rug(k):
 # ========== 天井 ==========
 def ceiling(k,tr=None):
     """平らな天井。y=0 が天井の面、下（-y）が部屋。z=0 が壁"""
-    X=9; G=metal('gold',.28)
+    X=9; Z=9; G=metal('gold',.28)
     def cornice(m,gold=False): 
         for a,b,c in ((0,.22,.34),(-.2,0,.2),(-.34,-.2,.1)): box(-X,X,a-.02,b,-.1,c,m,.04)
         if gold: box(-X,X,-.24,-.19,0,.235,G,.015)
     if k=='plain':
-        M=noise_mat('#4a405c','#5f5474',1.2,.85,.15); box(-X,X,0,.3,0,5,M,0); C=mat('#7a6d92',.6); cornice(C); 
+        M=noise_mat('#4a405c','#5f5474',1.2,.85,.15); box(-X,X,0,.3,0,Z,M,0); C=mat('#7a6d92',.6); cornice(C); 
         for i in range(-30,31): cube((i*.3,-.12,.2),(.15,.12,.1),C,.02)
-        for z in (.75,): box(-X,X,-.03,0,z,z+.08,C,.015)
+        for z in (.75,4.9): box(-X,X,-.03,0,z,z+.08,C,.015)
+        for r0,w in ((1.55,.07),(1.38,.035),(.62,.06)): torus((0,-.01,2.75),r0,w,C if w>.04 else G,(math.pi/2,0,0))
+        for i in range(16): t=i*math.pi/8; q=ball((1.0*math.cos(t),-.0,2.75+1.0*math.sin(t)),.13,C,(2.1,.35,.8),seg=16); q.rotation_euler=(0,-t,0)
+        for s_ in(-1,1):
+            for z in(1.15,4.45): box(min(s_*2.1,s_*4.7),max(s_*2.1,s_*4.7),-.03,0,z,z+.05,C,.01)
+            for x in(2.1,4.65): box(s_*x-.025,s_*x+.025,-.03,0,1.15,4.5,C,.01)
+            plate2=torus((s_*3.4,-.01,2.8),.55,.045,G,(math.pi/2,0,0)); shape([crescent(.36)],.04,G,(s_*3.4,-.03,2.8),1,.005,(math.pi/2,0,0))
     if k=='beam':
-        W=wood('#2a1a16','#6a4634',.5,'z'); [box(-9+i*.62,-9+i*.62+.6,0,.2,0,5,W,.02) for i in range(30)]; W2=wood('#20120e','#573526',.45,'z',.15); [box(i*1.9-.19,i*1.9+.19,-.36,.05,0,5,W2,.04) for i in range(-4,5)]; box(-X,X,-.42,.05,-.1,.24,wood('#20120e','#573526',.45),.04)
+        W=wood('#2a1a16','#6a4634',.5,'z'); [box(-9+i*.62,-9+i*.62+.6,0,.2,0,Z,W,.02) for i in range(30)]; W2=wood('#20120e','#573526',.45,'z',.15); [box(i*1.9-.19,i*1.9+.19,-.36,.05,0,Z,W2,.04) for i in range(-4,5)]; [box(-X,X,-.3,.05,z-.13,z+.13,W2,.04) for z in(2.6,5.2)]; box(-X,X,-.42,.05,-.1,.24,wood('#20120e','#573526',.45),.04)
         for i in range(-4,5): box(i*1.9-.2,i*1.9+.2,-.62,-.36,0,.45,W2,.05)
     if k=='vault':
         S=noise_mat('#332f3c','#66607a',2.2,.85,.8,detail=9,dist=.05,vary=.25); D2=noise_mat('#1b1822','#37323f',2.4,.9,.7,detail=9,dist=.05,vary=.3); w=2.5; mesh([(-X,-.7,.0),(X,-.7,.0),(X,1.2,.0),(-X,1.2,.0)],[(0,1,2,3)],D2)
         for i in range(-3,5):
             cx=(i-.5)*w
-            for zi in range(4):
+            for zi in range(12):
                 n=11
                 for a in range(n):
                     t0=math.pi*a/n+.012; t1=math.pi*(a+1)/n-.012; r0,r1=(1.0,1.45) if zi==0 else (1.12,1.5); z0,z1=(0,.42) if zi==0 else (.44+(zi-1)*.7,.44+zi*.7-.02); q=lambda r,t:(cx+r*1.12*math.cos(t),-.55+r*.92*math.sin(t))
                     a_=[q(r0,t0),q(r0,t1),q(r1,t1),q(r1,t0)]; bevel(mesh([(*p,z0) for p in a_]+[(*p,z1) for p in a_],[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],S if zi==0 else D2),.02)
             cube(((i)*w,-.62,.25),(.42,.3,.6),S,.05); cube(((i)*w,-.8,.2),(.3,.16,.45),S,.05)
     if k=='coffer':
-        W=wood('#2a1a26','#5e4256',.4,'z',.15); box(-X,X,.28,.4,0,5,mat('#1d1530',.7),0); s=1.25
-        for i in range(-8,9): box(i*s-.13,i*s+.13,0,.3,0,5,W,.03)
-        for j in range(5):
+        W=wood('#2a1a26','#5e4256',.4,'z',.15); box(-X,X,.28,.4,0,Z,mat('#1d1530',.7),0); s=1.25
+        for i in range(-8,9): box(i*s-.13,i*s+.13,0,.3,0,Z,W,.03)
+        for j in range(9):
             z=.3+j*s*.72; box(-X,X,0,.3,z-.12,z+.12,W,.03)
             for i in range(-8,8):
                 x0,x1,z0,z1=i*s+.17,i*s+s-.17,z+.16,z+s*.72-.16
@@ -191,24 +197,27 @@ def ceiling(k,tr=None):
                 ball(((x0+x1)/2,.27,(z0+z1)/2),.1,G,(1,.6,1),seg=16)
         cornice(W,True)
     if k in('stars','fresco'):
-        if k=='stars': box(-X,X,0,.3,0,5,noise_mat('#101638','#26306a',.9,.7,.1),0)
+        if k=='stars': box(-X,X,0,.3,0,Z,noise_mat('#101638','#26306a',.9,.7,.1),0)
         else:
-            m=pic(T('fresco'),.25,.8,'UV'); o=mesh([(-X,0,5),(X,0,5),(X,0,0),(-X,0,0)],[(0,1,2,3)],m); uv=o.data.uv_layers.new(); im=[n for n in m.node_tree.nodes if n.type=='TEX_IMAGE'][0]; im.extension='REPEAT'
-            for i,(u,v) in enumerate(((0,1.9),(2,1.9),(2,0),(0,0))): uv.data[i].uv=(u+.5,v)
+            m=pic(T('fresco'),.25,.8,'UV'); o=mesh([(-X,0,Z),(X,0,Z),(X,0,0),(-X,0,0)],[(0,1,2,3)],m); uv=o.data.uv_layers.new(); im=[n for n in m.node_tree.nodes if n.type=='TEX_IMAGE'][0]; im.extension='MIRROR'
+            for i,(u,v) in enumerate(((0,1.0),(3,1.0),(3,0),(0,0))): uv.data[i].uv=(u+0.0,v*1.5+.30)
         if k=='stars':
-            E=emit('#fff0c4',2.0)
-            for _ in range(330): ball((random.uniform(-7,7),-.01,random.uniform(.4,3)),random.choice((.012,.016,.022)),E,seg=8)
-            for _ in range(40): a=random.uniform(.05,.11); shape([star(4 if random.random()<.5 else 5,1,.36)],.02,G if random.random()<.4 else E,(random.uniform(-7,7),-.03,random.uniform(.45,2.4)),a,.002,(math.pi/2,0,0))
-        cornice(wood('#1a1628','#40365c',.4),True); box(-X,X,-.05,.02,.62,.68,G,.015)
+            E=emit('#ffe9b8',1.0); GL=mat('#d8aa58',.45,.25,emit='#c89040',es=.25)
+            for _ in range(620): ball((random.uniform(-7,7),-.01,random.uniform(.4,7)),random.choice((.008,.011,.016)),E,seg=8)
+            for _ in range(95): a=random.uniform(.05,.12); shape([star(4 if random.random()<.5 else 5,1,.36)],.02,GL if random.random()<.55 else E,(random.uniform(-7,7),-.03,random.uniform(.9,6)),a,.002,(math.pi/2,0,0))
+        [torus((0,-.01,2.9),r0,.03,G,(math.pi/2,0,0)) for r0 in((1.25,1.4) if k=='stars' else ())]; [shape([crescent(.8)],.03,GL,(0,-.03,2.9),1,.004,(math.pi/2,0,0)) for _ in range(k=='stars')]; cornice(wood('#1a1628','#40365c',.4),True); box(-X,X,-.05,.02,.62,.68,G,.015)
+TOP=18   # 天井を見せるために、部屋の絵を上にのばした分（js/home.js の HOME_TOP と同じ）
 def ceil_scene(k,roof):
-    reset(); room_light(1.25)
+    reset(); b=1.7 if k in('beam','coffer','vault') else 1; world('#4a3c78',.75*b); area((1.5,-3.5,7.5),(0,3.2,2.2),4,330*b,'#ffdcb0'); area((-5,-2,5),(0,3.2,1.5),3,130,'#b9a6ff')
     if not roof:
-        ceiling(k); group([o for o in bpy.data.objects if o.type not in('LIGHT','CAMERA')],P(50,5.2)); area((0,-2,6),(0,3.5,1.5),3,140,'#cbb8ff'); front(0,0,100,17 if k in('vault','beam') else 13.5,1000)
+        ceiling(k); group([o for o in bpy.data.objects if o.type not in('LIGHT','CAMERA')],P(50,5.2)); front(0,-TOP,100,17 if k in('vault','beam') else 13.5,1000)
     else:
         for s in(1,-1):
             with made() as g: random.seed(4); ceiling(k)
             group(g.objs,P(14 if s>0 else 86,14),(0,0,s*math.pi/4))
-        area((0,-2,6),(0,3.5,1.5),3,150,'#a9b8ff'); front(0,0,100,42,1000)
+        with made() as g: random.seed(5); ceiling(k)
+        group(g.objs,P(50,0))   # 屋根裏のまん中の、たいらなところ
+        front(0,-TOP,100,42,1000)
     render(f"ceil-{k}{'-r' if roof else ''}")
 # ========== 窓 ==========
 def arc(cx,cy,r,a0,a1,n=28,ry=None): return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/n)),cy-(ry or r)*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]

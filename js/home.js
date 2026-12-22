@@ -111,7 +111,7 @@ const HOME_DECOR = [
 ];
 /* 絵は img/room/<ID>.webp（部屋の作りは ID から hl- をとった名前）。小さい一覧用は img/room/t/。
    どれも tools/room-art/ の Blender の台本で作った。絵を作り直したら ROOM_VER を上げる */
-const ROOM_VER = "1";
+const ROOM_VER = "2";
 const roomPic = (id, small) => `img/room/${small ? "t/" : ""}${id.replace(/^hl-/, "")}.webp?v=${ROOM_VER}`;
 // 実績の飾りとおなじ絵を使うもの（js/twins.js のそっくりさん）
 const SAME_ART = { "decor-candle": "candle", "decor-hourglass": "hourglass", "decor-teacup": "teacup", "decor-musicbox": "musicbox", "decor-crystal": "crystal", "decor-starjar": "starjar" };
@@ -208,28 +208,31 @@ function curtainSvg(id, W){
   const half = `<svg x="${x}" y="${y}" width="${50.1 - x}" height="${h}" overflow="hidden"><image href="${roomPic(id + (W.low ? "-s" : ""))}" width="${w}" height="${h}" preserveAspectRatio="none"/></svg>`;
   return half + `<g transform="matrix(-1 0 0 1 100 0)">${half}</g>`;
 }
+/* 部屋の絵の座標は 横100×縦120。その上に HOME_TOP だけのばして、天井を見せる（index.html の .home-room の縦横比と、
+   tools/room-art/layers.py の TOP も同じ数） */
+const HOME_TOP = 18, HOME_H = 120 + HOME_TOP;
 function homeBg(rid, L){
   const r = roomDef(rid) || HOME_ROOMS[0], win = WINDOWS[L.window] ? L.window : "hl-win-arch", W = WINDOWS[win], [x0, y0, x1, y1] = W.box;
   const pic = (id, x, y, w, h, a = "") => `<image href="${roomPic(id)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${a}/>`;
   const ceil = L.ceiling || "hl-ceil-plain", tall = ceil === "hl-ceil-vault" || ceil === "hl-ceil-beam";
-  return `<svg class="home-bg" viewBox="0 0 100 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg class="home-bg" viewBox="0 ${-HOME_TOP} 100 ${HOME_H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
   <defs><clipPath id="hbWin"><path d="${W.d || "M0 0"}"/></clipPath>
     <linearGradient id="hbEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
     ${r.dark ? `<radialGradient id="hbVig" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>` : ""}</defs>
-  <rect width="100" height="74" fill="#1d1430"/><rect y="74" width="100" height="46" fill="#2a1a22"/>
+  <rect y="${-HOME_TOP}" width="100" height="${74 + HOME_TOP}" fill="#1d1430"/><rect y="74" width="100" height="46" fill="#2a1a22"/>
   ${pic(L.wall, 0, 0, 100, 74)}
   <g transform="translate(0 ${WIN_DY})">
     ${W.d ? `<image class="home-sky" href="${skyPic(rid)}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" preserveAspectRatio="xMidYMid slice" clip-path="url(#hbWin)"/>${windowWeather(W)}` : ""}
     ${pic(win, 20, 2, 60, 56)}
     ${curtainSvg(L.curtain, W)}
   </g>
-  ${r.roof ? pic(ceil + "-r", 0, 0, 100, 42) : pic(ceil, 0, 0, 100, tall ? 17 : 13.5)}
+  ${r.roof ? pic(ceil + "-r", 0, -HOME_TOP, 100, 42 + HOME_TOP) : pic(ceil, 0, -HOME_TOP, 100, (tall ? 17 : 13.5) + HOME_TOP)}
   ${pic(L.floor, 0, 74, 100, 46)}<rect y="74" width="100" height="5" fill="url(#hbEdge)"/>
   ${L.rug === "hl-rug-none" ? "" : pic(L.rug, 0, 74, 100, 46)}
   ${pic(L.shelf, 0, 4, 36, 74)}
   ${L.light === "hl-light-none" ? "" : pic(L.light, 0, 0, 100, 30)}
-  ${r.tint ? `<rect width="100" height="120" fill="${r.tint[0]}" opacity="${r.tint[1] / 2}"/>` : ""}
-  ${r.dark ? `<rect width="100" height="120" fill="url(#hbVig)"/>` : ""}
+  ${r.tint ? `<rect y="${-HOME_TOP}" width="100" height="${HOME_H}" fill="${r.tint[0]}" opacity="${r.tint[1] / 2}"/>` : ""}
+  ${r.dark ? `<rect y="${-HOME_TOP}" width="100" height="${HOME_H}" fill="url(#hbVig)"/>` : ""}
 </svg>`;
 }
 
@@ -242,7 +245,7 @@ function slotsHtml(slots, edit, on){
     if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" src="${petImg(v)[0]}" alt="" decoding="async">`; }
     else { const d = v && decorOf(v); if (d && (decorOwned(v) || k === on)) inner = decorArt(d, true); }
     if (!inner && !ed) return "";
-    return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${y / 1.2}%;width:${w}%;height:${hh / 1.2}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
+    return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="left:${x}%;top:${((y + HOME_TOP) / HOME_H * 100).toFixed(2)}%;width:${w}%;height:${(hh / HOME_H * 100).toFixed(2)}%" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
   }).join("");
 }
 const roomTabs = rid => `<div class="room-tabs">${HOME_ROOMS.map(r => `<button data-room="${r.id}" class="${r.id === rid ? "on" : ""} ${roomOpen(r) ? "" : "lock"}">${roomOpen(r) ? "" : ic("lock")}${esc(r.name)}${roomOpen(r) ? "" : `<small>Lv.${r.lv}</small>`}</button>`).join("")}</div>`;

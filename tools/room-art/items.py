@@ -1,3 +1,4 @@
+import os
 # 月下図書室 小物の絵（置き物・吊るすもの・実績の飾り・行事の家具）
 import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from lib import *; import lib
@@ -620,6 +621,8 @@ def small(f,k):  # はみ出すものを少し小さく
     with made() as g: f()
     group(g.objs,(0,0,0),(0,0,0),k)
 for i,k,f in(('decor-ev-hina','shelf',ev_hina),('decor-ev-ajisai','shelf',ev_ajisai),('decor-ev-chochin','wall',ev_chochin),('decor-ev-cake','shelf',ev_cake),('decor-ev-sakura','shelf',ev_sakura),('decor-ev-sasa','shelf',lambda: small(ev_sasa,.91)),('decor-ev-flag','wall',lambda: small(ev_flag,.9)),('decor-ev-dango','shelf',ev_dango),('decor-ev-batik','wall',ev_batik),('decor-ev-lantern','shelf',ev_lantern)): A(i,k,f)
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'season2.py')).read(),'season2.py','exec'))  # 行事ごとの追加分
+for i,k,f in SEASON2: A(i,k,f)
 if __name__=='__main__':
     import fnmatch,traceback
     ids=[n for n in I if any(fnmatch.fnmatch(n,a) for a in sys.argv[2:])]; k,n=map(int,sys.argv[1].split('/'))

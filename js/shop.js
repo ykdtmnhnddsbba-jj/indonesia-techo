@@ -7,13 +7,13 @@
    値段は仮。しずくの見直しで変えてよい。
    ========================================================= */
 const THEMES = [
-  { id: "theme-night",  name: "真夜中の図書室", cost: 0,    fx: "",       sw: ["#0e0b16", "#2a2136", "#a68bd6"], d: "いつもの夜。黒とくすんだ紫" },
-  { id: "theme-stars",  name: "満天の星",       cost: 800,  fx: "stars",  sw: ["#070b1e", "#1b2550", "#9fb6ff"], d: "星がまたたいて、ときどき流れ星" },
-  { id: "theme-rain",   name: "雨の夜",         cost: 1000, fx: "rain",   sw: ["#0b1118", "#1c2a36", "#8fb3c9"], d: "窓の外は静かな雨" },
+  { id: "theme-night",  name: "真夜中の図書室", cost: 0,    fx: "",       sw: ["#0e0b16", "#2a2136", "#a68bd6"], d: "本棚とランタンの、いつもの夜" },
+  { id: "theme-stars",  name: "満天の星",       cost: 800,  fx: "stars",  sw: ["#070b1e", "#1b2550", "#9fb6ff"], d: "天の川と望遠鏡。ときどき流れ星" },
+  { id: "theme-rain",   name: "雨の夜",         cost: 1000, fx: "rain",   sw: ["#0b1118", "#1c2a36", "#8fb3c9"], d: "あじさいとカエル。窓の外は静かな雨" },
   { id: "theme-candle", name: "ろうそくの書斎", cost: 1500, fx: "embers", sw: ["#140d08", "#2e2016", "#e0a96a"], d: "あたたかい灯りと、舞う火の粉" },
-  { id: "theme-silver", name: "銀の月あかり",   cost: 2000, fx: "dust",   sw: ["#0f1016", "#262833", "#d7dcea"], d: "満月の光で、部屋が銀色に" },
+  { id: "theme-silver", name: "銀の月あかり",   cost: 2000, fx: "dust",   sw: ["#0f1016", "#262833", "#d7dcea"], d: "満月と水晶。部屋が銀色に" },
   { id: "theme-sakura", name: "夜桜",           cost: 3200, fx: "petals", sw: ["#120b14", "#2c1a2a", "#f2a9c4"], d: "月夜に桜の花びらが舞う" },
-  { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "夜と朝のあいだの、むらさきとオレンジ" }
+  { id: "theme-dawn",   name: "夜明け前",       cost: 2600, fx: "dawn",   sw: ["#151026", "#3a2446", "#f3b38a"], d: "ヤシの木のむこうから、朝がくる" }
 ];
 // ペット（全部猫。名前はインドネシア語: malam=夜 madu=はちみつ awan=雲 senja=夕ぐれ kabut=きり fajar=夜明け salju=雪 purnama=満月 hening=静けさ bisik=ささやき rembulan=月。絵は img/pets/<ID>.webp ＋ _happy）
 // sz = 表示の大きさの倍率（省略は1）。例: サモエドなら sz: 1.25
@@ -38,6 +38,9 @@ const petKind = p => `${p.kind}・${p.mean}`;
 const petNameHtml = p => `<span class="pn">${esc(p.name)}</span><span class="pk">${esc(petKind(p))}</span>`;
 const petOf = id => PETS.find(p => p.id === id) || null;
 const SHOP = { tryTheme: null, tryPet: null };
+
+// テーマの絵（見出し・売り場）。small は一覧用
+const themePic = (id, small) => `img/theme/${small ? "t/" : ""}${themeOf(id).id.replace("theme-", "")}.webp?v=1`;
 
 /* ---------- テーマを画面に反映 ---------- */
 function applyTheme(id){
@@ -87,23 +90,23 @@ function drawPet(host, id, mood){
 }
 
 /* ---------- 売り場：テーマ ---------- */
+function shopThemeBar(){
+  const tr = SHOP.tryTheme && themeOf(SHOP.tryTheme); if (!tr) return "";
+  const short = tr.cost - S.drops;
+  return `<div class="tryon"><div class="t">お試し中：${esc(tr.name)}<small>${short > 0 ? `月のしずくがあと ${short} 足りない` : `${ic("drop")}${tr.cost} で買えるよ`}</small></div>
+    ${short <= 0 ? `<button class="buy" id="th-buy">買う</button>` : ""}<button class="no" id="th-no">もどす</button></div>`;
+}
 function shopThemeHtml(){
-  const cur = themeOf(S.theme).id, tr = SHOP.tryTheme && themeOf(SHOP.tryTheme);
+  const cur = themeOf(S.theme).id;
   const cards = THEMES.map(t => {
     const own = S.owned.includes(t.id) || t.cost === 0, on = cur === t.id;
     const st = own ? (on ? "使っている" : "持っている") : `${ic("drop")}${t.cost}`;
     return `<button class="item theme-card ${on ? "on" : ""} ${SHOP.tryTheme === t.id ? "try" : ""}" data-theme-id="${t.id}">
-      <div class="thumb sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><span class="sw-moon"></span><span class="fx-ic fx-${t.fx || "night"}"></span></div>
-      ${esc(t.name)}<div class="cost">${st}</div></button>`;
+      <div class="thumb"><img src="${themePic(t.id, true)}" alt="" loading="lazy" decoding="async"></div>
+      ${esc(t.name)}<small>${esc(t.d)}</small><div class="cost">${st}</div></button>`;
   }).join("");
-  let bar = "";
-  if (tr) {
-    const short = tr.cost - S.drops;
-    bar = `<div class="tryon"><div class="t">お試し中：${esc(tr.name)}<small>${esc(tr.d)}${short > 0 ? `。月のしずくがあと ${short} 足りない` : `。${ic("drop")}${tr.cost} で買えるよ`}</small></div>
-      ${short <= 0 ? `<button class="buy" id="th-buy">買う</button>` : ""}<button class="no" id="th-no">もどす</button></div>`;
-  }
-  return `${bar}<div class="items">${cards}</div>
-    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていないテーマをタップすると、サイト全体でお試しできるよ。</p>`;
+  return `<div class="items theme-items">${cards}</div>
+    <p class="sub" style="font-size:12px;margin:10px 0 0">持っていないテーマをタップすると、サイト全体でお試しできるよ。ホームの窓の外も変わるよ。</p>`;
 }
 function bindShopTheme(rerender){
   app.querySelectorAll("[data-theme-id]").forEach(b => b.addEventListener("click", () => {

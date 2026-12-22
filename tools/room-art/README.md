@@ -9,6 +9,8 @@
 | `lib.py` | 共通の道具（木・布・大理石・金の材質、形、光、カメラ） |
 | `layers.py` | 部屋の作り（壁紙・床・天井・窓・カーテン・棚・照明・ラグ・外の景色・飾り部屋） |
 | `items.py` | 小物（1つにつき関数1つ。いちばん下の一覧に ID がある） |
+| `season2.py` | 行事ごとの小物の追加ぶん26個（`items.py` が読みこむ） |
+| `themes.py`・`themes_bg.py` | テーマの見出しの絵（手前の物は Blender、空・雨・光は Python で描いて重ねる） |
 | `post.py` | 光のにじみと足もとの影をつけて、軽い WebP にする |
 | `thumbs.js` | 部屋の作りの一覧用の小さい絵を、サイトの画面から切り出す |
 
@@ -20,11 +22,12 @@ node masks.js                                  # 柄
 bv/bin/python layers.py 'floor-*' 'wall-moon'  # 名前で選べる。全部なら '*'（trophy-room は sky-study-yoru のあと）
 bv/bin/python items.py 0/1 'decor-lamp'        # 小物。0/3・1/3・2/3 のように手分けできる
 bv/bin/python post.py out ../../img/room       # 後ろに floor などと書くと、その種類だけ
+bv/bin/python themes.py && bv/bin/python themes_bg.py out ../../img/theme   # テーマ
 node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/room thumbs
 ```
 
 - 下書きは `ART_S=8 ART_SCALE=.5` をつけると速い。本番は `ART_S=28`（部屋）・`40`（小物）
-- 絵を作り直したら `js/home.js` の `ROOM_VER` を1つ上げる（前の絵が端末に残らないように）
+- 絵を作り直したら `js/home.js` の `ROOM_VER` を1つ上げる（前の絵が端末に残らないように）。テーマの絵は `js/shop.js` の `themePic` と `index.html` の `--hero` の `?v=`
 
 ## 絵を足すとき
 

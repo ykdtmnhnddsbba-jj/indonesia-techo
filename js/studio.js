@@ -96,7 +96,7 @@ function studioBar(){
   } else {
     const own = studioOwned(id), c = !own && evOf(it), short = it.cost - S.drops;
     const small = own ? "持っているよ" : c ? (campToday() > campDay(c.until || c.day) ? `「${esc(c.name)}」は終わったよ` : `「${esc(c.name)}」でもらえるよ（${campRange(c)}）`) : short > 0 ? `月のしずくがあと ${short} 足りない` : `${ic("drop")}${it.cost} で買えるよ`;
-    bar.innerHTML = `<div class="tryon"><div class="t">${own ? "" : "お試し中："}${esc(it.name)}<small>${small}${layerOf(id) ? "" : `<br>点線をタップすると、場所をかえられるよ`}</small></div>
+    bar.innerHTML = `<div class="tryon"><div class="t">${own ? "" : "お試し中："}${esc(it.name)}<small>${small}${it.d && !layerOf(id) ? `<br>${esc(it.d)}` : ""}${layerOf(id) ? "" : `<br>点線をタップすると、場所をかえられるよ`}</small></div>
       ${own ? `<button class="buy" id="st-use">${layerOf(id) ? "使う" : "置く"}</button>` : !c && short <= 0 ? `<button class="buy" id="st-buy">買う</button>` : ""}<button class="no" id="st-no">もどす</button></div>`;
   }
   const on = (q, f) => { const b = bar.querySelector(q); b && b.addEventListener("click", f); };
@@ -126,7 +126,7 @@ function studioUse(id){
 /* ---------- 選ぶところ ---------- */
 function studioList(){
   const cat = STUDIO.cat, home = STUDIO.mode === "home", own = d => studioOwned(d.id) ? 1 : 0;
-  if (cat === "season") return HOME_DECOR.filter(evOf);
+  if (cat === "season") return HOME_DECOR.filter(evOf).sort((a, b) => evOf(a).start < evOf(b).start ? -1 : evOf(a).start > evOf(b).start ? 1 : 0);
   if (cat === "pet") return PETS.filter(p => S.owned.includes(p.id));
   if (cat.startsWith("o-")) {
     const k = cat.slice(2), twin = d => S.twin && S.twin[d.id];   // 実績でもらった同じ飾りがあれば、そちらだけ出す

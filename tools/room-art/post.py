@@ -36,7 +36,7 @@ for f in sorted(glob.glob(SRC+'/*.png')):
         i=n[3:]; a=im.convert('RGBA'); 
         if i in('lantern','decor-h-lantern','decor-h-cage','candle','decor-books','decor-xm-candles','moonlamp','decor-lamp','decor-lamp2','starjar'): a=glow(a,26 if i!='moonlamp' else 40,.75 if i not in('moonlamp','starjar') else .4)
         al=np.asarray(im.getchannel('A'))>120; ys=np.where(al.any(1))[0]
-        if not i.startswith(('decor-h','tp-','decor-tp','fr-','ac-p','ac-k','ac-h','clock','decor-frame','decor-map','decor-mirror','decor-xm-wreath','decor-xm-stocking','decor-ny-shime','decor-vd-garland','decor-ev-flag','decor-ev-batik','decor-ev-chochin')) and len(ys):
+        if not i.startswith(('decor-h-','decor-ny-hagoita','decor-ev-tsukimado','tp-','decor-tp','fr-','ac-p','ac-k','ac-h','clock','decor-frame','decor-map','decor-mirror','decor-xm-wreath','decor-xm-stocking','decor-ny-shime','decor-vd-garland','decor-ev-flag','decor-ev-batik','decor-ev-chochin')) and len(ys):
             b=ys[-1]; xs=np.where(al[max(0,b-int(im.height*.05)):b+1].any(0))[0]; x0,x1=xs[0],xs[-1]; w=x1-x0; hh=max(8,w*.075); s=Image.new('L',im.size,0); ImageDraw.Draw(s).ellipse([x0-w*.06,b-hh*1.1,x1+w*.10,min(im.height-3,b+hh*.7)],fill=190); s=s.filter(ImageFilter.GaussianBlur(5)); c=Image.new('RGBA',im.size,(8,4,14,0)); c.putalpha(s); c.alpha_composite(a); a=c
         save(a,i,78,300 if i.startswith('decor-h') else 400); save(a,'t/'+i,72,108 if i.startswith('decor-h') else 168)
 for g,l in tot.items(): print(g,len(l),'枚 合計',sum(x for x,_ in l),'KB 最大',max(l))

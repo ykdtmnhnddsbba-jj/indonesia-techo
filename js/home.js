@@ -186,6 +186,22 @@ const WINDOWS = { // d = 外の景色が見える形、box = そのはんい
 };
 const WIN_DY = 2.5; // 窓とカーテンを、天井のかざりの下まで下げる
 const skyPic = rid => roomPic(`sky-${rid}-${document.documentElement.dataset.time || "yoru"}`);
+/* テーマで変わる窓の外（雨・花びら・流れ星など）。動かさないので重くならない */
+function windowWeather(W){
+  const [x0, y0, x1, y1] = W.box, w = x1 - x0, h = y1 - y0, t = document.documentElement.dataset.theme;
+  const at = (i, a, b) => [x0 + (i * a % 100) / 100 * w, y0 + (i * b % 100) / 100 * h].map(v => v.toFixed(1));
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+  const wash = (c, o) => `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${c}" opacity="${o}"/>`;
+  const art = {
+    stars: () => many(34, i => { const [x, y] = at(i + 1, 61.8, 37.3); return `<circle cx="${x}" cy="${y}" r="${(.12 + i % 3 * .08).toFixed(2)}" fill="#fff" opacity="${(.6 + i % 3 * .2).toFixed(1)}"/>`; }) + `<path d="M${x0 + w * .16} ${y0 + h * .42}l8-3.600" stroke="#fff" stroke-width=".35" stroke-linecap="round" opacity=".85"/>`,
+    rain: () => wash("#2c4a5c", .42) + `<path d="${many(46, i => { const [x, y] = at(i + 1, 61.8, 23.7); return `M${x} ${y}l-.500 ${(2.4 + i % 4 * .7).toFixed(1)}`; })}" stroke="#cfe6f2" stroke-width=".16" opacity=".6"/>` + many(16, i => { const [x, y] = at(i + 2, 38.2, 71.3); return `<circle cx="${x}" cy="${y}" r="${(.2 + i % 3 * .1).toFixed(1)}" fill="#dff0f8" opacity=".55"/>`; }),
+    candle: () => wash("#c8641e", .16),
+    silver: () => wash("#dfe6ff", .2),
+    sakura: () => wash("#e080b0", .14) + many(24, i => { const [x, y] = at(i + 1, 61.8, 41.7); return `<ellipse cx="${x}" cy="${y}" rx=".8" ry=".45" fill="${i % 3 ? "#f9c6d8" : "#fff0f5"}" opacity=".9" transform="rotate(${i * 47 % 180} ${x} ${y})"/>`; }),
+    dawn: () => `<linearGradient id="hbDawn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb27a" stop-opacity=".75"/><stop offset=".6" stop-color="#d87aa0" stop-opacity=".35"/><stop offset="1" stop-color="#7a4a96" stop-opacity="0"/></linearGradient>${`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="url(#hbDawn)"/>`}`
+  }[t];
+  return art ? `<g clip-path="url(#hbWin)">${art()}</g>` : "";
+}
 function curtainSvg(id, W){
   if (id === "hl-cur-none") return "";
   const [x0, y0, , y1] = W.box, x = x0 - 9, y = y0 - 4.2, h = y1 + 3 - y, w = Math.max(30, 50.2 - x);
@@ -203,7 +219,7 @@ function homeBg(rid, L){
   <rect width="100" height="74" fill="#1d1430"/><rect y="74" width="100" height="46" fill="#2a1a22"/>
   ${pic(L.wall, 0, 0, 100, 74)}
   <g transform="translate(0 ${WIN_DY})">
-    ${W.d ? `<image class="home-sky" href="${skyPic(rid)}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" preserveAspectRatio="xMidYMid slice" clip-path="url(#hbWin)"/>` : ""}
+    ${W.d ? `<image class="home-sky" href="${skyPic(rid)}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" preserveAspectRatio="xMidYMid slice" clip-path="url(#hbWin)"/>${windowWeather(W)}` : ""}
     ${pic(win, 20, 2, 60, 56)}
     ${curtainSvg(L.curtain, W)}
   </g>

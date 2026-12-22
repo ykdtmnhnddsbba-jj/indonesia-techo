@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0b16">
+<title>単語カード図鑑の見本｜月下図書室</title>
+<link rel="stylesheet" href="../css/zukan.css?v=20261222a">
+<style>
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:600;font-display:swap;src:url(../fonts/cormorant-600i.woff2?v=c99e7a65) format("woff2")}
+:root{--bg:#0e0b16;--bg2:#17121f;--card:#1f1829;--card2:#2a2136;--line:#3a2f4a;--text:#ece6f3;--sub:#b3a6c6;--dim:#857899;--g2:rgba(216,185,120,.3)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans JP","Noto Sans CJK JP",sans-serif}
+main{max-width:680px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0}h2{font-size:16px;margin:0 0 10px}
+p.lead{margin:0 0 14px;color:var(--sub);font-size:14px}
+.box{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--g2);border-radius:16px;padding:14px;margin-bottom:14px}
+.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.i .f{fill:currentColor;fill-opacity:.16}.i .s{fill:currentColor;stroke:none}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.four div{text-align:center;font-size:12px;color:var(--sub)}
+.four .zk b{font-size:17px}.four .zk i{font-size:10.5px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.seg button,.close,.try{font:inherit;font-size:14px;min-height:46px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#46356a;border-color:#d8b978}
+dialog{width:min(92vw,400px);max-height:94dvh;overflow:auto;border:1px solid var(--g2);border-radius:20px;padding:20px;background:linear-gradient(180deg,var(--card2),var(--card));color:var(--text);text-align:center}
+dialog::backdrop{background:rgba(6,4,10,.8)}
+.try{width:100%;margin-top:12px;border-style:dashed;border-color:#d8b978;color:#f3dfa8}.close{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>単語カード図鑑の見本</h1>
+<p class="lead">「食べ物・飲み物」16語だけの見本です。本当の記録は読みも書きもしません。</p>
+<section class="box"><h2>正解するほど、ふちが光る</h2><div class="four" id="four"></div></section>
+<section class="box"><div class="seg" id="seg"><button data-k="a">はじめたころ</button><button data-k="b">とちゅう</button><button data-k="c">ぜんぶ月光</button></div><div id="page"></div></section>
+<section class="box"><h2>絵のない言葉のカード</h2><div class="three" id="three"></div></section>
+</main>
+<dialog id="d"></dialog>
+<script src="../data/lessons.js?v=20261219j"></script>
+<script src="../js/icons.js?v=20261222s"></script>
+<script src="../js/level.js?v=20261222a"></script>
+<script src="../js/zukan.js?v=20261222a"></script>
+<script>
+// サイトからのリンクはない。記録（localStorage）にはさわらず、見本用の記録だけで動く
+const $ = s => document.querySelector(s), D = window.LESSON_DATA, dlg = $("#d");
+const ALL = D.lessons.flatMap(l => l.words.map(w => Object.assign({ lesson: l.id }, w)));
+const word = k => ALL.find(w => w.w === k), food = ALL.filter(w => w.gen === "food"), genre = D.genres.find(g => g.id === "food");
+const COLOR = { food: "#e8b07a", num: "#8fb3c9", color: "#e88aa8", grammar: "#a9a9c9" }, opt = w => ({ root: "../", color: COLOR[w.gen] });
+const PLAN = { a: [1, 2, 0, 1, 1], b: [5, 3, 2, 6, 1, 3, 2, 5, 1, 2, 3, 1, 2], c: Array(16).fill(5) };
+let S, extra = { learned: {}, wc: {} };
+function setState(k){
+  S = { learned: {}, wc: {}, gold: {} };
+  food.forEach((w, i) => { const n = PLAN[k][i]; if (n) { S.learned[w.w] = "2026-12-22"; S.wc[w.w] = n; } });
+  document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  draw();
+}
+const draw = () => { $("#page").innerHTML = zkGenre(S, genre, food, { root: "../", color: COLOR.food }); };
+const one = (k, n) => { const w = word(k); return zkCard({ learned: { [k]: "x" }, wc: { [k]: n } }, w, opt(w)); };
+$("#four").innerHTML = [[1, "覚えたら"], [2, "正解2回"], [3, "正解3回"], [5, "正解5回"]].map(([n, t], i) => `<div>${one("nasi", n)}${WORD_LEVELS[i + 1].name}<br>${t}</div>`).join("");
+["tujuh", "merah", "belum"].forEach((k, i) => { extra.learned[k] = "x"; extra.wc[k] = [2, 3, 5][i]; });
+$("#three").innerHTML = ["tujuh", "merah", "belum"].map(k => zkCard(extra, word(k), opt(word(k)))).join("");
+function open_(k, st, up){
+  const w = word(k), before = wordLevel(st, k);
+  dlg.innerHTML = zkDetail(st, w, opt(w)) + (before < 4 ? `<button class="try">ためしに、1回正解したことにする</button>` : "") + `<button class="close">とじる</button>`;
+  if (up) dlg.querySelector(".zk").classList.add("up");
+  const t = dlg.querySelector(".try");
+  if (t) t.onclick = () => { if (st.learned[k]) st.wc[k] = (st.wc[k] || 0) + 1; else { st.learned[k] = "2026-12-22"; st.wc[k] = 1; } draw(); open_(k, st, wordLevel(st, k) > before); };
+  dlg.querySelector(".close").onclick = () => dlg.close();
+  if (!dlg.open) dlg.showModal();
+}
+function speak(text, slow){
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "id-ID"; u.rate = slow ? .6 : .85;
+  const v = speechSynthesis.getVoices().find(v => /^id/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u);
+}
+$("#seg").onclick = e => { const b = e.target.closest("button"); if (b) setState(b.dataset.k); };
+$("#page").onclick = e => { const b = e.target.closest("[data-zk]"); if (b) open_(b.dataset.zk, S); };
+$("#four").onclick = e => { const b = e.target.closest("[data-zk]"); if (b) open_("nasi", { learned: { nasi: "x" }, wc: { nasi: 1 } }); };
+$("#three").onclick = e => { const b = e.target.closest("[data-zk]"); if (b) open_(b.dataset.zk, extra); };
+dlg.addEventListener("click", e => { if (e.target === dlg) return dlg.close(); const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say, b.dataset.slow); });
+setState("b");
+</script>
+</body>
+</html>

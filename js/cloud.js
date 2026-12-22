@@ -52,6 +52,9 @@ function mergeState(L, R, B){
       out[k][id] = cur == null || cur === false ? v : (v && typeof v === "string" && typeof cur === "string" && v < cur ? v : cur);
     }
   }
+  // 単語ごとの正解の回数: 多い方（図鑑のふちが下がらないように）
+  out.wc = {};
+  for (const src of [R.wc || {}, L.wc || {}]) for (const [w, n] of Object.entries(src)) out.wc[w] = Math.max(out.wc[w] || 0, n || 0);
   out.owned = [...new Set([...(R.owned || []), ...(L.owned || [])])];
   out._owl = !!(L._owl || R._owl);
   // 章末テスト

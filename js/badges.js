@@ -25,6 +25,7 @@ const BASE_BADGE_EXTRA = {
 const clearedN = (s, ids) => ids.filter(id => s.done[id] && s.done[id].pass !== false).length;
 const learnedN = s => Object.keys(s.learned).length;
 const st = (s, k) => (s.stats && s.stats[k]) || 0;
+const fullMoonDays = s => Object.values(s.hist || {}).filter(h => (h.t || 0) >= 900).length;   // きろくの「満月」（15分）の日
 const visitsN = s => Object.keys(s.visits || {}).length;
 
 function moreBadges(){
@@ -68,6 +69,15 @@ function moreBadges(){
     .forEach(([n, ic, name, t]) => add("streak" + n, ic, name, `${n}日連続で来る`, t, "habit", s => [s.streak.best, n]));
   [[5, "🗓️", "五日目の来館", "bronze"], [10, "📅", "十日の来館", "bronze"], [30, "🏷️", "常連さん", "silver"], [60, "🎫", "図書室の住人", "silver"], [100, "🎟️", "百日の来館", "gold"]]
     .forEach(([n, ic, name, t]) => add("visit" + n, ic, name, `図書室に来た日が${n}日（連続でなくてOK）`, t, "habit", s => [visitsN(s), n]));
+  // 飾り部屋を広げたときに足したぶん（すぐ取れるものと長いものの間をうめる）
+  [[5, "🕯️", "五夜の水やり", "bronze"], [10, "🏮", "十夜の花", "silver"], [21, "🌖", "三週間", "silver"]]
+    .forEach(([n, ic, name, t]) => add("streak" + n, ic, name, `${n}日連続で来る`, t, "habit", s => [s.streak.best, n]));
+  [[20, "🗓️", "二十日の来館", "bronze"], [150, "🌕", "百五十日の来館", "gold"]]
+    .forEach(([n, ic, name, t]) => add("visit" + n, ic, name, `図書室に来た日が${n}日（連続でなくてOK）`, t, "habit", s => [visitsN(s), n]));
+  [[5, "🌟", "五つの灯り", "bronze"], [20, "🌠", "二十の灯り", "silver"]]
+    .forEach(([n, ic, name, t]) => add("mission" + n, ic, name, `今日の5分ミッションを${n}日やる`, t, "habit", s => [st(s, "missions"), n]));
+  [[3, "🌕", "満月を三夜", "bronze"], [20, "🌙", "満月を二十夜", "gold"]]
+    .forEach(([n, ic, name, t]) => add("moon" + n, ic, name, `15分以上勉強して、満月にした日が${n}日`, t, "habit", s => [fullMoonDays(s), n]));
   // 練習と復習
   [[100, "✏️", "百のことば", "bronze"], [600, "🖋️", "六百のことば", "silver"], [1000, "🖊️", "千のことば", "gold"]]
     .forEach(([n, ic, name, t]) => add("correct" + n, ic, name, `${n}問正解`, t, "study", s => [st(s, "correct"), n]));

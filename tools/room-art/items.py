@@ -623,9 +623,11 @@ def small(f,k):  # はみ出すものを少し小さく
 for i,k,f in(('decor-ev-hina','shelf',ev_hina),('decor-ev-ajisai','shelf',ev_ajisai),('decor-ev-chochin','wall',ev_chochin),('decor-ev-cake','shelf',ev_cake),('decor-ev-sakura','shelf',ev_sakura),('decor-ev-sasa','shelf',lambda: small(ev_sasa,.91)),('decor-ev-flag','wall',lambda: small(ev_flag,.9)),('decor-ev-dango','shelf',ev_dango),('decor-ev-batik','wall',ev_batik),('decor-ev-lantern','shelf',ev_lantern)): A(i,k,f)
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'season2.py')).read(),'season2.py','exec'))  # 行事ごとの追加分
 for i,k,f in SEASON2: A(i,k,f)
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kazari.py')).read(),'kazari.py','exec'))  # 実績の飾りの追加分
+for i,k,f in KAZARI: A(i,k,f)
 if __name__=='__main__':
     import fnmatch,traceback
     ids=[n for n in I if any(fnmatch.fnmatch(n,a) for a in sys.argv[2:])]; k,n=map(int,sys.argv[1].split('/'))
     for i in ids[k::n]:
-        try: stage(I[i][0]); I[i][1](*I[i][2]); render('it-'+i)
+        try: lib.SCALE=float(os.environ.get('ART_SCALE','1'))*(1.45 if 'it-'+i in BIGPIC else 1); stage(I[i][0]); I[i][1](*I[i][2]); render('it-'+i)
         except Exception: print('NG',i); traceback.print_exc()

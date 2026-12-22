@@ -9,6 +9,8 @@
 | `lib.py` | 共通の道具（木・布・大理石・金の材質、形、光、カメラ） |
 | `layers.py` | 部屋の作り（壁紙・床・天井・窓・カーテン・棚・照明・ラグ・外の景色・飾り部屋） |
 | `items.py` | 小物（1つにつき関数1つ。いちばん下の一覧に ID がある） |
+| `kazari.py` | 飾り部屋の飾り51個（`kz-*`。`items.py` が読みこむ） |
+| `kazari_rooms.py` | 飾り部屋6つの背景（hall・tower・green・vault・salon・nusa） |
 | `season2.py` | 行事ごとの小物の追加ぶん26個（`items.py` が読みこむ） |
 | `themes.py`・`themes_bg.py` | テーマの見出しの絵（手前の物は Blender、空・雨・光は Python で描いて重ねる） |
 | `post.py` | 光のにじみと足もとの影をつけて、軽い WebP にする |
@@ -18,9 +20,10 @@
 
 ```
 python3.13 -m venv bv && bv/bin/pip install bpy svgelements numpy pillow   # はじめの1回（Python は bpy に合う版）
-node masks.js                                  # 柄
+node masks.js                                  # 柄（ダマスク柄は node m.js でできる motif.png を tex/m-damask.png に置く）
 bv/bin/python layers.py 'floor-*' 'wall-moon'  # 名前で選べる。全部なら '*'（trophy-room は sky-study-yoru のあと）
 bv/bin/python items.py 0/1 'decor-lamp'        # 小物。0/3・1/3・2/3 のように手分けできる
+bv/bin/python kazari_rooms.py hall tower    # 飾り部屋の背景（ART_S=26。1部屋で数分〜十数分。空の絵 sky-* のあと）
 bv/bin/python post.py out ../../img/room       # 後ろに floor などと書くと、その種類だけ
 bv/bin/python themes.py && bv/bin/python themes_bg.py out ../../img/theme   # テーマ
 node thumbs.js http://localhost:8000/ th && bv/bin/python post.py th ../../img/room thumbs

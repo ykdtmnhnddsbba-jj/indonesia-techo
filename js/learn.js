@@ -136,12 +136,14 @@ function studyHead(){
   else main = `<button class="btn" id="go-next">${t.redo ? "読み直し" : "つづきを読む"}：${esc(LESSONS[t.id].title)}</button>`;
   main = `${main}
     ${noteN ? `<button class="btn ghost" id="go-note" style="margin-top:10px">苦手ノートで特訓（${noteN}）</button>` : ""}
+    ${gaidenCard()}
     <button class="btn ghost" id="go-chat" style="margin-top:10px">${ic("chat")}Bulan とおしゃべり（会話の練習）</button>
     <div class="card"><div class="h2">本棚<small>Rak Buku</small></div>${shelves()}</div>`;
   return { html: main, bind(){
     if (t) $("#go-next").addEventListener("click", () => t.type === "test" ? startChapterTest(t.ch.id) : startLesson(t.id));
     noteN && $("#go-note").addEventListener("click", startNotebookQuiz);
     $("#go-chat").addEventListener("click", goChat);
+    $("#go-gaiden").addEventListener("click", () => go("gaiden"));
   } };
 }
 // 章ごとの背表紙の色 [地の色, 濃い色]
@@ -361,6 +363,7 @@ function startNotebookQuiz(){
 function exitLesson(to){ L = null; document.body.classList.remove("in-lesson"); hideFeedback(); go(typeof to === "string" ? to : "home"); }
 function progress(){
   const g = (L.lesson.grammar || []).length;
+  if (L.mode === "gaiden") return gaidenProgress();
   const total = L.lesson.talk.length + L.lesson.words.length + g + L.qs.length;
   const base = { talk: 0, cards: L.lesson.talk.length, grammar: L.lesson.talk.length + L.lesson.words.length, quiz: L.lesson.talk.length + L.lesson.words.length + g }[L.step] || 0;
   const now = base + (L.step === "talk" ? L.talkI : L.step === "cards" ? L.cardI : L.step === "grammar" ? L.gI : L.qI);
@@ -371,7 +374,7 @@ function topbar(){
 }
 function renderLesson(){
   scrollTo(0, 0); fadeIn();
-  ({ talk: renderTalk, intro: renderTestIntro, cards: renderCard, grammar: renderGrammar, quiz: renderQuiz, result: renderResult })[L.step]();
+  ({ talk: renderTalk, intro: renderTestIntro, cards: renderCard, grammar: renderGrammar, quiz: renderQuiz, result: renderResult, story: () => gaidenPage() })[L.step]();
 }
 function bindX(){
   $("#x").addEventListener("click", () => {
@@ -476,7 +479,7 @@ const normLoose = s => norm(s).replace(/[-\s]/g, "");
 function renderQuiz(){
   const q = L.qs[L.qI];
   if (!q) { L.step = "result"; return renderLesson(); }
-  const label = L.mode === "test" ? "テスト" : L.mission ? "ミッション" : L.mode === "note" ? "特訓" : "練習";
+  const label = L.mode === "gaiden" ? "復習クイズ" : L.mode === "test" ? "テスト" : L.mission ? "ミッション" : L.mode === "note" ? "特訓" : "練習";
   let body = "";
   if (q.type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
       <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">${ic("speaker")}</button></div>
@@ -499,6 +502,7 @@ function renderQuiz(){
       <div class="tokens" id="ans"></div><div class="tokens" id="pool" style="border-style:solid">${toks.map(o => `<button class="tok" data-i="${o.i}" data-t="${esc(o.t)}">${esc(o.t)}</button>`).join("")}</div>
       <div class="row"><button class="btn ghost" id="reset">やりなおす</button><button class="btn" id="check" disabled>こたえる</button></div>`;
   }
+  body += q.memo || "";   // 外伝: 問題に出る言葉の意味（js/gaiden.js）
   app.innerHTML = topbar() + mateBar(`<span>${label} ${L.qI + 1} / ${L.qs.length}　<b>○${L.correct}</b></span>`, mateQuizLine(q)) + body;
   bindX(); mateOn(q.type === "spell");
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
@@ -549,6 +553,7 @@ function answer(ok, q, ansText, sayText){
     if (w && L.mode !== "lesson" && !S.learned[w.w]) { S.learned[w.w] = today(); shineAdd(w.lesson, 1); }
     if (q.g && S.weakG[q.g]) { S.stats.conquer = (S.stats.conquer || 0) + 1; S.weakG[q.g]--; if (S.weakG[q.g] <= 0) { delete S.weakG[q.g]; L.bonusDrops = (L.bonusDrops || 0) + 5; } }
   } else {
+    if (q.src) (L.wrong = L.wrong || []).push(q.src);   // 外伝: まちがい直し用
     if (w) { L.miss.push(w.w); S.weak[w.w] = (S.weak[w.w] || 0) + 1; }
     if (q.g) { L.missG.push(q.g); S.weakG[q.g] = (S.weakG[q.g] || 0) + 1; }
     if (L.missL && q.lesson) L.missL[q.lesson] = (L.missL[q.lesson] || 0) + 1;
@@ -559,7 +564,7 @@ function answer(ok, q, ansText, sayText){
   const fb = $("#feedback");
   fb.className = "feedback show " + (ok ? "ok" : "ng");
   $("#fb-msg").textContent = Talk.say(ok ? "correct" : "wrong", ok ? "Bagus!（いいね）" : "おしい……");
-  $("#fb-ans").textContent = ansText;
+  $("#fb-ans").textContent = ansText + (q.why ? "\n" + q.why : "");
   let mk = $("#fb-mark");
   if (!mk) { mk = document.createElement("div"); mk.id = "fb-mark"; mk.style.margin = "0 0 10px"; $("#fb-next").before(mk); }
   mk.innerHTML = (sayText ? `<button class="speak sm fb-say" id="fb-say" aria-label="もう一度きく">${ic("speaker")}もう一度きく</button> ` : "") + (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
@@ -571,6 +576,7 @@ function hideFeedback(){ $("#feedback").className = "feedback"; }
 
 /* ========== 結果 ========== */
 function renderResult(){
+  if (L.mode === "gaiden") return gaidenResult();   // js/gaiden.js
   const total = L.qs.length, c = L.correct, rate = total ? c / total : 1, pct = Math.round(rate * 100);
   const pass = rate >= PASS_RATE;
   const lvBefore = levelOf(S.exp);

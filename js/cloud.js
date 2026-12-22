@@ -62,6 +62,8 @@ function mergeState(L, R, B){
   }
   out.owned = [...new Set([...(R.owned || []), ...(L.owned || [])])];
   out._owl = !!(L._owl || R._owl);
+  // 外伝: 読んだ話はどちらかにあれば残す。点は高い方、日付ははじめて読んだ日
+  if (L.gd || R.gd) out.gd = mergeGaiden(L.gd, R.gd);
   // 章末テスト
   out.tests = {};
   for (const id of new Set([...Object.keys(L.tests || {}), ...Object.keys(R.tests || {})])) {

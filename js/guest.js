@@ -4,7 +4,7 @@
    - 来られなかった日があっても、まだ会っていない（来た回数の少ない）お客さまが待っていてくれる
    - 習った言葉（S.learned）だけでできた頼みごとを選ぶ。まちがえても何も減らない */
 "use strict";
-const GUEST_VER = "2", GUEST_GIFT = 3, GUEST_STORY = 5;   // 何回目で、おみやげ・お話
+const GUEST_VER = "3", GUEST_GIFT = 3, GUEST_STORY = 5;   // 何回目で、おみやげ・お話
 const GUEST_RANKS = [[1, "はじめまして"], [2, "顔なじみ"], [3, "友だち"], [5, "なかよし"], [10, "親友"]];
 HOME_DECOR.push(   // おみやげ（お店には出ない）
   { id: "decor-gs-pelita", name: "火の子のびん", cost: 0, kind: "shelf", ev: "guest", d: "Pelita のおみやげ" },
@@ -13,7 +13,10 @@ HOME_DECOR.push(   // おみやげ（お店には出ない）
   { id: "decor-gs-hujan", name: "雨つぶのあかり", cost: 0, kind: "shelf", ev: "guest", d: "Hujan のおみやげ" },
   { id: "decor-gs-angin", name: "風の郵便受け", cost: 0, kind: "shelf", ev: "guest", d: "Angin のおみやげ" },
   { id: "decor-gs-raja", name: "小さな王冠", cost: 0, kind: "shelf", ev: "guest", d: "Raja のおみやげ" },
-  { id: "decor-gs-melati", name: "ジャスミンの鉢", cost: 0, kind: "shelf", ev: "guest", d: "Melati のおみやげ" });
+  { id: "decor-gs-melati", name: "ジャスミンの鉢", cost: 0, kind: "shelf", ev: "guest", d: "Melati のおみやげ" },
+  { id: "decor-gs-laut", name: "びんの中の船", cost: 0, kind: "shelf", ev: "guest", d: "Laut のおみやげ" },
+  { id: "decor-gs-kura", name: "カメの置きもの", cost: 0, kind: "shelf", ev: "guest", d: "Kura のおみやげ" },
+  { id: "decor-gs-warna", name: "絵の具のパレット", cost: 0, kind: "shelf", ev: "guest", d: "Warna のおみやげ" });
 const guestOf = id => GUESTS.find(g => g.id === id);
 const guestPic = (g, mood) => `img/guest/${g.id}${mood || ""}.webp?v=${GUEST_VER}`;
 const guestDays = id => Object.keys(S.guest || {}).filter(d => S.guest[d] === id).sort();
@@ -22,7 +25,7 @@ function guestBadges(){
   const met = s => new Set(Object.values(s.guest || {})).size, all = s => Object.keys(s.guest || {}).length;
   const best = s => { const c = {}; for (const id of Object.values(s.guest || {})) c[id] = (c[id] || 0) + 1; return Math.max(0, ...Object.values(c)); };
   return [["guest1", "🕯️", "さいしょの来館者", "お客さまを1回手伝う", "bronze", all, 1], ["guestMet3", "📖", "三人のサイン", "3人のお客さまのサインをもらう", "bronze", met, 3],
-    ["guest20", "🏮", "夜の案内人", "お客さまを20回手伝う", "silver", all, 20], ["guestMet7", "🖋️", "七人のサイン", "7人のお客さまのサインをもらう", "silver", met, 7], ["guestBest", "💎", "いちばんの親友", "1人のお客さまが10回来る", "gold", best, 10]]
+    ["guest20", "🏮", "夜の案内人", "お客さまを20回手伝う", "silver", all, 20], ["guestMet7", "🖋️", "七人のサイン", "7人のお客さまのサインをもらう", "silver", met, 7], ["guestMet10", "📜", "十人のサイン", "10人のお客さまのサインをもらう", "gold", met, 10], ["guestBest", "💎", "いちばんの親友", "1人のお客さまが10回来る", "gold", best, 10]]
     .map(([id, ic, n, d, t, f, need]) => ({ id, ic, n, d, t, cat: "misc", p: s => [f(s), need], ok: s => f(s) >= need }));
 }
 
@@ -229,7 +232,10 @@ const GUEST_MARK = {   // サインの横のはんこ
   hujan: `<path d="M3 12a9 9 0 0 1 18 0c-1.500-1.500-3-1.500-4.500 0-1.500-1.500-3-1.500-4.500 0-1.500-1.500-3-1.500-4.500 0-1.500-1.500-3-1.500-4.500 0ZM12 12v6.500a2 2 0 0 0 4 0"/>`,
   angin: `<path d="M3 6.500h18v11H3ZM3 7l9 6.500L21 7"/>`,
   raja: `<path d="M4 18V7.500l4.500 4L12 5l3.500 6.500 4.500-4V18ZM4 15h16"/>`,
-  melati: `<circle cx="12" cy="12" r="2"/>${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a} 12 12)" d="M12 10c-3-2-2.500-6 0-7 2.500 1 3 5 0 7Z"/>`).join("")}` };
+  melati: `<circle cx="12" cy="12" r="2"/>${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a} 12 12)" d="M12 10c-3-2-2.500-6 0-7 2.500 1 3 5 0 7Z"/>`).join("")}`,
+  laut: `<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 10.500h8M4 14c0 4 4 7 8 7s8-3 8-7"/>`,
+  kura: `<path d="M4 15a7 7 0 0 1 14 0ZM18 13c3-1 4 0 4 1s-1.500 2-4 1M7 15v2.500M15 15v2.500M8 12h6M11 8v7"/>`,
+  warna: `<path d="M12 4a8.500 8 0 1 0 0 16c2.500 0 1-3 2.500-4s6 .5 6-4c0-4.500-4-8-8.500-8Z"/><circle cx="8" cy="10" r="1"/><circle cx="12.500" cy="8" r="1"/><circle cx="8" cy="14.500" r="1"/>` };
 const gsSignHtml = (g, cls) => `<div class="gs-sign ${cls || ""}" style="--gc:${g.col}"><span>${g.name}</span><svg viewBox="0 0 24 24">${GUEST_MARK[g.id]}</svg></div>`;
 function gsSign(){
   const g = GV.g, t = today(); S.guest = S.guest || {};

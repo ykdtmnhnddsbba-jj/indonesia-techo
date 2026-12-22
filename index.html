@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e0b16">
 <script>
 // 裏でのログイン更新（js/cloud.js の renewToken）: 見えない枠の中では、結果を親の画面に渡してすぐ止まる
-if (self !== top && /[#&](access_token|error)=/.test(location.hash)) { parent.postMessage({ type: "gekka-auth", hash: location.hash }, location.origin); window.stop(); }
+if (self !== top && /[#&](access_token|error)=/.test(location.hash)) { parent.postMessage({ type: /[#&]state=techoframe_/.test(location.hash) ? "techo-gauth" : "gekka-auth", hash: location.hash }, location.origin); window.stop(); }   // techoframe_ は共通ファイル（techo-google.js）が頼んだ分
 </script>
 <title>月下図書室 〜Perpustakaan Bulan〜</title>
 <link rel="preload" href="fonts/mincho-a.woff2?v=56812ae1" as="font" type="font/woff2" crossorigin>

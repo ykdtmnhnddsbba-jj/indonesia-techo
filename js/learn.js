@@ -531,6 +531,7 @@ function renderQuiz(){
 function answer(ok, q, ansText, sayText){
   S.stats.answered++;
   if (typeof recAnswer === "function") recAnswer(ok);
+  if (typeof magAnswer === "function") magAnswer(q, ok);   // 月刊誌の記録（苦手をへらす前に）
   const w = q.w;
   if (ok) {
     L.correct++; S.stats.correct++;
@@ -629,6 +630,7 @@ function renderResult(){
   drops += L.bonusDrops || 0;
   S.drops += drops; S.exp += exp;
   if (typeof recScore === "function") recScore(L.mission ? "mission" : L.mode, L.lesson.title, pct);
+  if (typeof magResult === "function") magResult(L, pct);
   if (L.mode !== "note" && rate === 1) S.stats.perfect++;
   if (new Date().getHours() >= 21) S._owl = true;
   save();

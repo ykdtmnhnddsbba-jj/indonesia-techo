@@ -28,6 +28,8 @@ window.CHAT_LINES = {
   "gen.known": [["", "……それの、どんなところが好き？", "ask", "", "", true], ["Kenapa?", "どうして？……聞きたい。", "ask", "", "", true], ["Sejak kapan?", "いつから？", "ask", "", "", true], ["", "ふうん……わたし、それはあまりくわしくない。今度、本で調べてみる。", "self"], ["Menarik.", "……おもしろそう。", "self"], ["", "……覚えておく。あなたのこと、ひとつ知れた。", "self"], ["Sering?", "よくするの？", "ask", "", "", true]],
   "gen.me": [["Hmm, saya tidak tahu.", "……うーん、わからない。考えたことなかった。"], ["Belum pernah coba.", "まだ試したことない。"], ["Mungkin suka.", "……たぶん、好き。"], ["Rahasia.", "……ひみつ。"], ["Biasa saja.", "ふつう、かな。"]],
   "gen.why": [["Hmm… karena saya suka.", "……好きだから。理由は、ないかも。"], ["Tidak tahu. Pokoknya suka.", "わからない。とにかく好き。"], ["Rahasia.", "ひみつ。……なんてね。"], ["Karena tenang.", "静かだから、かな。"], ["", "……なんの話だったっけ。ごめん、ちょっとねむくて。", "self", "sleepy"]],
+  // Bulan が話題をきいたとき「Kenapa?」と返されたら（その話題に why がないとき）
+  "gen.whyAsk": [["Karena saya mau tahu tentang kamu.", "……あなたのこと、知りたいから。"], ["Saya mau tahu.", "……気になっただけ。"], ["Karena saya suka cerita kamu.", "あなたの話を聞くの、好きだから。"]],
   "gen.dislike": [["Tidak apa-apa. Setiap orang beda.", "大丈夫。好みは人それぞれ。"], ["Saya juga ada yang tidak suka.", "わたしにも、苦手なものある。……朝とか。"], ["Kenapa tidak suka?", "どうして苦手なの？", "ask", "", "", true], ["", "……覚えておく。わたしの前では出さない。"], ["", "……わかる気がする。"]],
   "gen.likeAgain": [["Saya ingat.", "……知ってる。前にも言ってた。", "memory"], ["", "それ、聞いたことある。……ほんとに好きなんだね。", "memory"], ["", "うん、覚えてる。……変わらないね。", "memory"], ["Masih suka, ya.", "……ずっと好きなの、いいな。", "memory"], ["Saya tahu.", "うん、知ってる。……ちゃんとメモしてあるよ。", "memory"], ["", "前にも聞いた。……好きなものが変わらない人、好き。", "memory"]],
   "gen.yes": [["Oh, ya?", "……そうなんだ。", "react"], ["Bagus.", "いいね。", "react"], ["", "……やっぱり。", "react"], ["Wah.", "へえ。……ちょっと意外。", "react"], ["", "うん、そんな気がしてた。", "react"]],

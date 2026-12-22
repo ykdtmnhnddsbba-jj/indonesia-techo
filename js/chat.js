@@ -1029,7 +1029,7 @@ function chWkFill(root){
 }
 function chLrnBtns(w){
   const e = encodeURIComponent(w);
-  return chWkHtml(w) + `<div class="ch-btns" style="margin-top:8px"><a class="ch-chip" target="_blank" rel="noopener" href="https://kbbi.kemdikbud.go.id/entri/${e}">${ic("open")}辞書(KBBI)で調べる</a>
+  return chWkHtml(w) + `<div class="ch-btns" style="margin-top:8px;flex-wrap:wrap"><a class="ch-chip" target="_blank" rel="noopener" href="https://kbbi.kemdikbud.go.id/entri/${e}">${ic("open")}辞書(KBBI)で調べる</a>
     <a class="ch-chip" target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/${e}#Indonesian">${ic("globe")}Wiktionary</a>
     <button type="button" class="ch-chip" data-lok="${esc(w)}">${ic("check")}合ってた</button><button type="button" class="ch-chip" data-lng="${esc(w)}">${ic("close")}ちがった</button></div>`;
 }

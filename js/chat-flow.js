@@ -337,6 +337,7 @@
     } else if (E.w) {
       r = k === "me" ? wordReply(E.w, "me") : k === "why" ? wordReply(E.w, "why") : null;
     }
+    if (!r && tp && k === "why") r = line("gen.whyAsk", { shape: "self" });
     if (!r) r = line("gen." + k, { shape: k === "yes" || k === "no" ? "react" : "self" }) || line("gen.ack", { shape: "react" });
     endExpect(r);
     return r;

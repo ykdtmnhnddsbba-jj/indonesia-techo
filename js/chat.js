@@ -297,6 +297,8 @@ function chFixToks(R, caps){
   const out = R.slice(); for (const f of sp) { const i = out.indexOf(f.from); if (i >= 0) out[i] = f.to; }
   return out;
 }
+// 型の「必ずある言葉」（かっこの外の言葉）
+function chNeed(tg){ return tg._need || (tg._need = tg.nodes.filter(n => n.t === "lit").map(n => n.w)); }
 function chJudge(raw, targets, opts){
   opts = opts || {};
   const db = chDb();
@@ -333,12 +335,14 @@ function chJudge(raw, targets, opts){
     const r = tryV(all(R), all(P), { type: "neg", from, to }); if (r) return r;
   }
   // 語順（時の言葉の場所だけがちがうなら、まちがいにしない）
+  // 並べかえても、型の「必ずある言葉」が入力にない型は合わないので、先にのぞく（重さ対策）
   if (R.length >= 2 && R.length <= 6) {
     const idx = R.map((_, i) => i);
+    const cand = targets.filter(tg => chNeed(tg).every(l => P.includes(l) || R.some(w => chFz(w, l, true))));
     for (const perm of chPermute(idx)) {
       if (perm.every((v, i) => v === i)) continue;
       const r = perm.map(i => R[i]), p = perm.map(i => P[i]);
-      const f = chFind(r, p, targets, pool, true);
+      const f = chFind(r, p, cand, pool, true);
       if (!f) continue;
       if (chSame(chNoTime(p), chNoTime(P))) return done(f);
       return done(f, "fix", { type: "order" });
@@ -927,7 +931,8 @@ function chFinishScene(){
   S.drops += drops; S.exp += CH.ok * 3;
   save();
   const fixes = CH.fixes.length ? `<div class="ch-fix"><div class="ch-fix-h">きょうの直し</div>${CH.fixes.map(f => `<div class="ch-fix-w"><s>${esc(f.raw)}</s> → <b>${esc(f.fixed)}</b></div>`).join("")}</div>` : "";
-  chBulan({ id: CH.perfect === n ? "Bagus sekali!" : "Terima kasih.", ja: CH.perfect === n ? "全部ひとりで言えた。……すごい。" : "おしゃべり、ありがとう。たのしかった。" },
+  const endDef = { id: CH.perfect === n ? "Bagus sekali!" : "Terima kasih.", ja: CH.perfect === n ? "全部ひとりで言えた。……すごい。" : "おしゃべり、ありがとう。たのしかった。" };
+  chBulan(typeof chFlowLine === "function" ? chFlowLine(CH.perfect === n ? "scene.perfect" : "scene.end", endDef) : endDef,
     `<div class="ch-sum"><div><b>${CH.perfect}</b> / ${n}<span>一回で言えた</span></div><div><b>${ic("drop")}${drops}</b><span>月のしずく${again ? "（今日2回目）" : ""}</span></div></div>${fixes}
      <div class="row" style="margin-top:10px"><button class="btn ghost" id="c-menu">ほかの話題</button><button class="btn" id="c-retry">もう一度</button></div>`);
   $("#c-menu").addEventListener("click", renderChatMenu);
@@ -1024,7 +1029,7 @@ function chWkFill(root){
 }
 function chLrnBtns(w){
   const e = encodeURIComponent(w);
-  return chWkHtml(w) + `<div class="ch-btns" style="margin-top:8px"><a class="ch-chip" target="_blank" rel="noopener" href="https://kbbi.kemdikbud.go.id/entri/${e}">${ic("open")}辞書(KBBI)で調べる</a>
+  return chWkHtml(w) + `<div class="ch-btns" style="margin-top:8px;flex-wrap:wrap"><a class="ch-chip" target="_blank" rel="noopener" href="https://kbbi.kemdikbud.go.id/entri/${e}">${ic("open")}辞書(KBBI)で調べる</a>
     <a class="ch-chip" target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/${e}#Indonesian">${ic("globe")}Wiktionary</a>
     <button type="button" class="ch-chip" data-lok="${esc(w)}">${ic("check")}合ってた</button><button type="button" class="ch-chip" data-lng="${esc(w)}">${ic("close")}ちがった</button></div>`;
 }

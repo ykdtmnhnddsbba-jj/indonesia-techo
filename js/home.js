@@ -154,6 +154,12 @@ const SHELF2_AT = {
   "hl-shelf2-ladder": [[76, 10.6, 13.5, 12.4], [70.3, 25, 13.3, 12.6], [84.2, 25, 13.3, 12.6], [70.3, 41, 13.3, 12.8], [84.2, 41, 13.3, 12.8], [70.3, 57.5, 13.3, 13], [84.2, 57.5, 13.3, 13]]
 };
 const spotAt = (k, L) => HOME_SPOTS[k].at || (SHELF2_AT[L.shelf2] || SHELF2_BOX)[k.slice(1) - 3];
+// 部屋のペットは、置き場所の箱（18cqw）を PET_ROOM 倍 × 種類ごとの倍率 sz で大きくする。足もとはそろえて、大きい子が Bulan に重ならないように少し左に置く
+const PET_ROOM = 1.6;
+function petBox(id){
+  const [, y, w, h] = HOME_SPOTS.p0.at, p = id && typeof petOf === "function" && petOf(id), k = PET_ROOM * ((p && p.sz) || 1);
+  return [25 - w * k / 2, y + h - h * k, w * k, h * k];
+}
 const layerOf = id => HOME_LAYERS.find(l => l.id === id);
 const decorOf = id => HOME_DECOR.find(d => d.id === id) || ROOM_ITEMS.find(i => i.id === id);
 const decorOwned = id => HOME_DECOR.some(d => d.id === id) ? S.owned.includes(id) : !!(ROOM_ITEMS.find(i => i.id === id) && S.badges[ROOM_ITEMS.find(i => i.id === id).badge]);
@@ -302,7 +308,7 @@ function slotsHtml(L, slots, edit, on){
     if (sp.k === "pet") { if (v && typeof petOf === "function" && petOf(v) && S.owned.includes(v)) inner = `<img class="hpet" data-pet="${v}" src="${petImg(v)[0]}" alt="" decoding="async">`; }
     else { const d = v && decorOf(v); if (d && (decorOwned(v) || k === on)) inner = decorArt(d, true); }
     if (!inner && !ed) return "";
-    return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="${boxAt(...spotAt(k, L))}" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
+    return `<button class="hslot ${inner ? "has" : ""} ${ed ? "edit" : ""} ${k === on ? "now" : ""} k-${sp.k}" data-hslot="${k}" style="${boxAt(...(sp.k === "pet" ? petBox(v) : spotAt(k, L)))}" aria-label="${sp.n}">${inner || `<span>${sp.k === "pet" ? ic("paw") : "＋"}</span>`}</button>`;
   };
   // 同じ動きをする場所は、1枚の板にまとめる
   const kinds = [["wall", 1], ["shelf", 1.09], ["ceiling", 1.04]], ks = Object.keys(HOME_SPOTS);

@@ -370,7 +370,7 @@ function progress(){
   return Math.round(now / Math.max(1, total) * 100);
 }
 function topbar(){
-  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">${ic("close")}</button><div class="bar"><i style="width:${progress()}%"></i></div></div>`;
+  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">${ic("close")}</button><div class="bar"><i style="width:${progress()}%"></i></div>${Bgm.btn()}</div>`;
 }
 function renderLesson(){
   scrollTo(0, 0); fadeIn();

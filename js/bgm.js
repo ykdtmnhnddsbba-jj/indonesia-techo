@@ -8,11 +8,11 @@
    - 設定は端末ごと（localStorage "indonesia.bgm"）。スマホとタブレットで音量がちがってよいので、学習記録には入れない */
 "use strict";
 window.Bgm = (() => {
-  const VER = "20261224a", KEY = "indonesia.bgm", GAP = 5000;   // GAP: 曲と曲の間の静けさ（ミリ秒）
+  const KEY = "indonesia.bgm", GAP = 5000;   // GAP: 曲と曲の間の静けさ（ミリ秒）
   const TRACKS = [
-    { f: "shoko", n: "真夜中の書庫" },
-    { f: "bulan", n: "月の子守唄" },
-    { f: "lamp",  n: "ランプのとなり" }
+    { f: "lamp",   n: "ランプのとなり", v: "20261224a" },   // v: 曲を直したら上げる（その曲だけ読み直す）
+    { f: "cocoa",  n: "ココアの湯気",   v: "20261224b" },
+    { f: "shiori", n: "ねこのしおり",   v: "20261224b" }
   ];
   const conf = { on: false, vol: 50, lesson: true, i: 0 };
   try { Object.assign(conf, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
@@ -69,7 +69,7 @@ window.Bgm = (() => {
     return au;
   }
   async function load(i){
-    const r = await fetch(`bgm/${TRACKS[i].f}.webm?v=${VER}`);
+    const r = await fetch(`bgm/${TRACKS[i].f}.webm?v=${TRACKS[i].v}`);
     if (!r.ok) throw new Error("bgm " + r.status);
     const old = url;
     url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "audio/webm" }));

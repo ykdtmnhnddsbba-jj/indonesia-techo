@@ -4,15 +4,17 @@
 
 ```
 python3 make.py 出力フォルダ            # WAV を書き出す（3曲で約1分。曲の名前をつけると1曲だけ）
-ffmpeg -i shoko.wav -af ebur128 -f null -   # 音の大きさ（I）をはかる
-ffmpeg -i shoko.wav -af volume=-3.9dB -map_metadata -1 -c:a libopus -b:a 56k ../../bgm/shoko.webm   # -18 LUFS にそろえる
+ffmpeg -i cocoa.wav -af ebur128 -f null -   # 音の大きさ（I）をはかる
+ffmpeg -i cocoa.wav -af volume=-3.9dB -map_metadata -1 -c:a libopus -b:a 56k ../../bgm/cocoa.webm   # -18 LUFS にそろえる
 ```
-いまの下げ幅: shoko -3.9dB、bulan -4.7dB、lamp -2.2dB。
+いまの下げ幅: lamp -2.2dB、cocoa -3.9dB、shiori -3.8dB。
 
 | 曲 | 名前 | 作り |
 |---|---|---|
-| shoko | 真夜中の書庫 | こもったピアノと、うすい弦。ニ短調・4拍子 |
-| bulan | 月の子守唄 | オルゴールと、ガムラン風の鍵盤・ゴング。3拍子。ペロッグ音階に似た5音（ミファソシド）に寄せた、ふつうの調律 |
-| lamp | ランプのとなり | エレピと小さなビート（ローファイ）。ハ短調 |
+| lamp | ランプのとなり | エレピと小さなビート（ローファイ）。ハ短調。たろうのお気に入りで、ほかの曲の手本 |
+| cocoa | ココアの湯気 | 同じ編成で、ヘ長調。あたたかい |
+| shiori | ねこのしおり | 同じ編成で、ト長調。足どりが軽く、オルゴールが合いの手を入れる |
+
+はじめの版にあった「真夜中の書庫」「月の子守唄」は、暗すぎるという感想で外した（コミット ae0d9e3 に残っている）。
 
 直すところ: 速さは `Song(速さ, …)`、メロディは `s.melody(…)` の「音の名前:拍」、和音は曲の先頭の表。

@@ -75,25 +75,6 @@ def musicbox(m, v, dur):
 
 
 @lru_cache(None)
-def gamelan(m, v, dur):
-    """ガムランの鍵盤を思わせる、やわらかい青銅の音。左右をわずかにずらして、ゆらぎを出す"""
-    f = hz(m); t = np.arange(int(5 * SR)) / SR
-    out = np.zeros((2, len(t)))
-    for s, beat in ((0, -.9), (1, .9)):
-        for r, a, d in ((1, 1, 2.0), (2.01, .22, 1.2), (2.76, .13 * v, .45), (5.4, .05 * v, .12)):
-            out[s] += a * np.exp(-t / d) * np.sin(2 * np.pi * (f * r + beat) * t)
-    return out * fade(len(t), .012, 1.5) * v * .55
-
-
-@lru_cache(None)
-def gong(m, v, dur):
-    f = hz(m); t = np.arange(int(9 * SR)) / SR
-    x = sum(a * np.exp(-t / d) * np.sin(2 * np.pi * f * r * t + r)
-            for r, a, d in ((1, 1, 3.5), (1.012, .5, 3.2), (2.0, .5, 2.4), (2.42, .16, 1.3), (3.02, .14, 1.0), (4.1, .05, .5)))
-    return pan(x * fade(len(t), .05, 3) * v * .5, 0)
-
-
-@lru_cache(None)
 def epiano(m, v, dur):
     """やわらかいエレピ。強くひくほど、すこしだけ金属っぽくなる"""
     f = hz(m); ring = min(6, dur + .5); t = np.arange(int(ring * SR)) / SR
@@ -223,79 +204,8 @@ class Song:
 
 
 # ---------- 曲 ----------
-def shoko():
-    """1. 真夜中の書庫 … こもったピアノと、うすい弦。ニ短調・4拍子"""
-    s = Song(60, 4, 11)
-    Dm9, Bb9, FA, Gm9, Am7 = ("D2", "A2 F3 C4 E4"), ("Bb1", "F2 D3 A3 C4"), ("A1", "F2 C3 A3 E4"), ("G1", "D2 Bb2 F3 A3"), ("A1", "E2 C3 G3 C4")
-    C9, Asus, A7 = ("C2", "G2 E3 Bb3 D4"), ("A1", "E2 D3 G3 A3"), ("A1", "E2 C#3 G3 A3")
-    A = [Dm9, Bb9, FA, Gm9, Dm9, Bb9, Gm9, Am7]
-    B = [Bb9, C9, Am7, Dm9, Gm9, Am7, Bb9, (Asus, A7)]
-    form = [Dm9, Bb9, Dm9, Bb9] + A + A + B + A + [Dm9, Bb9, Gm9, Asus, Dm9]
-    s.rit = (len(form) * 4 - 10, .014)
-    for i, c in enumerate(form):
-        halves = c if isinstance(c[0], tuple) else (c,)
-        last = i == len(form) - 1
-        inA2, inB = 12 <= i < 20 or i >= 28, 20 <= i < 28
-        for h, (root, up) in enumerate(halves):
-            up = up.split(); b = i * 4 + h * 2; L = 4 / len(halves)
-            s.add(piano, root, b, L * s.b, .46, .35)
-            if last:
-                for k, n in enumerate(up): s.add(piano, n, b + .35 * k + .3, 5., .30, .5)
-            else:
-                pat = [(1, 0), (1.5, 1), (2, 2), (3, 3), (3.5, 2)] if inA2 or inB else [(1, 0), (2, 1), (2.5, 2), (3, 3)]
-                for pb, k in (pat if len(halves) == 1 else [(.5, 0), (1, 1), (1.5, 2)]): s.add(piano, up[k], b + pb, 2.2 if len(halves) == 1 else .5, .27 + .04 * (k == 3), .4)
-            if i >= 4 or i == 2:
-                for n in up[1:]: s.add(pad, n, b, L * s.b + (3 if last else 0), .085 if not inB else .12, .6, 0)
-    mel = "-:1 A4:1 C5:1 E5:1 | D5:3 -:1 | -:1 C5:1 A4:1 G4:1 | A4:2 F4:1 D4:1 | -:1 A4:1 C5:1 E5:1 | F5:2 E5:1 C5:1 | D5:2 Bb4:1 A4:1 | G4:1 E4:3"
-    mel2 = "-:1 A4:1 C5:1 E5:1 | D5:2.5 E5:.5 F5:1 | E5:1 C5:1 A4:2 | D5:1 A4:1 F4:2 | -:1 A4:1 C5:1 G5:1 | F5:2 E5:1 C5:1 | D5:1.5 C5:.5 Bb4:1 A4:1 | G4:2 A4:2"
-    s.melody(piano, 16, mel, .56, .5)
-    s.melody(piano, 48, mel2, .58, .5)
-    s.melody(piano, 80, "D5:1.5 C5:.5 A4:2 | G4:1 E5:2 D5:1 | C5:2 G4:2 | A4:1 F4:3 | D5:1.5 A4:.5 F5:2 | E5:2 C5:2 | D5:1 F5:2 E5:1 | D5:2 C#5:2", .62, .5)
-    s.melody(musicbox, 80, "-:3 A5:1 | -:4 | -:3 G5:1 | -:4 | -:3 F5:1 | -:4 | -:2 A5:2 | -:4", .20, .8)
-    s.melody(piano, 112, mel, .52, .55)
-    s.melody(musicbox, 112, "-:4 | -:2 F5:1 A5:1 | -:4 | -:2 A5:1 D6:1 | -:4 | -:4 | -:2 F5:1 D5:1 | -:4", .17, .85)
-    s.melody(piano, 144, "-:1 A4:1 C5:1 E5:1 | D5:4 | -:1 D5:1 Bb4:1 A4:1 | G4:2 E4:2", .42, .6)
-    return s.render(4.2, 5200, .75)
-
-
-def bulan():
-    """2. 月の子守唄 … オルゴールとガムラン風の鍵盤。使う音をミ・ファ・ソ・シ・ドの5つに寄せた、3拍子"""
-    s = Song(69, 3, 22)
-    F11, Em, C7, EmB = ("F2", "C3 E3 B3", "F2 C3 B3 E4"), ("E2", "B2 G3 D4", "E2 B2 G3 B3"), ("C2", "G2 E3 B3", "C3 G3 B3 E4"), ("B1", "G2 E3 B3", "B2 G3 B3 E4")
-    Am9, G6 = ("A1", "E2 C3 B3", "A2 E3 B3 C4"), ("G1", "D2 B2 E3", "G2 D3 B3 E4")
-    A = [F11, F11, Em, Em, C7, C7, EmB, EmB]
-    B = [Am9, Am9, F11, F11, C7, C7, G6, EmB]
-    form = [C7, C7, F11, F11] + A + A + B + A + B[:4] + [C7, C7, EmB, EmB] + [F11, F11, C7, C7, C7]
-    s.rit = (len(form) * 3 - 9, .015)
-    kote = ["E4 G4 B4 G4 {} B4", "B4 G4 E4 G4 B4 {}"]        # {} は和音に合わせて ド か レ
-    for i, (root, up, pd) in enumerate(form):
-        b = i * 3; last = i == len(form) - 1
-        if i % 2 == 0 or last:
-            for n in pd.split(): s.add(pad, n, b, (3 if last else 6) * s.b, .07, .65, 0)
-        if i % 8 == 4 or last: s.add(gong, root, b, 6., .34, .5)
-        else: s.add(bass, root, b, 2.6 * s.b, .30, .2)
-        if not last:
-            for k, n in enumerate(up.split()): s.add(piano, n, b + (0.5, 1, 2)[k], 2., .22, .5)
-        if (12 <= i < 28 or 36 <= i < 44):                        # 小さく刻む、青銅の鍵盤
-            for k, n in enumerate(kote[i % 2].format("C5" if form[i] in (F11, C7, Am9) else "D5").split()):
-                if (i + k) % 5 != 3: s.add(gamelan, n, b + k * .5, 1., .13 if k % 2 else .17, .6)
-    a1 = "E5:2 B5:1 | C6:3 | B5:1 G5:1 E5:1 | G5:3 | E5:1 G5:1 B5:1 | C6:2 B5:1 | G5:3 | -:3"
-    a2 = "E5:2 B5:1 | C6:2 E6:1 | B5:1 G5:1 E5:1 | F5:1 E5:2 | E5:1 G5:1 B5:1 | C6:1 B5:1 G5:1 | E5:3 | -:3"
-    b1 = "C6:1.5 B5:.5 A5:1 | E5:3 | F5:1 A5:1 C6:1 | B5:3 | G5:1.5 E5:.5 G5:1 | B5:2 C6:1 | D6:2 B5:1 | G5:3"
-    s.melody(musicbox, 6, "-:3 | B5:1 G5:1 E5:1", .30, .7)
-    s.melody(musicbox, 12, a1, .46, .6)
-    s.melody(musicbox, 36, a2, .46, .6)
-    s.melody(gamelan, 60, b1, .46, .55, -12)
-    s.melody(musicbox, 60, "-:3 | -:1 B5:1 C6:1 | -:3 | -:1 E6:1 B5:1 | -:3 | -:3 | -:3 | -:1 B5:1 G5:1", .22, .8)
-    s.melody(musicbox, 84, a1, .44, .6)
-    s.melody(gamelan, 84, "E5:3 | -:3 | G5:3 | -:3 | E5:3 | -:3 | B4:3 | -:3", .26, .6, -12)
-    s.melody(gamelan, 108, " ".join(b1.split()[:13]), .42, .55, -12)
-    s.melody(musicbox, 120, "E5:1 G5:1 B5:1 | C6:1 B5:1 G5:1 | E5:3 | -:3 | E5:2 B5:1 | C6:3 | B5:1 G5:2 | E5:3", .36, .7)
-    return s.render(4.8, 5600, .85)
-
-
 def lamp():
-    """3. ランプのとなり … ゆれるエレピと、くぐもった小さなビート。変ホ長調・ハ短調"""
+    """1. ランプのとなり … ゆれるエレピと、くぐもった小さなビート。変ホ長調・ハ短調"""
     s = Song(70, 4, 33); s.swing = .11
     Ab, Gm, Cm, Bbm, Eb = ("Ab1", "G3 C4 Eb4 G4"), ("G1", "F3 Bb3 D4 G4"), ("C2", "Eb3 Bb3 D4 G4"), ("Bb1", "F3 Ab3 Db4 F4"), ("Eb2", "G3 Db4 F4 G4")
     Fm, Bb7, EbM, G7 = ("F1", "Eb3 Ab3 C4 G4"), ("Bb1", "D3 Ab3 C4 G4"), ("Eb2", "D3 G3 Bb3 F4"), ("G1", "F3 B3 Eb4 G4")
@@ -334,7 +244,76 @@ def lamp():
     return s.render(2.8, 4200, .5, soft=5200)
 
 
-TRACKS = {"shoko": shoko, "bulan": bulan, "lamp": lamp}
+def lofi(s, form, groups, fill, beat_from, beat_to, rests, stab):
+    """「ランプのとなり」の仲間に共通の伴奏。エレピの和音・ベース・小さなビート
+    stab: 和音をきざむ位置（拍）と強さ。groups: うすい弦を入れる小節"""
+    n_bars = len(form)
+    for i, c in enumerate(form):
+        halves = c if isinstance(c[0], tuple) else (c,); last = i == n_bars - 1
+        for h, (root, up) in enumerate(halves):
+            b = i * 4 + h * 2; L = 4 / len(halves); up = up.split()
+            for k, n in enumerate(up): s.add(epiano, n, b + .03 * k, (L * .9 + (2 if last else 0)) * s.b, .29, .35, .006)
+            if L == 4 and not last:
+                for x, v in stab:
+                    for n in up[1:3]: s.add(epiano, n, b + x, .7 * s.b, v, .35)
+            if last: s.add(bass, root, b, 4., .38, .1)
+            elif i >= fill:
+                s.add(bass, root, b, L * .5 * s.b, .44, .06)
+                if L == 4:
+                    s.add(bass, midi(root) + 7, b + 2.5, .45 * s.b, .27, .06); s.add(bass, midi(root) + 12, b + 3.5, .4 * s.b, .24, .06)
+            if i in groups:
+                for n in up[1:]: s.add(pad, n, b, L * s.b + (2 if last else 0), .06, .6, 0)
+        if beat_from <= i < beat_to and i not in rests:
+            b = i * 4
+            for x, v in ((0, .30), (1.5, .14) if i % 2 else (2, .16), (2.5, .22)): s.add(drum, "kick", b + x, i % 3, v, .08, .006)
+            for x in (1, 3): s.add(drum, "rim", b + x, 10 + (i + x) % 4, .19, .3, .008)
+            for x in range(8): s.add(drum, "hat", b + x / 2, 20 + (i + x) % 7, .055 + .04 * (x % 2), .15, .008)
+
+
+def cocoa():
+    """2. ココアの湯気 … ヘ長調。ほっとする、あたたかい曲"""
+    s = Song(76, 4, 44); s.swing = .10
+    F9, Am7, Bb9, Gm7, D7 = ("F1", "E3 A3 C4 G4"), ("A1", "G3 C4 E4 G4"), ("Bb1", "F3 A3 C4 D4"), ("G1", "F3 Bb3 D4 F4"), ("D2", "F#3 C4 E4 A4")
+    C = (("C2", "F3 Bb3 D4 G4"), ("C2", "E3 Bb3 D4 G4"))
+    A = [F9, Am7, Bb9, C, F9, D7, Gm7, C]
+    B = [Bb9, Am7, Gm7, F9, Bb9, (Am7, D7), Gm7, C]
+    form = [F9, Bb9, F9, C] + A + A + B + A + [F9, Am7, Bb9, C, F9, Bb9, F9]
+    s.rit = (len(form) * 4 - 6, .02)
+    lofi(s, form, range(20, 43), 4, 4, len(form) - 3, (11, 27), ((1.5, .15), (2.5, .18)))
+    m1 = "-:.5 A4:.5 C5:.5 D5:.5 C5:2 | -:.5 G4:.5 C5:.5 E5:.5 D5:1 C5:1 | D5:1.5 C5:.5 A4:2 | G4:1.5 A4:.5 C5:1 D5:1 | -:.5 A4:.5 C5:.5 F5:.5 E5:1 C5:1 | E5:.5 D5:.5 C5:1 A4:2 | Bb4:1 D5:1 F5:1.5 D5:.5 | D5:1 C5:1 G4:2"
+    m2 = "-:.5 A4:.5 C5:.5 D5:.5 C5:1 A5:1 | G5:1 E5:1 D5:.5 C5:1.5 | D5:1.5 F5:.5 A4:2 | G4:1.5 A4:.5 C5:1 D5:1 | -:.5 A4:.5 C5:.5 F5:.5 E5:1 G5:1 | F#5:1 E5:.5 D5:.5 A4:2 | Bb4:1 D5:1 F5:1.5 D5:.5 | D5:1 E5:1 C5:2"
+    s.melody(epiano, 16, m1, .42, .5)
+    s.melody(epiano, 48, m2, .43, .5)
+    s.melody(piano, 80, "D5:1 F5:1 A5:2 | G5:1 E5:1 C5:2 | Bb4:1 D5:1 F5:1 D5:1 | C5:3 A4:1 | D5:1 F5:1 A5:1 G5:1 | E5:2 D5:1 F#5:1 | G5:2 F5:1 D5:1 | C5:1 D5:1 E5:2", .52, .45)
+    s.melody(epiano, 112, m2, .42, .5)
+    s.melody(musicbox, 112, "-:4 | -:4 | -:3 F5:.5 A5:.5 | -:4 | -:4 | -:4 | -:4 | -:3 G5:.5 C6:.5", .17, .75)
+    s.melody(piano, 144, "-:.5 A4:.5 C5:.5 D5:.5 C5:2 | E5:2 D5:1 C5:1 | D5:1.5 C5:.5 A4:2 | G4:2 C5:2 | A4:4 | -:1 D5:1 F5:1 A5:1 | G5:4", .40, .55)
+    return s.render(2.4, 4800, .42, soft=6200)
+
+
+def shiori():
+    """3. ねこのしおり … ト長調。すこし足どりの軽い、きまぐれな曲"""
+    s = Song(82, 4, 55); s.swing = .12
+    G9, Bm7, C9, Em7, Am7, E7 = ("G1", "F#3 B3 D4 A4"), ("B1", "F#3 A3 D4 F#4"), ("C2", "E3 G3 B3 D4"), ("E2", "G3 B3 D4 G4"), ("A1", "G3 C4 E4 G4"), ("E2", "G#3 D4 F#4 B4")
+    D = (("D2", "G3 C4 E4 A4"), ("D2", "F#3 C4 E4 A4"))
+    A = [C9, Bm7, Am7, G9, C9, (Bm7, E7), Am7, D]
+    B = [Em7, Bm7, C9, G9, Em7, Bm7, Am7, D]
+    form = [C9, Bm7, C9, D] + A + A + B + A + [C9, Bm7, Am7, G9, C9, D, G9]
+    s.rit = (len(form) * 4 - 6, .02)
+    lofi(s, form, range(20, 43), 4, 4, len(form) - 3, (19, 27), ((1, .13), (2.5, .19), (3.5, .12)))
+    m1 = "-:.5 B4:.5 D5:1 E5:.5 D5:1.5 | F#5:1 D5:1 A4:2 | -:.5 C5:.5 E5:.5 G5:.5 E5:2 | D5:1.5 B4:.5 A4:2 | -:.5 B4:.5 D5:1 G5:.5 E5:1.5 | F#5:1 D5:1 E5:1 B4:1 | C5:1 E5:1 G5:1 E5:1 | D5:1 E5:1 A4:2"
+    s.melody(epiano, 16, m1, .42, .5)
+    s.melody(musicbox, 16, "-:4 | -:3 A5:.5 F#5:.5 | -:4 | -:2 B5:.5 D6:.5 -:1 | -:4 | -:4 | -:4 | -:2 A5:.5 F#5:.5 D5:1", .17, .7)
+    s.melody(epiano, 48, m1, .42, .5)
+    s.melody(musicbox, 48, "-:4 | -:4 | -:4 | -:2 D6:.5 B5:.5 G5:1 | -:4 | -:4 | -:4 | -:4", .17, .7)
+    s.melody(piano, 80, "G5:1.5 F#5:.5 D5:2 | B4:1 D5:1 F#5:2 | E5:1.5 D5:.5 B4:2 | D5:3 B4:1 | G5:1.5 F#5:.5 B5:2 | A5:1 F#5:1 D5:2 | C5:1 E5:1 G5:2 | A5:1 G5:1 F#5:2", .50, .45)
+    s.melody(epiano, 112, m1, .42, .5)
+    s.melody(musicbox, 112, m1, .13, .75, 12)
+    s.melody(piano, 144, "-:.5 B4:.5 D5:1 E5:2 | F#5:2 D5:2 | C5:1 E5:1 G5:2 | D5:4 | -:.5 B4:.5 D5:1 E5:2 | E5:2 A4:2 | B4:4", .40, .55)
+    return s.render(2.2, 5000, .40, soft=6500)
+
+
+TRACKS = {"lamp": lamp, "cocoa": cocoa, "shiori": shiori}
 
 if __name__ == "__main__":
     out, names = sys.argv[1], sys.argv[2:] or list(TRACKS)

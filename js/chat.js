@@ -742,7 +742,7 @@ function chBulan(r, extra){
   const jaPart = r.ja ? `<div class="${r.id ? "ch-ja" : "ch-jaonly"}">${esc(r.ja)}</div>` : "";
   const d = chPush(`<div class="ch-face"></div><div class="ch-b">${idPart}${jaPart}${extra || ""}</div>`, "bulan");
   if (d && typeof drawBulan === "function") { migrateOutfit(S); drawBulan(d.querySelector(".ch-face"), S.outfit.coord, r.mood || "happy", "face"); }
-  if (r.id && S.settings.chatVoice && !r.noRec) speak(r.id);
+  if (r.id && S.settings.chatVoice && !r.noRec) autoSpeak(r.id);
 }
 // 自由おしゃべりの履歴（S.chat.hist。Drive同期の対象）
 function chRec(m){

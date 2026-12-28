@@ -537,6 +537,10 @@ input.spell.ok{border-color:var(--good)} input.spell.ng{border-color:var(--bad)}
 body.in-lesson .cloud-chip,body.in-lesson .bgm-chip,body.in-sky .bgm-chip,body:not(:has(#app>.logo)) .bgm-chip{display:none}   /* 左上に「もどる」がある画面では出さない */
 .bgm-chip{position:absolute;top:calc(6px + env(safe-area-inset-top));left:6px;z-index:14;font-size:12px;min-height:36px;padding:4px 11px;border-radius:99px;background:rgba(20,16,32,.85);border:1px solid var(--line);color:var(--sub);display:flex;align-items:center;gap:5px}
 .bgm-chip.on,.topbar .bgm-b.on{color:var(--moon);border-color:var(--accent)}
+.quiet-chip{left:104px}
+.quiet-b{flex:none;display:flex;align-items:center;gap:4px;min-height:40px;padding:0 11px;border-radius:99px;border:1px solid var(--line);color:var(--sub);font-size:12px;white-space:nowrap;background:none}.quiet-b .i{margin:0}
+.quiet-b.on{color:var(--moon);border-color:var(--accent);background:var(--card2)}
+#guestview .gs-top .quiet-b{width:auto;height:auto;min-height:40px;border-radius:99px;font-size:12px;padding:0 11px}
 .topbar .bgm-b{flex:none}.topbar .bgm-b:not(.on){opacity:.55}
 
 /* ショップのタブ・テーマ・ペット */
@@ -835,6 +839,7 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 <main class="wrap" id="app"><div class="logo"><div class="ja"><svg class="moon" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15 7.5 7.5 0 1 1 -6 -15Z" fill="currentColor"/></svg>月下図書室</div><div class="en">Perpustakaan Bulan</div></div></main>
 <button class="cloud-chip" id="cloudChip" hidden></button>
 <button class="bgm-chip" id="bgmChip" data-bgm aria-label="音楽" aria-pressed="false"></button>
+<button class="bgm-chip quiet-chip" id="quietChip" data-quiet aria-label="音なしモード" aria-pressed="false"></button>
 
 <nav id="nav"><div class="in">
   <button data-go="home" class="on"><span class="g" data-ic="home"></span>ホーム</button>
@@ -852,14 +857,16 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 <div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="js/icons.js?v=20261224a"></script>
+<script src="js/icons.js?v=20261228a"></script>
 <script>document.querySelectorAll("nav [data-ic]").forEach(e => e.innerHTML = ic(e.dataset.ic));</script>
-<script>document.getElementById("bgmChip").innerHTML = ic("music") + "音楽 <span>オフ</span>";</script>
+<script>document.getElementById("bgmChip").innerHTML = ic("music") + "音楽 <span>オフ</span>";
+document.getElementById("quietChip").innerHTML = ic("quiet") + "<span>音なし オフ</span>";</script>
 <script src="js/bgm.js?v=20261224b"></script>
+<script src="js/quiet.js?v=20261228a"></script>
 <script src="data/lessons.js?v=20261219j"></script>
 <script src="data/bulan-lines.js?v=20261222g"></script>
 <script src="js/talk.js?v=20261219a"></script>
-<script src="js/learn.js?v=20261224a"></script>
+<script src="js/learn.js?v=20261228a"></script>
 <script src="data/gaiden.js?v=20261222a"></script>
 <script src="js/gaiden.js?v=20261222a"></script>
 <script src="js/mate.js?v=20261222b"></script>
@@ -883,14 +890,14 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;h
 <script src="data/sky.js?v=20261222a"></script>
 <script src="js/sky.js?v=20261222a"></script>
 <script src="data/guests.js?v=20261222c"></script>
-<script src="js/guest.js?v=20261222c"></script>
+<script src="js/guest.js?v=20261228a"></script>
 <script src="js/mood.js?v=20261222x2"></script>
 <script src="js/magazine.js?v=20261222a"></script>
 <script>
 "use strict";
 // 会話モードのファイル（使うときに読みこむ。js/mood.js の loadChat）
 const LIVE_FILES = ["js/live-setup.js?v=20261222e", "js/live.js?v=20261222e"];
-const CHAT_FILES = ["data/chat-dict.js?v=20261220j", "data/chat-dict2.js?v=20261222f", "data/chat-lines.js?v=20261222f", "data/chat-words.js?v=20261222f", "data/chat-gloss.js?v=20261222a", "js/chat-gloss.js?v=20261222a", "js/chat.js?v=20261222h", "js/chat-more.js?v=20261220j", "js/chat-more2.js?v=20261220j", "js/chat-flow.js?v=20261222g"];
+const CHAT_FILES = ["data/chat-dict.js?v=20261220j", "data/chat-dict2.js?v=20261222f", "data/chat-lines.js?v=20261222f", "data/chat-words.js?v=20261222f", "data/chat-gloss.js?v=20261222a", "js/chat-gloss.js?v=20261222a", "js/chat.js?v=20261228a", "js/chat-more.js?v=20261220j", "js/chat-more2.js?v=20261220j", "js/chat-flow.js?v=20261222g"];
 /* ========== 保存 ========== */
 const KEY = "indonesia.v1";
 const DATA = window.LESSON_DATA;
@@ -1283,6 +1290,7 @@ function renderSettings(){
       <p class="sub" style="margin-top:0">${voiceMsg}</p>
       <label class="set">読み上げの速さ <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
       <button class="btn ghost" id="test" style="margin-top:12px">${ic("speaker")}ためしに聞く（Selamat malam）</button></div>
+    ${Quiet.card()}
     ${Bgm.card()}
     <div class="card"><div class="h2">動く絵<small>Gerak</small></div>
       <label class="set">Bulan とペットを動かす <input type="checkbox" id="motion" ${window.Live && Live.on() ? "checked" : ""}></label>

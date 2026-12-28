@@ -370,7 +370,7 @@ function progress(){
   return Math.round(now / Math.max(1, total) * 100);
 }
 function topbar(){
-  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">${ic("close")}</button><div class="bar"><i style="width:${progress()}%"></i></div>${Bgm.btn()}</div>`;
+  return `<div class="topbar"><button class="close" id="x" aria-label="やめる">${ic("close")}</button><div class="bar"><i style="width:${progress()}%"></i></div>${Quiet.btn()}${Bgm.btn()}</div>`;
 }
 function renderLesson(){
   scrollTo(0, 0); fadeIn();
@@ -444,7 +444,7 @@ function renderCard(){
     else if (L.mode === "lesson" && L.lesson.talk.length) { L.step = "talk"; L.talkI = L.lesson.talk.length - 1; }
     renderLesson();
   });
-  speak(w.w);
+  autoSpeak(w.w);
   $("#nx").addEventListener("click", () => {
     if (L.cardI < L.lesson.words.length - 1) L.cardI++; else L.step = afterCards();
     renderLesson();
@@ -479,20 +479,22 @@ const normLoose = s => norm(s).replace(/[-\s]/g, "");
 function renderQuiz(){
   const q = L.qs[L.qI];
   if (!q) { L.step = "result"; return renderLesson(); }
+  /* 音なしモードでは、聞き取りを「読んで意味をえらぶ」にする（選択肢は同じ単語） */
+  const type = q.type === "listen" && Quiet.on ? "id2ja" : q.type;
   const label = L.mode === "gaiden" ? "復習クイズ" : L.mode === "test" ? "テスト" : L.mission ? "ミッション" : L.mode === "note" ? "特訓" : "練習";
   let body = "";
-  if (q.type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
+  if (type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
       <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">${ic("speaker")}</button></div>
       <div class="choices eight">${q.opts.map(o => `<button class="choice" data-v="${esc(o.w)}">${esc(o.ja)}</button>`).join("")}</div>`;
-  if (q.type === "ja2id") body = `<div class="q-title">インドネシア語でいうと？</div><div class="q-main">${esc(q.w.ja)}</div>
+  if (type === "ja2id") body = `<div class="q-title">インドネシア語でいうと？</div><div class="q-main">${esc(q.w.ja)}</div>
       <div class="choices eight">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
-  if (q.type === "listen") body = `<div class="q-title">聞こえた言葉はどれ？</div>
+  if (type === "listen") body = `<div class="q-title">聞こえた言葉はどれ？</div>
       <div style="text-align:center;margin:12px 0"><button class="speak" id="play" style="width:76px;height:76px;font-size:30px">${ic("speaker")}</button>
       <div class="hint">もう一度聞くならタップ</div></div>
       <div class="choices eight">${q.opts.map(o => `<button class="choice id" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div>`;
-  if (q.type === "gq") body = `<div class="q-title">文法の問題</div><div class="q-main" style="font-size:22px">${esc(q.gq.q)}</div>
+  if (type === "gq") body = `<div class="q-title">文法の問題</div><div class="q-main" style="font-size:22px">${esc(q.gq.q)}</div>
       <div class="choices eight">${q.opts.map(o => `<button class="choice ${/[ぁ-んァ-ン]/.test(o) ? "" : "id"}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
-  if (q.type === "spell") body = `<div class="q-title">インドネシア語で書いてみよう（書き取り）</div><div class="q-main">${esc(q.w.ja)}</div>
+  if (type === "spell") body = `<div class="q-title">インドネシア語で書いてみよう（書き取り）</div><div class="q-main">${esc(q.w.ja)}</div>
       <input class="spell" id="spell" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに入力">
       <button class="btn" id="check" style="margin-top:12px">こたえる</button>
       <p class="hint">大文字・小文字と「.」「?」は気にしなくていいよ</p>`;
@@ -503,10 +505,10 @@ function renderQuiz(){
       <div class="row"><button class="btn ghost" id="reset">やりなおす</button><button class="btn" id="check" disabled>こたえる</button></div>`;
   }
   body += q.memo || "";   // 外伝: 問題に出る言葉の意味（js/gaiden.js）
-  app.innerHTML = topbar() + mateBar(`<span>${label} ${L.qI + 1} / ${L.qs.length}　<b>○${L.correct}</b></span>`, mateQuizLine(q)) + body;
+  app.innerHTML = topbar() + mateBar(`<span>${label} ${L.qI + 1} / ${L.qs.length}　<b>○${L.correct}</b></span>`, mateQuizLine(type === q.type ? q : { type })) + body;
   bindX(); mateOn(q.type === "spell");
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
-  if (q.type === "listen") { $("#play").addEventListener("click", () => speak(q.w.w)); setTimeout(() => speak(q.w.w), 300); }
+  if (type === "listen") { $("#play").addEventListener("click", () => speak(q.w.w)); setTimeout(() => { if ($("#play")) autoSpeak(q.w.w); }, 300); }
   app.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
     if (app.querySelector(".choice.ok,.choice.ng")) return;
     const right = q.type === "gq" ? q.gq.a : q.w.w;
@@ -559,18 +561,22 @@ function answer(ok, q, ansText, sayText){
     if (L.missL && q.lesson) L.missL[q.lesson] = (L.missL[q.lesson] || 0) + 1;
   }
   save();
-  if (sayText) speak(sayText);
-  mateAnswer(ok, !!sayText);
+  if (sayText) autoSpeak(sayText);
+  mateAnswer(ok, !!sayText && !Quiet.on);
   const fb = $("#feedback");
   fb.className = "feedback show " + (ok ? "ok" : "ng");
   $("#fb-msg").textContent = Talk.say(ok ? "correct" : "wrong", ok ? "Bagus!（いいね）" : "おしい……");
   $("#fb-ans").textContent = ansText + (q.why ? "\n" + q.why : "");
   let mk = $("#fb-mark");
   if (!mk) { mk = document.createElement("div"); mk.id = "fb-mark"; mk.style.margin = "0 0 10px"; $("#fb-next").before(mk); }
-  mk.innerHTML = (sayText ? `<button class="speak sm fb-say" id="fb-say" aria-label="もう一度きく">${ic("speaker")}もう一度きく</button> ` : "") + (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
+  mk.innerHTML = (sayText ? `<button class="speak sm fb-say" id="fb-say" aria-label="${Quiet.on ? "きく" : "もう一度きく"}">${ic("speaker")}${Quiet.on ? "きく" : "もう一度きく"}</button> ` : "") + (w ? markBtn("w", w.w) : "") + (q.g ? " " + markBtn("g", q.g) + `<span class="hint"> 文法「${esc((GRAMMAR(q.g) || {}).title || "")}」</span>` : "");
   bindMarks(mk);
   const rs = $("#fb-say"); if (rs) rs.onclick = () => speak(sayText);
   $("#fb-next").onclick = () => { hideFeedback(); L.qI++; renderLesson(); };
+}
+/* レッスンの途中で音なしを切りかえたら、まだ答えていない聞き取り問題を出し直す */
+function quietLesson(){
+  if (L && L.step === "quiz" && $("#x") && (L.qs[L.qI] || {}).type === "listen" && !$("#feedback").classList.contains("show")) renderLesson();
 }
 function hideFeedback(){ $("#feedback").className = "feedback"; }
 

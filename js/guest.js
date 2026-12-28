@@ -100,7 +100,7 @@ function startGuest(){
   if (!n) steps.push({ t: "say", id: `Nama saya ${g.name}.`, ja: `わたしの名前は ${g.name} です`, ok: "Senang bertemu dengan Anda.", ng: ["Sama-sama.", "Sampai jumpa.", "Selamat pagi."], hint: "はじめて会う人への「お会いできてうれしいです」は？" });
   steps.push(...plan.asks); if (plan.talk) steps.push({ ...plan.talk, t: "talk" });
   steps.push({ t: "say", id: "Terima kasih!", ja: "ありがとう！", ok: "Sama-sama.", ng: ["Permisi.", "Selamat pagi.", "Siapa?"].filter(x => gsHas(x)), hint: "「どういたしまして」を返そう", mood: "_happy" });
-  const el = guestShell("", `<div class="gs-top"><button id="gs-x" aria-label="やめる">✕</button><div class="gs-bar"><i></i></div></div>
+  const el = guestShell("", `<div class="gs-top"><button id="gs-x" aria-label="やめる">✕</button><div class="gs-bar"><i></i></div>${Quiet.btn()}</div>
     <div class="gs-main"><div class="gs-scene"></div><div class="gs-bub"><div class="gs-id"></div><div class="gs-ja"></div><div class="gs-btns"><button id="gs-say" class="on">${ic("speaker")}もう一度</button><button id="gs-slow">${ic("slow")}ゆっくり</button><button id="gs-show">文字を見る</button></div></div>
     <div class="gs-help" aria-live="polite"></div><div class="gs-act"></div></div>`);
   GV = { g, steps, i: -1, first: 0, el, y };
@@ -117,10 +117,17 @@ const gsHelp = html => { gsQ(".gs-help").innerHTML = html; };
 function gsLine(id, ja, hide){
   GV.line = { id, ja };
   gsQ(".gs-id").innerHTML = gsCut(id).map(c => c.v ? `<button data-m="${esc(c.v[0].w.ja)}">${esc(c.t)}</button>` : `<span>${esc(c.t)}</span>`).join(" ");
-  gsQ(".gs-ja").textContent = ja; gsQ(".gs-bub").classList.toggle("ear", !!hide && hasTTS && !!ID_VOICE); gsQ(".gs-bub").classList.remove("ja");
-  if (hasTTS && ID_VOICE) speak(id);
+  gsQ(".gs-ja").textContent = ja; gsQ(".gs-bub").classList.toggle("ear", !!hide && !Quiet.on && hasTTS && !!ID_VOICE); gsQ(".gs-bub").classList.remove("ja");
+  if (hasTTS && ID_VOICE) autoSpeak(id);
 }
 function gsShow(){ const b = gsQ(".gs-bub"); if (b.classList.contains("ear")) b.classList.remove("ear"); else b.classList.add("ja"); gsShowBtn(); }
+// 途中で音なしにしたら、かくしていた文字をすぐ見せる
+function quietGuest(){
+  if (!GV) return;
+  const h = gsQ(".gs-help");
+  h.innerHTML = Quiet.on ? h.innerHTML.replace("声をよく聞いて", "言葉をよく読んで").replace("もう一度聞いて", "もう一度読んで") : h.innerHTML.replace("言葉をよく読んで", "声をよく聞いて").replace("もう一度読んで", "もう一度聞いて");
+  if (Quiet.on && gsQ(".gs-bub").classList.contains("ear")) { gsQ(".gs-bub").classList.remove("ear"); gsShowBtn(); }
+}
 function gsShowBtn(){ const b = gsQ(".gs-bub"), s = $("#gs-show"); s.textContent = b.classList.contains("ear") ? "文字を見る" : "意味を見る"; s.hidden = b.classList.contains("ja"); }
 function gsScene(mood){
   const g = GV.g;
@@ -158,7 +165,7 @@ function gsSay(s){
   gsQ(".gs-act").innerHTML = shuffle([s.ok, ...s.ng]).map(x => `<button class="choice" data-c="${esc(x)}">${esc(x)}</button>`).join("");
   gsQ(".gs-act").querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => {
     if (GV.busy) return; const x = b.dataset.c;
-    if (x === s.ok) { gsOk(`<b>${esc(x)}</b> ＝ ${esc(gsJa(x))}`, b); if (ID_VOICE) speak(x); }
+    if (x === s.ok) { gsOk(`<b>${esc(x)}</b> ＝ ${esc(gsJa(x))}`, b); if (ID_VOICE) autoSpeak(x); }
     else gsNo(`<b>${esc(x)}</b> は「${esc(gsJa(x))}」だよ`, b, [...gsQ(".gs-act").children].find(c => c.dataset.c === s.ok));
   }));
 }
@@ -187,7 +194,7 @@ function gsFind(s){
   sc.innerHTML = roomHtml(rid, L, {}, null, null, "", "").replace('<div class="hr-who">', () => ly + '<div class="hr-who">').replace(/<div id="h-bulan" class="who"><\/div>/, `<div class="who gs-small s-${GV.g.id}"><img class="gs-who" src="${guestPic(GV.g)}" alt="${GV.g.name}"></div>`);
   roomMotion(sc.querySelector(".home-room"));
   Object.assign(ROOM, keep, { el: null });
-  gsHelp("声をよく聞いて、部屋の中からさがしてタップ。右にも部屋が続いているよ"); gsQ(".gs-act").innerHTML = "";
+  gsHelp(`${Quiet.on ? "言葉をよく読んで" : "声をよく聞いて"}、部屋の中からさがしてタップ。右にも部屋が続いているよ`); gsQ(".gs-act").innerHTML = "";
   sc.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => {
     const w = b.dataset.w; if (GV.busy) return;
     if (w === s.want) return gsOk(`見つけた！ <b>${esc(w)}</b> ＝ ${esc(gsJa(w))}`, b);
@@ -221,7 +228,7 @@ function gsCount(s){
   const n = () => bs.filter(b => b.classList.contains("up")).length, go = $("#gs-give");
   bs.forEach(b => b.addEventListener("click", () => { if (GV.busy) return; b.setAttribute("aria-pressed", b.classList.toggle("up")); go.textContent = `わたす（${n()}冊）`; }));
   const word = s.id.split(" ").find(x => gsVoc().get(gsNorm(x)) && gsVoc().get(gsNorm(x))[0].w.gen === "num");
-  go.addEventListener("click", () => { if (GV.busy) return; if (n() === s.n) { go.remove(); gsOk(`<b>${esc(word)} buku</b> ＝ 本${s.n}冊`); } else gsNo(`いまは ${n()}冊。${GV.miss ? `<b>${esc(word)}</b> は ${s.n} だよ` : "もう一度聞いてみよう"}`, go); });
+  go.addEventListener("click", () => { if (GV.busy) return; if (n() === s.n) { go.remove(); gsOk(`<b>${esc(word)} buku</b> ＝ 本${s.n}冊`); } else gsNo(`いまは ${n()}冊。${GV.miss ? `<b>${esc(word)}</b> は ${s.n} だよ` : Quiet.on ? "もう一度読んでみよう" : "もう一度聞いてみよう"}`, go); });
 }
 
 /* ---------- サインと名簿 ---------- */
@@ -252,7 +259,7 @@ function gsSign(){
     ${gift ? `<div class="gs-gift"><img src="${roomPic(g.gift)}" alt=""><div><b>${esc(decorOf(g.gift).name)}</b><small>${g.name} のおみやげ。部屋の棚にかざれるよ</small></div></div>` : ""}
     ${left ? `<p class="sub">${left}</p>` : ""}
     ${n === GUEST_STORY ? `<button class="btn ghost" id="gs-st">${g.name} のお話を聞く</button>` : ""}<button class="btn" id="gs-end">また来てね</button>`;
-  if (ID_VOICE) speak("Sampai jumpa!");
+  if (ID_VOICE) autoSpeak("Sampai jumpa!");
   stardust();
   $("#gs-end").addEventListener("click", () => closeGuest(() => { const got = checkBadges(); if (got.length) { VIEWS[CUR_VIEW](); showBadges(got); } }));
   const st = $("#gs-st"); st && st.addEventListener("click", () => guestStory(g));

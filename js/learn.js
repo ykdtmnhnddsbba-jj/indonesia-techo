@@ -116,7 +116,7 @@ function renderHome(){
     drawHomeBulan(Math.random() < .5 ? "happy" : "sleepy");
     if (window.Live) Live.talk(true, 1300);
   });
-  $("#h-learned").addEventListener("click", () => { noteTab = "book"; go("notebook"); });
+  $("#h-learned").addEventListener("click", () => { noteTab = "book"; bookUnit = null; go("notebook"); });
   $("#go-study").addEventListener("click", () => go("lessons"));
   $("#go-chat").addEventListener("click", goChat);
   $("#h-record").addEventListener("click", () => { REC_TAB = "cal"; REC_MONTH = null; go("record"); });
@@ -322,6 +322,23 @@ function startLesson(id, fromCards){
   document.body.classList.add("in-lesson");
   renderLesson();
 }
+/* 単語だけ: 1冊の単語カード → 単語の問題。文法・並べかえはなし。
+   特訓と同じあつかい（mode "note"）なので、本のクリアや次の本の鍵は変わらない */
+function startWords(id, fromBook){
+  if (bondAsk(() => startWords(id, fromBook))) return;
+  ensureLearnState();
+  const src = LESSONS[id], pool = wordsUpTo(id);
+  const words = src.words.map(w => Object.assign({ lesson: id }, w));
+  const sh = shuffle(words), spell = sh.filter(spellable).slice(0, 2);
+  const qs = shuffle([
+    ...sh.filter(w => !spell.includes(w)).map(w => wordQ(w, pool, ["id2ja", "ja2id", "listen"])),
+    ...spell.map(w => ({ type: "spell", w, lesson: id }))
+  ]);
+  const l = { id, title: "単語だけ：" + src.title, sub: src.sub, talk: [], words, grammar: [] };
+  L = { mode: "note", only: id, fromBook, id: "note", lesson: l, step: "cards", talkI: 0, cardI: 0, gI: 0, qs, qI: 0, correct: 0, miss: [], missG: [] };
+  document.body.classList.add("in-lesson");
+  renderLesson();
+}
 function startChapterTest(chId){
   if (bondAsk(() => startChapterTest(chId))) return;
   ensureLearnState();
@@ -398,11 +415,13 @@ function renderTalk(){
     <div class="talk-pet" id="t-pet"></div>
     <button class="btn" id="nx">${L.talkI < l.talk.length - 1 ? "うん" : "単語を見る"}</button>
     ${L.talkI > 0 ? `<button class="btn ghost" id="bk" style="margin-top:10px">‹ ひとつ前の話</button>` : ""}
+    ${L.mode === "lesson" && l.words.length ? `<button class="btn ghost" id="only" style="margin-top:10px">単語だけ勉強する</button>` : ""}
     ${S.done[l.id] && L.talkI < l.talk.length - 1 ? `<button class="btn ghost" id="skip" style="margin-top:10px">お話をとばして単語へ ›</button>` : ""}`;
   mountBulan($("#t-bulan"), L.talkI === 0 ? "sleepy" : "happy"); lessonPet($("#t-pet"));
   if (window.Live) Live.talk(true, Math.min(2600, 500 + l.talk[L.talkI].length * 60));
   bindX();
   $("#bk") && $("#bk").addEventListener("click", () => { L.talkI--; renderLesson(); });
+  $("#only") && $("#only").addEventListener("click", () => startWords(L.id));
   $("#skip") && $("#skip").addEventListener("click", () => { L.step = l.words.length ? "cards" : afterCards(); renderLesson(); });
   $("#nx").addEventListener("click", () => {
     if (L.talkI < l.talk.length - 1) L.talkI++;
@@ -433,7 +452,7 @@ function renderCard(){
         <button class="speak sm" data-say="${esc(w.ex)}" aria-label="例文を聞く" style="margin-top:10px">${ic("speaker")}</button>
         ${w.note ? `<div class="note">${esc(w.note)}</div>` : ""}</div>
     </div></div>
-    <div class="row navrow"><button class="btn ghost bk" id="bk" ${canBackFromCard() ? "" : "disabled"} aria-label="前のカード">‹ もどる</button><button class="btn ghost slow" id="slow" aria-label="ゆっくり聞く">${ic("slow")}</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : "練習問題へ"}</button></div>
+    <div class="row navrow"><button class="btn ghost bk" id="bk" ${canBackFromCard() ? "" : "disabled"} aria-label="前のカード">‹ もどる</button><button class="btn ghost slow" id="slow" aria-label="ゆっくり聞く">${ic("slow")}</button><button class="btn" id="nx">${L.cardI < L.lesson.words.length - 1 ? "つぎのカード" : (L.lesson.grammar || []).length ? "文法メモへ" : L.only ? `単語の問題へ（${L.qs.length}問）` : "練習問題へ"}</button></div>
     <p class="hint">カタカナは目安。${ic("speaker")} で本物の音を聞いてね。覚えにくい単語は「${ic("star-o")}苦手」で印をつけておこう</p>`;
   bindX(); bindMarks(); mateOn();
   $("#flash").addEventListener("click", e => { if (!e.target.closest("[data-say]")) $("#flash").classList.toggle("flip"); });
@@ -481,7 +500,7 @@ function renderQuiz(){
   if (!q) { L.step = "result"; return renderLesson(); }
   /* 音なしモードでは、聞き取りを「読んで意味をえらぶ」にする（選択肢は同じ単語） */
   const type = q.type === "listen" && Quiet.on ? "id2ja" : q.type;
-  const label = L.mode === "gaiden" ? "復習クイズ" : L.mode === "test" ? "テスト" : L.mission ? "ミッション" : L.mode === "note" ? "特訓" : "練習";
+  const label = L.mode === "gaiden" ? "復習クイズ" : L.mode === "test" ? "テスト" : L.mission ? "ミッション" : L.only ? "単語" : L.mode === "note" ? "特訓" : "練習";
   let body = "";
   if (type === "id2ja") body = `<div class="q-title">意味はどれ？</div><div class="q-main id">${esc(q.w.w)}</div>
       <div style="text-align:center;margin:-8px 0 12px"><button class="speak sm" data-say="${esc(q.w.w)}">${ic("speaker")}</button></div>
@@ -638,6 +657,12 @@ function renderResult(){
     line = first ? "今日の月、ちゃんと灯ったよ。……つかれてるのに、来てくれてありがと。" : Talk.say(rate === 1 ? "note.perfect" : "note.ok");
     buttons = `<button class="btn" id="cal">カレンダーを見る</button><button class="btn ghost" id="done" style="margin-top:10px">ホームにもどる</button>`;
     mood = "happy";
+  } else if (L.only) {
+    drops = 10 + c * 2 + (rate === 1 ? 10 : 0); exp = 5 + c;
+    head = "単語の練習おわり";
+    line = Talk.say(rate === 1 ? "note.perfect" : "note.ok") + " 本をクリアするには、本棚からレッスンを読んでね。";
+    buttons = `<button class="btn" id="again">もう一度、単語だけ</button><button class="btn ghost" id="done" style="margin-top:10px">${L.fromBook ? "単語帳" : "本棚"}にもどる</button>`;
+    mood = rate >= .7 ? "happy" : "sleepy";
   } else {
     drops = 10 + c * 2 + (rate === 1 ? 10 : 0); exp = 5 + c;
     const isBook = L.lesson.title === "単語帳テスト";
@@ -679,7 +704,9 @@ function renderResult(){
     </div>`;
   mountBulan($("#r-bulan"), mood); lessonPet($("#r-pet"), mood === "happy" ? "happy" : ""); bondShow(bond);
   const id = L.id;
-  const back = L.mode === "lesson" && pass || L.mode === "test" ? "lessons" : "home";
+  const only = L.only, fromBook = L.fromBook;
+  const back = fromBook ? "notebook" : L.mode === "lesson" && pass || L.mode === "test" || only ? "lessons" : "home";
+  $("#again") && $("#again").addEventListener("click", () => { hideFeedback(); startWords(only, fromBook); });
   bindSkyResult();
   $("#done").addEventListener("click", () => exitLesson(back));
   $("#retry") && $("#retry").addEventListener("click", () => { hideFeedback(); startLesson(id, true); });
@@ -699,34 +726,57 @@ function notebookGrammar(){
 }
 /* ---------- 単語帳（覚えた単語） ---------- */
 function learnedWords(){ ensureLearnState(); return ALL_WORDS().filter(w => S.learned[w.w]); }
-let noteTab = "book", bookCh = 0, bookGen = "", bookHide = false;
+let noteTab = "book", bookCh = 0, bookGen = "", bookHide = false, bookUnit = null;   // bookCh・bookGen は図鑑の種類テスト用
 function bookFiltered(){
   return learnedWords().filter(w => (!bookCh || chapterOf(w.lesson).id === bookCh) && (!bookGen || w.gen === bookGen));
 }
+/* 単語帳: 単元（本1冊）の一覧 → その単元の単語と「この単語を勉強する」。ボタンは増やさない */
 function renderBook(){
-  const all = learnedWords(), total = ALL_WORDS().length;
-  const chs = DATA.chapters.filter(c => all.some(w => c.lessons.includes(w.lesson)));
-  if (bookCh && !chs.some(c => c.id === bookCh)) bookCh = 0;
-  const inCh = all.filter(w => !bookCh || chapterOf(w.lesson).id === bookCh);
-  const gens = (DATA.genres || []).map(g => Object.assign({ n: inCh.filter(w => w.gen === g.id).length }, g)).filter(g => g.n);
-  if (bookGen && !gens.some(g => g.id === bookGen)) bookGen = "";
-  const ws = bookFiltered();
-  let rows = "", cur = null;
-  for (const w of ws) {
-    if (w.lesson !== cur) { cur = w.lesson; rows += `<div class="bk-h">${esc(cur)}　${esc(LESSONS[cur].title)}</div>`; }
-    rows += `<div class="nrow bk-row">
-      <button class="speak sm" data-say="${esc(w.w)}">${ic("speaker")}</button>
-      <div class="grow"><b class="nw">${esc(w.w)}</b> <span class="sub">${esc(w.yomi)}</span>
-        <div class="bk-m ${bookHide ? "hid" : ""}">${esc(w.ja)}<div class="sub" style="font-size:13px">${esc(w.ex)} ／ ${esc(w.exJa)}</div></div></div>
-      ${markBtn("w", w.w)}</div>`;
-  }
-  return `<div class="card"><div class="row" style="justify-content:space-between"><b>覚えた単語 ${all.length} / ${total}</b>
-      <button class="btn ghost bk-hide" id="bk-hide">${bookHide ? "意味を見せる" : "意味をかくす"}</button></div>
-    <p class="sub" style="margin:6px 0 0;font-size:13px">レッスンをクリアしたとき、その練習でまちがえなかった単語が入るよ。章末テストや特訓で正解した単語も入る。</p>
-    ${all.length ? `<div class="bk-lbl">章</div><div class="chips"><button data-bch="0" class="${bookCh ? "" : "on"}">すべて</button>${chs.map(c => `<button data-bch="${c.id}" class="${bookCh === c.id ? "on" : ""}">${c.id}章</button>`).join("")}</div>
-    <div class="bk-lbl">ジャンル</div><div class="chips"><button data-bgen="" class="${bookGen ? "" : "on"}">すべて</button>${gens.map(g => `<button data-bgen="${g.id}" class="${bookGen === g.id ? "on" : ""}">${icOf(g.ic)}${esc(g.name)} ${g.n}</button>`).join("")}</div>
-    <button class="btn" id="bk-quiz" style="margin-top:12px" ${ws.length >= 4 ? "" : "disabled"}>${bookCh || bookGen ? `この${ws.length}語から` : ""}10問テスト${ws.length >= 4 ? "" : "（4語から）"}</button>` : ""}</div>
-    <div class="card">${rows || `<p class="sub">まだないよ。レッスンをクリアすると、ここに単語がたまっていく。</p>`}</div>`;
+  return bookUnit && lessonOpen(bookUnit) ? renderBookUnit(bookUnit) : renderBookList();
+}
+const learnedIn = id => LESSONS[id].words.filter(w => S.learned[w.w]).length;
+function renderBookList(){
+  const n = learnedWords().length, t = nextTask();
+  const chs = DATA.chapters.filter(c => chapterOpen(c));
+  const now = t && t.type === "lesson" ? chapterOf(t.id) : chs[chs.length - 1];
+  return `<div class="card"><b>勉強したい単元をえらんでね</b>
+    ${chs.map(c => `<details class="bk-ch" ${c === now ? "open" : ""}><summary>第${c.id}章 ${esc(c.title)}</summary>
+      ${c.lessons.filter(lessonOpen).map(id => `<button class="bk-unit" data-unit="${id}">
+        <span class="grow">${esc(LESSONS[id].title)}</span>
+        <span class="sub">覚えた ${learnedIn(id)}/${LESSONS[id].words.length}</span><b>›</b></button>`).join("")}</details>`).join("")}
+    <p class="sub" style="margin:10px 0 0;font-size:13px">本をクリアすると、次の単元がふえるよ。</p></div>
+    ${n >= 4 ? `<button class="btn ghost" id="bk-quiz">覚えた${n}語から10問テスト</button>` : ""}`;
+}
+function renderBookUnit(id){
+  const l = LESSONS[id];
+  return `<div class="card">
+    <button class="bk-back" id="bk-list">‹ 単元の一覧</button>
+    <div class="h2">${esc(l.title)}<small>覚えた ${learnedIn(id)}/${l.words.length}</small></div>
+    <button class="btn" id="bk-study">この単語を勉強する</button>
+    <div class="bk-head"><span class="sub">単語をタップすると音が出るよ</span>
+      <button class="bk-hide" id="bk-hide">${bookHide ? "意味を見せる" : "意味をかくす"}</button></div>
+    ${l.words.map(w => `<div class="nrow bk-row" data-word="${esc(w.w)}">
+      <div class="grow" role="button" tabindex="0"><b class="nw">${esc(w.w)}</b> <span class="sub">${esc(w.yomi)}</span>
+        <div class="bk-m ${bookHide ? "hid" : ""}">${esc(w.ja)}</div></div>
+      ${markBtn("w", w.w)}</div>`).join("")}
+    <p class="sub" style="margin:10px 0 0;font-size:13px">${ic("star-o")}は苦手の印。押すと「苦手単語」に入るよ。</p></div>`;
+}
+function bindBook(){
+  app.querySelectorAll("[data-unit]").forEach(b => b.addEventListener("click", () => { bookUnit = b.dataset.unit; renderNotebook(); scrollTo(0, 0); }));
+  app.querySelectorAll("[data-word]").forEach(r => {
+    const tap = e => {
+      if (e.target.closest(".mark")) return;
+      const m = r.querySelector(".bk-m");
+      if (m.classList.contains("hid")) m.classList.toggle("show");
+      speak(r.dataset.word);
+    };
+    r.addEventListener("click", tap);
+    r.addEventListener("keydown", e => { if (e.key === "Enter" && !e.target.closest(".mark")) tap(e); });
+  });
+  $("#bk-list") && $("#bk-list").addEventListener("click", () => { bookUnit = null; renderNotebook(); scrollTo(0, 0); });
+  $("#bk-study") && $("#bk-study").addEventListener("click", () => startWords(bookUnit, true));
+  $("#bk-hide") && $("#bk-hide").addEventListener("click", () => { bookHide = !bookHide; renderNotebook(); });
+  $("#bk-quiz") && $("#bk-quiz").addEventListener("click", () => { bookCh = 0; bookGen = ""; startBookQuiz(); });
 }
 function renderNotebook(){
   ensureLearnState();
@@ -749,10 +799,6 @@ function renderNotebook(){
   bindMarks();
   app.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
   app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { noteTab = b.dataset.tab; renderNotebook(); }));
-  app.querySelectorAll("[data-bch]").forEach(b => b.addEventListener("click", () => { bookCh = +b.dataset.bch; renderNotebook(); }));
-  app.querySelectorAll("[data-bgen]").forEach(b => b.addEventListener("click", () => { bookGen = b.dataset.bgen; renderNotebook(); }));
-  app.querySelectorAll(".bk-m.hid").forEach(m => m.closest(".bk-row").addEventListener("click", e => { if (!e.target.closest("button")) m.classList.toggle("show"); }));
-  $("#bk-hide") && $("#bk-hide").addEventListener("click", () => { bookHide = !bookHide; renderNotebook(); });
-  $("#bk-quiz") && $("#bk-quiz").addEventListener("click", startBookQuiz);
+  bindBook();
   $("#drill") && $("#drill").addEventListener("click", startNotebookQuiz);
 }

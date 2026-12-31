@@ -161,6 +161,7 @@ main{position:relative;z-index:1}
 .noword :is(.ch-id,.ch-fix-s) small,.ch-u small{display:none}
 .noword :is(.ch-id,.ch-fix-s) .ch-ws,.ch-u .ch-ws{gap:0 6px}
 .noword :is(.ch-id,.ch-fix-s) .ch-w b{border-bottom-color:var(--dim)}
+.ch-u .ch-ja{color:#e9e0fb;margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.22);font-size:14px;line-height:1.55}.ch-u .ch-ja-m{display:inline-block;margin-right:6px;padding:0 7px;border-radius:9px;background:rgba(255,255,255,.2);font-size:12px}.ch-ja-no{font-size:12.5px;opacity:.9}
 .ch-u .ch-w.on b{color:#fff;border-bottom-color:#fff}
 .ch-wd{margin:6px 0 2px;padding:8px 10px;border-radius:10px;border-left:3px solid var(--moon);background:var(--bg2);font:400 14px/1.6 system-ui,"Noto Sans JP","Hiragino Sans",sans-serif;color:var(--text)}
 .ch-wd-h{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}.ch-wd .ch-wd-h b{font:600 19px/1.3 "Cormorant Garamond",serif;color:var(--moon)}.ch-wd-h span,.ch-wd-s{font-size:12.5px;color:var(--sub)}
@@ -897,7 +898,7 @@ document.getElementById("quietChip").innerHTML = ic("quiet") + "<span>音なし 
 "use strict";
 // 会話モードのファイル（使うときに読みこむ。js/mood.js の loadChat）
 const LIVE_FILES = ["js/live-setup.js?v=20261222e", "js/live.js?v=20261222e"];
-const CHAT_FILES = ["data/chat-dict.js?v=20261220j", "data/chat-dict2.js?v=20261222f", "data/chat-lines.js?v=20261222f", "data/chat-words.js?v=20261222f", "data/chat-gloss.js?v=20261222a", "js/chat-gloss.js?v=20261222a", "js/chat.js?v=20261228a", "js/chat-more.js?v=20261220j", "js/chat-more2.js?v=20261220j", "js/chat-flow.js?v=20261222g"];
+const CHAT_FILES = ["data/chat-dict.js?v=20261220j", "data/chat-dict2.js?v=20261222f", "data/chat-lines.js?v=20261222f", "data/chat-words.js?v=20261222f", "data/chat-gloss.js?v=20261222a", "js/chat-gloss.js?v=20261222a", "data/chat-trans.js?v=20261231a", "js/chat-trans.js?v=20261231a", "js/chat.js?v=20261231a", "js/chat-more.js?v=20261220j", "js/chat-more2.js?v=20261220j", "js/chat-flow.js?v=20261222g"];
 /* ========== 保存 ========== */
 const KEY = "indonesia.v1";
 const DATA = window.LESSON_DATA;

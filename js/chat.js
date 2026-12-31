@@ -732,8 +732,8 @@ function chPush(html, cls){
   const d = document.createElement("div"); d.className = "ch-msg " + cls; d.innerHTML = html;
   log.appendChild(d); chScroll(); return d;
 }
-// 自分の吹き出し（意味は、言葉をタップしたときだけ。日本語と、改行のある文はそのまま）
-const chMine = t => `<div class="ch-u">${chJa(t) || /\n/.test(t) || !/[a-z]/i.test(t) ? esc(t) : chGlossHtml(t)}</div>`;
+// 自分の吹き出し。下に文の和訳（js/chat-trans.js。「訳」ボタンで消える）。1語ずつの意味は、言葉をタップしたときだけ（日本語と、改行のある文はそのまま）
+const chMine = t => `<div class="ch-u">${chJa(t) || /\n/.test(t) || !/[a-z]/i.test(t) ? esc(t) : chGlossHtml(t)}${chTransHtml(t)}</div>`;
 // Bulan の吹き出し { id, ja, note }
 function chBulan(r, extra){
   if (!r) return;

@@ -45,7 +45,7 @@ function mergeState(L, R, B){
     out.done[id] = { pass, best: Math.max(a.pass !== false ? a.best || 0 : 0, b.pass !== false ? b.best || 0 : 0), rate: Math.max(a.rate || 0, b.rate || 0), times: Math.max(a.times || 0, b.times || 0), at: (a.at || "") > (b.at || "") ? a.at : b.at };
   }
   // どちらかにあれば残すもの（日付は早い方）
-  for (const k of ["learned", "badges", "failed", "visits", "gold", "bm", "magRead", "guest"]) {
+  for (const k of ["learned", "badges", "failed", "visits", "gold", "bm", "magRead", "guest", "omi"]) {
     out[k] = {};
     for (const src of [R[k] || {}, L[k] || {}]) for (const [id, v] of Object.entries(src)) {
       const cur = out[k][id];
@@ -64,6 +64,9 @@ function mergeState(L, R, B){
   out._owl = !!(L._owl || R._owl);
   // 外伝: 読んだ話はどちらかにあれば残す。点は高い方、日付ははじめて読んだ日
   if (L.gd || R.gd) out.gd = mergeGaiden(L.gd, R.gd);
+  // 呼び名: 新しく変えた方
+  const nk = [L.nick, R.nick].filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+  if (nk) out.nick = clone(nk);
   // 章末テスト
   out.tests = {};
   for (const id of new Set([...Object.keys(L.tests || {}), ...Object.keys(R.tests || {})])) {
